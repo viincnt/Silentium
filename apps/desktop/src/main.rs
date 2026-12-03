@@ -1,17 +1,28 @@
 mod app;
+mod assets;
 mod terminal;
 mod theme;
+mod titlebar;
 
 use gpui::{
-    App, AppContext, Application, Bounds, TitlebarOptions, WindowBackgroundAppearance,
+    App, AppContext, Application, Bounds, KeyBinding, TitlebarOptions, WindowBackgroundAppearance,
     WindowBounds, WindowOptions, point, px, size,
 };
 
-use app::Silentium;
+use app::{CloseTab, NewTab, NextTab, PrevTab, Silentium};
+use assets::Assets;
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    Application::new().with_assets(Assets).run(|cx: &mut App| {
         theme::load_fonts(cx);
+        cx.bind_keys([
+            KeyBinding::new("cmd-t", NewTab, None),
+            KeyBinding::new("cmd-w", CloseTab, None),
+            KeyBinding::new("ctrl-tab", NextTab, None),
+            KeyBinding::new("ctrl-shift-tab", PrevTab, None),
+            KeyBinding::new("cmd-shift-]", NextTab, None),
+            KeyBinding::new("cmd-shift-[", PrevTab, None),
+        ]);
         let bounds = Bounds::centered(None, size(px(1100.), px(700.)), cx);
         cx.open_window(
             WindowOptions {
@@ -24,12 +35,7 @@ fn main() {
                 window_background: WindowBackgroundAppearance::Opaque,
                 ..Default::default()
             },
-            |window, cx| {
-                let view = cx.new(Silentium::new);
-                let focus = view.read(cx).terminal.read(cx).focus.clone();
-                window.focus(&focus);
-                view
-            },
+            |_, cx| cx.new(Silentium::new),
         )
         .unwrap();
         cx.activate(true);

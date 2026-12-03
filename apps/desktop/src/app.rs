@@ -1,82 +1,155 @@
-//! The root view: window chrome (title bar, tabs) around the terminal.
+//! The root view: owns the tabs and the window-level actions.
 
-use gpui::{Context, Div, Entity, Window, WindowControlArea, div, prelude::*, px, rgb};
-
-use crate::{
-    terminal::TerminalView,
-    theme::{BG, BORDER, CARD, GREEN, MUTED, TEXT, TITLEBAR_H},
+use gpui::{
+    Context, Entity, ScrollHandle, SharedString, Subscription, Window, actions, div, prelude::*,
+    rgb,
 };
 
-pub struct Silentium {
+use crate::{
+    terminal::{TerminalEvent, TerminalView},
+    theme::{BG, TEXT},
+};
+
+actions!(silentium, [NewTab, CloseTab, NextTab, PrevTab]);
+
+pub struct Tab {
     pub terminal: Entity<TerminalView>,
+    pub title: SharedString,
+    _subscription: Subscription,
+}
+
+pub struct Silentium {
+    pub tabs: Vec<Tab>,
+    pub active: usize,
+    /// Whether the "all tabs" list (the chevron) is open.
+    pub menu_open: bool,
+    /// Scroll state of the tab strip, used to keep the active tab visible.
+    pub tab_scroll: ScrollHandle,
+    /// Set when the active terminal should take keyboard focus on next render.
+    focus_pending: bool,
+}
+
+/// Which tab is active after `closed` was removed, leaving `remaining` tabs.
+fn active_after_close(active: usize, closed: usize, remaining: usize) -> usize {
+    let active = if closed < active { active - 1 } else { active };
+    active.min(remaining.saturating_sub(1))
+}
+
+fn default_title() -> SharedString {
+    std::env::var("SHELL")
+        .ok()
+        .and_then(|shell| shell.rsplit('/').next().map(str::to_owned))
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "shell".into())
+        .into()
 }
 
 impl Silentium {
     pub fn new(cx: &mut Context<Self>) -> Self {
-        Self {
-            terminal: cx.new(TerminalView::new),
+        let mut this = Self {
+            tabs: Vec::new(),
+            active: 0,
+            menu_open: false,
+            tab_scroll: ScrollHandle::new(),
+            focus_pending: true,
+        };
+        this.add_tab(cx);
+        this
+    }
+
+    pub fn add_tab(&mut self, cx: &mut Context<Self>) {
+        let terminal = cx.new(TerminalView::new);
+        let subscription = cx.subscribe(&terminal, |this, terminal, event: &TerminalEvent, cx| {
+            this.on_terminal_event(&terminal, event, cx);
+        });
+        self.tabs.push(Tab {
+            terminal,
+            title: default_title(),
+            _subscription: subscription,
+        });
+        self.select_tab(self.tabs.len() - 1, cx);
+    }
+
+    pub fn select_tab(&mut self, ix: usize, cx: &mut Context<Self>) {
+        if ix >= self.tabs.len() {
+            return;
         }
+        self.active = ix;
+        self.menu_open = false;
+        self.focus_pending = true;
+        self.tab_scroll.scroll_to_item(ix);
+        cx.notify();
     }
 
-    fn icon_button(glyph: &'static str) -> Div {
-        div()
-            .size(px(28.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded_md()
-            .text_color(rgb(MUTED))
-            .child(glyph)
+    pub fn close_tab(&mut self, ix: usize, cx: &mut Context<Self>) {
+        if ix >= self.tabs.len() {
+            return;
+        }
+        if self.tabs.len() == 1 {
+            cx.quit();
+            return;
+        }
+        self.tabs.remove(ix);
+        self.active = active_after_close(self.active, ix, self.tabs.len());
+        self.select_tab(self.active, cx);
     }
 
-    fn titlebar() -> impl IntoElement {
-        let tab = div()
-            .id("tab-shell")
-            .h(px(34.))
-            .w(px(200.))
-            .px_4()
-            .gap_2()
-            .flex()
-            .items_center()
-            .rounded_t_lg()
-            .bg(rgb(CARD))
-            .text_sm()
-            .child(div().size(px(8.)).rounded_full().bg(rgb(GREEN)))
-            .child(div().flex_1().child("shell"))
-            .child(div().text_color(rgb(MUTED)).child("×"));
+    fn cycle(&mut self, step: isize, cx: &mut Context<Self>) {
+        let len = self.tabs.len() as isize;
+        let next = (self.active as isize + step).rem_euclid(len) as usize;
+        self.select_tab(next, cx);
+    }
 
-        div()
-            .window_control_area(WindowControlArea::Drag)
-            .h(px(TITLEBAR_H))
-            .w_full()
-            .flex()
-            .items_end()
-            .gap_2()
-            .pl(px(96.)) // room for the macOS traffic lights
-            .pr_3()
-            .border_b_1()
-            .border_color(rgb(BORDER))
-            .child(tab)
-            .child(Self::icon_button("+").pb_1())
-            .child(Self::icon_button("⌄").pb_1())
+    fn on_terminal_event(
+        &mut self,
+        terminal: &Entity<TerminalView>,
+        event: &TerminalEvent,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ix) = self.tabs.iter().position(|t| t.terminal == *terminal) else {
+            return;
+        };
+        match event {
+            TerminalEvent::Title(title) => {
+                let title = title.as_deref().map(str::trim).filter(|t| !t.is_empty());
+                self.tabs[ix].title = title.map_or_else(default_title, |t| t.to_owned().into());
+                cx.notify();
+            }
+            TerminalEvent::Exited => self.close_tab(ix, cx),
+        }
     }
 }
 
 impl Render for Silentium {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.focus_pending) {
+            let focus = self.tabs[self.active].terminal.read(cx).focus.clone();
+            window.defer(cx, move |window, _| window.focus(&focus));
+        }
+
+        let menu = self.menu_open.then(|| self.tab_menu(cx));
+
         div()
             .size_full()
             .flex()
             .flex_col()
             .bg(rgb(BG))
             .text_color(rgb(TEXT))
-            .child(Self::titlebar())
+            .on_action(cx.listener(|this, _: &NewTab, _, cx| this.add_tab(cx)))
+            .on_action(cx.listener(|this, _: &CloseTab, _, cx| this.close_tab(this.active, cx)))
+            .on_action(cx.listener(|this, _: &NextTab, _, cx| this.cycle(1, cx)))
+            .on_action(cx.listener(|this, _: &PrevTab, _, cx| this.cycle(-1, cx)))
+            .child(self.titlebar(cx))
             .child(
                 div()
                     .flex_1()
                     .flex()
                     .overflow_hidden()
-                    .child(self.terminal.clone()),
+                    .child(self.tabs[self.active].terminal.clone()),
             )
+            .children(menu)
     }
 }
+
+#[cfg(test)]
+mod tests;

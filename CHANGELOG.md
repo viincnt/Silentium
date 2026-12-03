@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-03
+
+### Added
+
+- Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch by clicking or
+  with `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Cmd+Shift+]` / `Cmd+Shift+[`. Closing the
+  last tab quits.
+- Tab overflow handling: tabs shrink to a minimum width, then the strip scrolls
+  horizontally (mouse wheel included) and keeps the active tab in view. The chevron
+  opens a list of every tab.
+- Tab titles follow the title the shell sets, falling back to the shell's name.
+- Lucide icons for the interface, with a hover background and a white icon on hover.
+- Input method support: dead keys and accents (`´` + `a` gives `á`), `Option`
+  compositions on macOS, and the pending accent drawn at the cursor while composing.
+- Blinking cursor. It stays solid while typing, and steady when a program asks for it.
+- Unit tests for key mapping, color resolution, tab selection and asset loading.
+- `CHANGELOG.md`, and a versioning policy in the README.
+
+### Changed
+
+- New shells start in the home directory instead of the directory the app was
+  launched from.
+- Text typing now goes through the input method; the terminal itself only handles
+  control keys, arrows, and `Ctrl`/`Alt` combinations.
+- The terminal code is split by responsibility into `backend`, `input` and
+  `display`, and the title bar into `tabs`, `menu` and `icons`.
+- Tests moved out of the source files into a `tests.rs` next to each of them.
+
+### Fixed
+
+- Accented characters could not be typed: dead keys were sent to the shell as a
+  literal accent and the input method never ran.
+- The "Last login" banner printed on every new shell.
+- ANSI black was the same color as the window background, so programs that draw
+  with it (the `fastfetch` color bar) showed an invisible block.
+
+## [0.1.0] - 2026-12-02
+
+### Added
+
+- Terminal window that runs the user's `$SHELL` in a PTY, with the grid kept by
+  `alacritty_terminal` and drawn with GPUI.
+- 16-color, 256-color and true color output; bold, italic, underline, inverse and
+  wide characters.
+- Keyboard input: printable text, `Ctrl`+letter, arrows (including application cursor
+  mode), Home/End, PageUp/PageDown, Delete and Shift+Tab.
+- Scrollback with the mouse wheel and a draggable scrollbar; in full-screen programs
+  the wheel sends arrow keys.
+- Mouse selection (drag, double-click for a word, triple-click for a line), copy and
+  paste with `Cmd+C` / `Cmd+V`, and bracketed paste.
+- Bundled OpenMono Nerd font and a solid graphite theme.
+- pnpm workspace with `apps/desktop` and `apps/website`.
+- Dual license, MIT OR Apache-2.0.
+
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/viincnt/Silentium/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/viincnt/Silentium/releases/tag/v0.1.0

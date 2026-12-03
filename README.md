@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.1.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.2.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.1.0 and very incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.2.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps:
 
@@ -33,17 +33,20 @@ The repository is a pnpm workspace with two apps:
 
 ## ✅ What works today
 
-- Spawns your default shell in a PTY and keeps it in sync with the window size.
+- Spawns your default shell in a PTY, starting in your home directory, and keeps it in sync with the window size.
 - Full grid rendering: 16 ANSI colors, 256-color palette, true color, bold, italic, underline, inverse and wide characters.
-- Keyboard: printable text, `Ctrl`+letter, `Alt` prefix, arrows (including application cursor mode), Home/End, PageUp/PageDown, Delete, Shift+Tab.
+- Keyboard: `Ctrl`+letter, `Alt` as Meta, arrows (including application cursor mode), Home/End, PageUp/PageDown, Delete, Shift+Tab. Text goes through the system input method, so dead keys and accents work (the pending accent is drawn at the cursor) and `Option` composes characters on macOS.
+- A blinking cursor that stays solid while you type and respects programs that ask for a steady one.
 - Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
+- Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron lists every tab. Closing the last tab quits.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
 
-- Tabs: the tab bar is a visual placeholder (`+`, `⌄` and `×` do nothing, and there is a single session).
-- Mouse reporting to programs (for example `vim` with `mouse=a`), IME input, blinking cursor, tab title from the shell.
+- Tab titles only change if your shell sends them (OSC 0/2); otherwise the tab shows the shell name. No drag-to-reorder or new-tab-in-the-same-directory yet.
+- Mouse reporting to programs (for example `vim` with `mouse=a`), and a hollow cursor when the window loses focus.
+- `Option` does not act as Meta on macOS, so `Alt+b` / `Alt+f` word movement is unavailable by default.
 - Settings: font, size and colors are constants in the source.
 - Linux and Windows builds are untested. Only macOS has been run.
 
@@ -55,8 +58,9 @@ The repository is a pnpm workspace with two apps:
 - [x] GPUI window, title bar and tab bar shell
 - [x] Keyboard, scrollback, scrollbar, selection and clipboard
 - [ ] Draw the grid with a custom GPUI element instead of one `div` per run (performance on heavy output)
-- [ ] Real tabs, with the title taken from the shell
-- [ ] Mouse reporting, IME, cursor blinking and focus states
+- [x] Tabs, with the title taken from the shell
+- [x] Input method (dead keys, accents) and a blinking cursor
+- [ ] Mouse reporting and focus states (hollow cursor)
 - [ ] Config file (font, size, colors)
 - [ ] Linux and Windows builds
 - [ ] Extract the emulator layer into a standalone public crate
@@ -97,20 +101,49 @@ cargo test
 
 ```
 apps/desktop/src/
-├── main.rs            window setup
-├── app.rs             root view: title bar, tab, layout
-├── theme.rs           colors, palette, layout metrics, bundled font
+├── main.rs              window setup, key bindings
+├── app.rs               root view: tabs, window actions
+├── titlebar/            title bar
+│   ├── tabs.rs            the tab strip, with overflow handling
+│   ├── menu.rs            the list of every tab
+│   └── icons.rs           SVG icons and icon buttons
+├── assets.rs            embeds the SVG icons in the binary
+├── theme.rs             colors, palette, layout metrics, bundled font
 └── terminal/
-    ├── session.rs     PTY, $SHELL and alacritty_terminal (no UI code)
-    ├── keys.rs        key press → bytes for the shell
-    └── view.rs        grid drawing, input, scroll, selection, clipboard
+    ├── view.rs          the terminal view: state and element tree
+    ├── backend/         the PTY and the emulator (no UI code)
+    │   └── session.rs     spawns $SHELL, owns the alacritty_terminal grid
+    ├── input/           how the user drives the terminal
+    │   ├── keys.rs        key press → bytes for the shell
+    │   ├── keyboard.rs    key handling and the clipboard
+    │   ├── ime.rs         input method: dead keys, accents, CJK
+    │   └── mouse.rs       selection and the wheel
+    └── display/         what the terminal looks like
+        ├── grid.rs        fitting the grid to the window, drawing cells
+        └── scrollbar.rs   draggable scrollbar
 ```
+
+Tests live next to the code they cover, in a `tests.rs` inside a folder named after the file (for example `keys.rs` and `keys/tests.rs`), so they can reach private items without crowding the source file. Tests that open a real shell are marked `#[ignore]`; run them with `cargo test -- --ignored`.
 
 ---
 
 ## 🔤 Font
 
 Silentium bundles **OpenMono Nerd** (`apps/desktop/assets/fonts`), built on Iosevka by Belleve Invis and published by Anomaly under the [SIL Open Font License 1.1](apps/desktop/assets/fonts/OFL.txt). Third-party icon licenses are in `apps/desktop/assets/fonts/licenses`.
+
+---
+
+## 🏷️ Versioning
+
+Silentium follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is `0.x`, minor releases may change behavior; breaking changes are called out in the changelog.
+
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), which follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add an entry under `[Unreleased]` with every user-visible change, and move it under a version heading when releasing.
+
+---
+
+## 🎨 Icons
+
+The interface icons in `apps/desktop/assets/icons` come from [Lucide](https://lucide.dev), under the [ISC License](apps/desktop/assets/icons/LICENSE).
 
 ---
 
@@ -121,4 +154,4 @@ Licensed under either of
 - [MIT License](LICENSE-MIT)
 - [Apache License, Version 2.0](LICENSE-APACHE)
 
-at your option, following the convention used across the Rust ecosystem. The bundled font keeps its own license (see above).
+at your option, following the convention used across the Rust ecosystem. The bundled font and icons keep their own licenses (see above).

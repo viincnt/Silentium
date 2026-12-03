@@ -10,6 +10,7 @@ use alacritty_terminal::{
     sync::FairMutex,
     term::{Config, Term},
     tty,
+    vte::ansi::{CursorShape, CursorStyle},
 };
 
 #[derive(Clone)]
@@ -57,12 +58,19 @@ impl Session {
         let proxy = Proxy(tx);
 
         let term = Arc::new(FairMutex::new(Term::new(
-            Config::default(),
+            Config {
+                // A blinking block; programs can change it (DECSCUSR) and reset it.
+                default_cursor_style: CursorStyle {
+                    shape: CursorShape::Block,
+                    blinking: true,
+                },
+                ..Config::default()
+            },
             &Size { cols, rows },
             proxy.clone(),
         )));
 
-        let pty = tty::new(&tty::Options::default(), window_size(cols, rows, 0, 0), 0)?;
+        let pty = tty::new(&shell_options(), window_size(cols, rows, 0, 0), 0)?;
         let event_loop = EventLoop::new(term.clone(), proxy, pty, false, false)?;
         let sender = event_loop.channel();
         event_loop.spawn();
@@ -102,6 +110,23 @@ impl Drop for Session {
     }
 }
 
+/// Options for the PTY: start in the home directory, and on unix run `$SHELL`
+/// directly as a login shell. The library's default on macOS goes through
+/// `/usr/bin/login`, which prints a "Last login" banner on every start.
+fn shell_options() -> tty::Options {
+    #[allow(unused_mut)]
+    let mut options = tty::Options {
+        working_directory: std::env::home_dir(),
+        ..Default::default()
+    };
+    #[cfg(unix)]
+    {
+        let program = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
+        options.shell = Some(tty::Shell::new(program, vec!["-l".into()]));
+    }
+    options
+}
+
 fn window_size(cols: usize, rows: usize, cell_w: u16, cell_h: u16) -> WindowSize {
     WindowSize {
         num_lines: rows as u16,
@@ -110,3 +135,6 @@ fn window_size(cols: usize, rows: usize, cell_w: u16, cell_h: u16) -> WindowSize
         cell_height: cell_h,
     }
 }
+
+#[cfg(test)]
+mod tests;
