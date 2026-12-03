@@ -1,0 +1,5 @@
+# Generated and third-party files: collapse them in GitHub diffs and keep them
+# out of language statistics.
+Cargo.lock                     linguist-generated
+pnpm-lock.yaml                 linguist-generated
+apps/desktop/assets/fonts/**   linguist-generated linguist-vendored

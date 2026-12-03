@@ -1,0 +1,13 @@
+{
+  "name": "silentium",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "dev:desktop": "pnpm --filter desktop dev",
+    "build:desktop": "pnpm --filter desktop build",
+    "dev:website": "pnpm --filter website dev",
+    "build:website": "pnpm --filter website build"
+  },
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0"
+}
