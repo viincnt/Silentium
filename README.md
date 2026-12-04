@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.2.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.3.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,14 +20,14 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.2.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.3.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps:
 
 | App | Path | What it is |
 | --- | --- | --- |
 | Desktop | `apps/desktop` | The terminal itself (Rust crate) |
-| Website | `apps/website` | The project site (not started) |
+| Website | `apps/website` | The project site: landing page, docs placeholder, privacy and terms |
 
 ---
 
@@ -64,7 +64,8 @@ The repository is a pnpm workspace with two apps:
 - [ ] Config file (font, size, colors)
 - [ ] Linux and Windows builds
 - [ ] Extract the emulator layer into a standalone public crate
-- [ ] Website
+- [x] Website (landing page, privacy and terms; docs still to write)
+- [ ] Write the docs
 
 ---
 

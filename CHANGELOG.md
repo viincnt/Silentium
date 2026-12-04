@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- Project website in `apps/website` (Next.js and Fumadocs): landing page, a docs
+  section that is a placeholder for now, and the Privacy Policy and Terms of Use
+  pages. Silentium collects no data and the policy says so.
+- FAQ on the landing page behaves as an accordion, with the first question open.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
@@ -61,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/viincnt/Silentium/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/viincnt/Silentium/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/viincnt/Silentium/releases/tag/v0.1.0

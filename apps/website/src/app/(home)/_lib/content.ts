@@ -1,0 +1,163 @@
+// Copy and links for the landing page, kept apart from the markup.
+import {
+  CursorTextIcon,
+  EyeSlashIcon,
+  GearSixIcon,
+  GitBranchIcon,
+  ScalesIcon,
+  ScrollIcon,
+  TextAaIcon,
+} from "@phosphor-icons/react/ssr";
+import { gitConfig } from "@/lib/shared";
+
+export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+export const changelog = `${repo}/blob/main/CHANGELOG.md`;
+
+export const works = [
+  "Runs your default shell in a PTY",
+  "vim and fastfetch draw correctly",
+  "Tabs, scrollback, selection, clipboard",
+  "Dead keys, accents and IME",
+  "True color and the 256-color palette",
+  "Bundled font",
+];
+
+export const notYet = [
+  "Mouse reporting to programs, hollow cursor on blur",
+  "Option as Meta (Alt+b / Alt+f)",
+  "Settings: font, size and colors are constants",
+  "Drag-to-reorder tabs",
+  "Linux and Windows builds are untested",
+  "Custom grid element for heavy output",
+];
+
+export const principles = [
+  {
+    icon: EyeSlashIcon,
+    title: "No telemetry",
+    body: "No analytics and no network code anywhere in the terminal.",
+  },
+  {
+    icon: GearSixIcon,
+    title: "Your config applies",
+    body: "zsh, fish or bash start exactly as they do everywhere else.",
+  },
+  {
+    icon: ScalesIcon,
+    title: "MIT or Apache-2.0",
+    body: "Dual-licensed, at your option. Fork it, ship it, change it.",
+  },
+  {
+    icon: GitBranchIcon,
+    title: "Built in the open",
+    body: "Every change lands in the repo and every release in the changelog.",
+  },
+];
+
+export const extras = [
+  {
+    icon: ScrollIcon,
+    title: "Scrollback",
+    body: "Wheel, trackpad or a draggable scrollbar. In vim or less the wheel sends arrow keys.",
+  },
+  {
+    icon: CursorTextIcon,
+    title: "A cursor that behaves",
+    body: "Blinks when idle, stays solid while you type, honors programs asking for a steady one.",
+  },
+  {
+    icon: TextAaIcon,
+    title: "Bundled font",
+    body: "OpenMono Nerd ships inside the app, so there is nothing to install.",
+  },
+  {
+    icon: GitBranchIcon,
+    title: "Open source",
+    body: "Read it, build it, change it. Rust all the way down.",
+  },
+];
+
+export const faqs: [question: string, answer: string][] = [
+  [
+    "Can I use it every day?",
+    "Not yet. Version 0.3.0 handles basic work, but it is a foundation rather than a daily driver. The status section above is what is missing.",
+  ],
+  [
+    "Which platforms does it run on?",
+    "Only macOS has been run. The stack is cross-platform, but Linux and Windows builds have not been tested.",
+  ],
+  [
+    "Does it ship its own shell?",
+    "No. It opens whatever $SHELL points to, so your zsh, fish or bash config applies as usual.",
+  ],
+  [
+    "Is there a download?",
+    "Not yet. For now you build it from source, which takes Rust and, on macOS, the Metal toolchain.",
+  ],
+  [
+    "Does it collect telemetry?",
+    "No. There is no analytics and no network code in the terminal.",
+  ],
+  [
+    "What is the license?",
+    "MIT or Apache-2.0, at your option. The bundled font and icons keep their own licenses.",
+  ],
+];
+
+export const installScript = `# one-time setup on macOS
+xcodebuild -downloadComponent MetalToolchain
+brew install pnpm
+
+# get the code
+git clone ${repo}.git
+cd ${gitConfig.repo} && pnpm install
+
+# run it
+pnpm dev:desktop
+# or an optimized build
+pnpm build:desktop`;
+
+export const shortcuts: { label: string; keys: string[] }[] = [
+  { label: "New tab", keys: ["⌘", "T"] },
+  { label: "Close tab", keys: ["⌘", "W"] },
+  { label: "Next tab", keys: ["⌃", "Tab"] },
+  { label: "Copy and paste", keys: ["⌘", "C", "/", "V"] },
+];
+
+export const navLinks = [
+  { label: "Features", href: "/#features" },
+  { label: "How it works", href: "/#how" },
+  { label: "Status", href: "/#status" },
+  { label: "Docs", href: "/docs" },
+];
+
+export const footerColumns = [
+  {
+    title: "Product",
+    tone: "var(--color-rust)",
+    links: [
+      ["Features", "/#features"],
+      ["How it works", "/#how"],
+      ["Status", "/#status"],
+      ["Install", "/#install"],
+    ],
+  },
+  {
+    title: "Resources",
+    tone: "var(--color-ochre)",
+    links: [
+      ["Docs", "/docs"],
+      ["Changelog", changelog],
+      ["GitHub", repo],
+      ["Issues", `${repo}/issues`],
+    ],
+  },
+  {
+    title: "Legal",
+    tone: "var(--color-iris)",
+    links: [
+      ["Privacy Policy", "/privacy"],
+      ["Terms of Use", "/terms"],
+    ],
+  },
+];
