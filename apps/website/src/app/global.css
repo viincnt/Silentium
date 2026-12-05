@@ -34,9 +34,8 @@
     0 6px 16px -8px rgb(30 20 10 / 0.18);
   --shadow-window:
     0 0 0 1px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 40px 80px -30px rgb(30 20 10 / 0.45), 0 12px 30px -12px rgb(
-      30 20 10 / 0.3
-    );
+    0 40px 80px -30px rgb(30 20 10 / 0.45),
+    0 12px 30px -12px rgb(30 20 10 / 0.3);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 

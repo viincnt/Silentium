@@ -17,6 +17,8 @@ export const works = [
   "Runs your default shell in a PTY",
   "vim and fastfetch draw correctly",
   "Tabs, scrollback, selection, clipboard",
+  "Custom GPU grid for heavy output",
+  "Opens in the directory you launched it from",
   "Dead keys, accents and IME",
   "True color and the 256-color palette",
   "Bundled font",
@@ -28,7 +30,6 @@ export const notYet = [
   "Settings: font, size and colors are constants",
   "Drag-to-reorder tabs",
   "Linux and Windows builds are untested",
-  "Custom grid element for heavy output",
 ];
 
 export const principles = [
@@ -80,7 +81,7 @@ export const extras = [
 export const faqs: [question: string, answer: string][] = [
   [
     "Can I use it every day?",
-    "Not yet. Version 0.3.0 handles basic work, but it is a foundation rather than a daily driver. The status section above is what is missing.",
+    "Not yet. Version 0.4.0 handles basic work, but it is a foundation rather than a daily driver. The status section above is what is missing.",
   ],
   [
     "Which platforms does it run on?",

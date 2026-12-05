@@ -4,7 +4,8 @@ import { repo } from "../_lib/content";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · Silentium",
-  description: "Silentium collects nothing. No data, no telemetry, no tracking.",
+  description:
+    "Silentium collects nothing. No data, no telemetry, no tracking.",
 };
 
 export default function PrivacyPage() {

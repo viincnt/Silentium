@@ -12,7 +12,7 @@ const heroLines: TermLine[] = [
   {
     out: (
       <>
-        <b className={ok}>{"   Compiling"}</b> silentium v0.3.0
+        <b className={ok}>{"   Compiling"}</b> silentium v0.4.0
       </>
     ),
   },
@@ -87,7 +87,7 @@ export function Hero() {
           style={delay(0)}
         >
           <span className="inline-grid h-[22px] place-items-center rounded-[5px] bg-rust px-[7px] font-mono text-[11px] font-bold text-white">
-            v0.3.0
+            v0.4.0
           </span>
           Tabs, icons and input method
           <ArrowRightIcon

@@ -4,7 +4,8 @@ import { repo } from "../_lib/content";
 
 export const metadata: Metadata = {
   title: "Terms of Use · Silentium",
-  description: "Silentium is open source, dual licensed under MIT or Apache-2.0.",
+  description:
+    "Silentium is open source, dual licensed under MIT or Apache-2.0.",
 };
 
 export default function TermsPage() {
@@ -16,9 +17,7 @@ export default function TermsPage() {
       updated="December 4, 2026"
     >
       <Section title="License">
-        <p>
-          Silentium is dual licensed under your choice of:
-        </p>
+        <p>Silentium is dual licensed under your choice of:</p>
         <List>
           <li>
             the <a href={`${repo}/blob/main/LICENSE-MIT`}>MIT License</a>, or
