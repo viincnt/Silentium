@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.3.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.4.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.3.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.4.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps:
 
@@ -33,13 +33,14 @@ The repository is a pnpm workspace with two apps:
 
 ## ✅ What works today
 
-- Spawns your default shell in a PTY, starting in your home directory, and keeps it in sync with the window size.
-- Full grid rendering: 16 ANSI colors, 256-color palette, true color, bold, italic, underline, inverse and wide characters.
+- Spawns your default shell in a PTY, starting in the directory the app was launched from (your home directory when opened from the Dock, Spotlight or Finder), and keeps it in sync with the window size.
+- Full grid rendering, drawn by a single custom GPUI element (one quad per background run and one shaped line per text run, glyphs snapped to the cell grid): 16 ANSI colors, 256-color palette, true color, bold, italic, underline, inverse and wide characters.
 - Keyboard: `Ctrl`+letter, `Alt` as Meta, arrows (including application cursor mode), Home/End, PageUp/PageDown, Delete, Shift+Tab. Text goes through the system input method, so dead keys and accents work (the pending accent is drawn at the cursor) and `Option` composes characters on macOS.
 - A blinking cursor that stays solid while you type and respects programs that ask for a steady one.
 - Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron lists every tab. Closing the last tab quits.
+- `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
@@ -57,7 +58,7 @@ The repository is a pnpm workspace with two apps:
 - [x] PTY + `$SHELL` + `alacritty_terminal` grid
 - [x] GPUI window, title bar and tab bar shell
 - [x] Keyboard, scrollback, scrollbar, selection and clipboard
-- [ ] Draw the grid with a custom GPUI element instead of one `div` per run (performance on heavy output)
+- [x] Draw the grid with a custom GPUI element instead of one `div` per run (performance on heavy output)
 - [x] Tabs, with the title taken from the shell
 - [x] Input method (dead keys, accents) and a blinking cursor
 - [ ] Mouse reporting and focus states (hollow cursor)
@@ -107,20 +108,21 @@ apps/desktop/src/
 ├── titlebar/            title bar
 │   ├── tabs.rs            the tab strip, with overflow handling
 │   ├── menu.rs            the list of every tab
-│   └── icons.rs           SVG icons and icon buttons
-├── assets.rs            embeds the SVG icons in the binary
+│   └── icons.rs           Lucide icons and icon buttons
+├── assets.rs            serves the Lucide SVGs (from the `lucide-static-svg` crate) to GPUI
 ├── theme.rs             colors, palette, layout metrics, bundled font
 └── terminal/
     ├── view.rs          the terminal view: state and element tree
     ├── backend/         the PTY and the emulator (no UI code)
-    │   └── session.rs     spawns $SHELL, owns the alacritty_terminal grid
+    │   ├── session.rs     spawns $SHELL, owns the alacritty_terminal grid
+│   └── terminfo.rs    terminfo entry whose `clear` also wipes the scrollback
     ├── input/           how the user drives the terminal
     │   ├── keys.rs        key press → bytes for the shell
     │   ├── keyboard.rs    key handling and the clipboard
     │   ├── ime.rs         input method: dead keys, accents, CJK
     │   └── mouse.rs       selection and the wheel
     └── display/         what the terminal looks like
-        ├── grid.rs        fitting the grid to the window, drawing cells
+        ├── grid.rs        fitting the grid to the window, the custom grid element
         └── scrollbar.rs   draggable scrollbar
 ```
 
@@ -144,7 +146,7 @@ Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), which follows [Kee
 
 ## 🎨 Icons
 
-The interface icons in `apps/desktop/assets/icons` come from [Lucide](https://lucide.dev), under the [ISC License](apps/desktop/assets/icons/LICENSE).
+The interface icons are [Lucide](https://lucide.dev), embedded through the [`lucide-static-svg`](https://crates.io/crates/lucide-static-svg) crate, under the [ISC License](apps/desktop/assets/icons/LICENSE).
 
 ---
 

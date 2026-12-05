@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- `clear` and `Ctrl+L` now wipe the scrollback too. The app builds a terminfo entry
+  from the system's `xterm-256color` (with `infocmp` and `tic`), caches it and points
+  the shell at it, so the cleared screen no longer lingers above the prompt.
+
+### Changed
+
+- The grid is drawn by one custom GPUI element instead of one `div` per run: a quad
+  per background run and a shaped line per text run. Glyphs are snapped to the cell
+  grid so a fallback font cannot push a row out of line, and wide characters get a
+  run of their own.
+- New shells start in the directory the app was launched from. Opened from the Dock,
+  Spotlight or Finder, where that directory is `/`, they start in the home directory.
+- Lucide icons come from the `lucide-static-svg` crate through a typed `Icon` enum,
+  replacing the SVG files in `assets/icons` and the `rust-embed` dependency.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
@@ -70,7 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/viincnt/Silentium/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/viincnt/Silentium/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/viincnt/Silentium/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/viincnt/Silentium/releases/tag/v0.1.0
