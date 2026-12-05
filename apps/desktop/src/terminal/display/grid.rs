@@ -2,13 +2,24 @@
 //! cells into rows of styled text.
 
 use alacritty_terminal::{grid::Dimensions, term::cell::Flags, vte::ansi::CursorShape};
-use gpui::{Div, FontWeight, SharedString, Window, div, font, prelude::*, px, rgb};
+use gpui::{
+    App, Bounds, Element, ElementId, FontStyle, FontWeight, GlobalElementId, InspectorElementId,
+    IntoElement, LayoutId, Pixels, SharedString, Style, TextRun, UnderlineStyle, Window, fill,
+    font, point, px, relative, rgb, size,
+};
 
 use crate::terminal::view::TerminalView;
 use crate::theme::{self, BG, FONT_SIZE, LINE_H, MONO, PAD, SELECTION, TEXT, TITLEBAR_H};
 
 /// A run of cells in one row that share the same style.
 struct Run {
+    /// First column of the run.
+    col: usize,
+    /// Columns the run covers (a wide character covers two).
+    cols: usize,
+    /// A wide character gets a run of its own: glyphs are snapped to the cell
+    /// grid by index, which only matches columns when every glyph is one cell.
+    wide: bool,
     text: String,
     fg: u32,
     bg: u32,
@@ -35,28 +46,12 @@ impl TerminalView {
             .resize(cols, rows, f32::from(self.cell_w) as u16, LINE_H as u16);
     }
 
-    /// One element per visible row.
-    pub(in crate::terminal) fn lines(&self) -> Vec<Div> {
-        self.snapshot()
-            .into_iter()
-            .map(|runs| {
-                div()
-                    .flex()
-                    .flex_none()
-                    .h(px(LINE_H))
-                    .children(runs.into_iter().map(|r| {
-                        div()
-                            .flex_none()
-                            .whitespace_nowrap()
-                            .text_color(rgb(r.fg))
-                            .when(r.bg != BG, |d| d.bg(rgb(r.bg)))
-                            .when(r.bold, |d| d.font_weight(FontWeight::BOLD))
-                            .when(r.italic, |d| d.italic())
-                            .when(r.underline, |d| d.underline())
-                            .child(SharedString::from(r.text))
-                    }))
-            })
-            .collect()
+    /// The whole grid as a single element.
+    pub(in crate::terminal) fn grid(&self) -> GridElement {
+        GridElement {
+            rows: self.snapshot(),
+            cell_w: self.cell_w,
+        }
     }
 
     /// Groups the visible cells into styled runs, row by row.
@@ -103,14 +98,22 @@ impl TerminalView {
                 (ch, fg, bg, underline) = (composing, TEXT, BG, true);
             }
 
+            let wide = cell.flags.contains(Flags::WIDE_CHAR);
+            let width = if wide { 2 } else { 1 };
             match row.last_mut() {
                 Some(r)
-                    if (r.fg, r.bg, r.bold, r.italic, r.underline)
-                        == (fg, bg, bold, italic, underline) =>
+                    if !wide
+                        && !r.wide
+                        && (r.fg, r.bg, r.bold, r.italic, r.underline)
+                            == (fg, bg, bold, italic, underline) =>
                 {
-                    r.text.push(ch)
+                    r.text.push(ch);
+                    r.cols += width;
                 }
                 _ => row.push(Run {
+                    col: cell.point.column.0,
+                    cols: width,
+                    wide,
                     text: ch.to_string(),
                     fg,
                     bg,
@@ -121,5 +124,125 @@ impl TerminalView {
             }
         }
         grid
+    }
+}
+
+/// Paints the visible cells directly: one quad per background run and one
+/// shaped line per text run, instead of an element per run.
+pub(in crate::terminal) struct GridElement {
+    rows: Vec<Vec<Run>>,
+    cell_w: Pixels,
+}
+
+impl IntoElement for GridElement {
+    type Element = Self;
+
+    fn into_element(self) -> Self {
+        self
+    }
+}
+
+impl Element for GridElement {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        let style = Style {
+            size: size(
+                relative(1.).into(),
+                px(self.rows.len() as f32 * LINE_H).into(),
+            ),
+            flex_shrink: 0.,
+            ..Style::default()
+        };
+        (window.request_layout(style, [], cx), ())
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut (),
+        _: &mut Window,
+        _: &mut App,
+    ) {
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        _: &mut (),
+        _: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let line_h = px(LINE_H);
+        let font_size = px(FONT_SIZE);
+
+        // Backgrounds first, so no row's fill can cover a neighbor's glyphs.
+        for (y, row) in self.rows.iter().enumerate() {
+            let top = bounds.origin.y + line_h * y as f32;
+            for run in row.iter().filter(|r| r.bg != BG) {
+                let origin = point(bounds.origin.x + self.cell_w * run.col as f32, top);
+                let run_size = size(self.cell_w * run.cols as f32, line_h);
+                window.paint_quad(fill(Bounds::new(origin, run_size), rgb(run.bg)));
+            }
+        }
+
+        for (y, row) in self.rows.iter().enumerate() {
+            let top = bounds.origin.y + line_h * y as f32;
+            for run in row {
+                if !run.underline && run.text.chars().all(|c| c == ' ') {
+                    continue;
+                }
+                let mut f = font(MONO);
+                if run.bold {
+                    f.weight = FontWeight::BOLD;
+                }
+                if run.italic {
+                    f.style = FontStyle::Italic;
+                }
+                let color = rgb(run.fg).into();
+                let text_run = TextRun {
+                    len: run.text.len(),
+                    font: f,
+                    color,
+                    background_color: None,
+                    underline: run.underline.then(|| UnderlineStyle {
+                        thickness: px(1.),
+                        color: Some(color),
+                        wavy: false,
+                    }),
+                    strikethrough: None,
+                };
+                let line = window.text_system().shape_line(
+                    SharedString::from(run.text.clone()),
+                    font_size,
+                    &[text_run],
+                    // Snap glyphs to the cell grid, so a fallback font's
+                    // advance cannot push a row out of line.
+                    Some(self.cell_w),
+                );
+                let origin = point(bounds.origin.x + self.cell_w * run.col as f32, top);
+                let _ = line.paint(origin, line_h, window, cx);
+            }
+        }
     }
 }

@@ -120,7 +120,7 @@ impl Render for TerminalView {
             .font_family(MONO)
             .text_size(px(FONT_SIZE))
             .text_color(rgb(TEXT))
-            .children(self.lines())
+            .child(self.grid())
             .child(self.input_method(cx))
             .child(self.scrollbar(cx))
     }
