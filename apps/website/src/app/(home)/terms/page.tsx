@@ -20,11 +20,23 @@ export default function TermsPage() {
         <p>Silentium is dual licensed under your choice of:</p>
         <List>
           <li>
-            the <a href={`${repo}/blob/main/LICENSE-MIT`}>MIT License</a>, or
+            the{" "}
+            <a
+              href={`${repo}/blob/main/LICENSE-MIT`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              MIT License
+            </a>
+            , or
           </li>
           <li>
             the{" "}
-            <a href={`${repo}/blob/main/LICENSE-APACHE`}>
+            <a
+              href={`${repo}/blob/main/LICENSE-APACHE`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Apache License, Version 2.0
             </a>
             .

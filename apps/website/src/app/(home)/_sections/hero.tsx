@@ -2,7 +2,14 @@ import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 import { Streaks } from "../_components/streaks";
 import { TerminalWindow, type TermLine } from "../_components/terminal";
-import { Button, Container, delay, h1, Swatches } from "../_components/ui";
+import {
+  Button,
+  Container,
+  delay,
+  h1,
+  SmartLink,
+  Swatches,
+} from "../_components/ui";
 import { changelog } from "../_lib/content";
 
 const ok = "font-bold text-term-green";
@@ -81,7 +88,7 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <Streaks variant="hero" />
       <Container className="relative pt-16 sm:pt-24">
-        <a
+        <SmartLink
           href={changelog}
           className="hero-in group inline-flex h-[30px] items-center gap-[9px] rounded-lg bg-white pr-[11px] pl-1 text-[13px] shadow-card transition-shadow hover:shadow-[0_0_0_1px_rgb(22_22_20/0.14),0_4px_14px_-6px_rgb(22_22_20/0.2)]"
           style={delay(0)}
@@ -95,7 +102,7 @@ export function Hero() {
             weight="bold"
             className="text-mute transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5"
           />
-        </a>
+        </SmartLink>
         {/* .line / .line-in: masked line-by-line reveal (landing.css). */}
         <h1 className={`${h1} mt-7 max-w-[760px]`}>
           <span className="line">

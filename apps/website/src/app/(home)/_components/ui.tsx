@@ -19,12 +19,20 @@ export const h2 =
 
 const isExternal = (href: string) => href.startsWith("http");
 
-/** Internal routes go through next/link, anchors and URLs stay plain. */
+/**
+ * Internal routes go through next/link, anchors stay plain, and external URLs
+ * open in a new tab.
+ */
 export function SmartLink({
   href,
   ...props
 }: ComponentProps<"a"> & { href: string }) {
-  return isExternal(href) || href.startsWith("#") ? (
+  if (isExternal(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
+    );
+  }
+  return href.startsWith("#") ? (
     <a href={href} {...props} />
   ) : (
     <Link href={href} {...props} />

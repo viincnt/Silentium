@@ -29,13 +29,13 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <a
+          <SmartLink
             href={repo}
             className="hidden items-center gap-2 px-3 text-sm text-mute transition-colors hover:text-ink sm:inline-flex"
           >
             <GithubLogoIcon size={16} aria-hidden />
             GitHub
-          </a>
+          </SmartLink>
           <Button href="/#install" primary small>
             Build it
           </Button>

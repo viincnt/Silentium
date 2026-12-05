@@ -69,7 +69,10 @@ export default function PrivacyPage() {
       <Section title="Contact">
         <p>
           Questions? Open an issue on the{" "}
-          <a href={`${repo}/issues`}>GitHub repository</a>.
+          <a href={`${repo}/issues`} target="_blank" rel="noopener noreferrer">
+            GitHub repository
+          </a>
+          .
         </p>
       </Section>
     </LegalPage>

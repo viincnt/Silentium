@@ -5,7 +5,7 @@ import { footerColumns } from "../_lib/content";
 
 function Credit() {
   return (
-    <a
+    <SmartLink
       href="https://viincnt.com/"
       className="group inline-flex items-center gap-[5px] text-mute"
     >
@@ -18,7 +18,7 @@ function Credit() {
         weight="bold"
         className="text-rust transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
       />
-    </a>
+    </SmartLink>
   );
 }
 
