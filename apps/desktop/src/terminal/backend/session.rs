@@ -1,7 +1,7 @@
 //! Terminal backend: spawns the user's shell in a PTY and keeps the grid
 //! state through `alacritty_terminal`. Knows nothing about the UI.
 
-use std::sync::Arc;
+use std::{path::PathBuf, sync::Arc};
 
 use alacritty_terminal::{
     event::{Event, EventListener, WindowSize},
@@ -110,17 +110,30 @@ impl Drop for Session {
     }
 }
 
-/// Options for the PTY: start in the home directory, and on unix run `$SHELL`
+/// Where a new shell starts. Launched from a terminal, the app inherits that
+/// directory, so the shell opens there. Launched from the Dock, Spotlight or
+/// Finder, the app's directory is `/`, so the shell opens in the home directory.
+fn start_dir(cwd: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
+    cwd.filter(|dir| dir.parent().is_some() && dir.is_dir())
+        .or(home)
+}
+
+/// Options for the PTY: start in `start_dir`, and on unix run `$SHELL`
 /// directly as a login shell. The library's default on macOS goes through
 /// `/usr/bin/login`, which prints a "Last login" banner on every start.
 fn shell_options() -> tty::Options {
     #[allow(unused_mut)]
     let mut options = tty::Options {
-        working_directory: std::env::home_dir(),
+        working_directory: start_dir(std::env::current_dir().ok(), std::env::home_dir()),
         ..Default::default()
     };
     #[cfg(unix)]
     {
+        if let Some(dir) = super::terminfo::dir() {
+            options
+                .env
+                .insert("TERMINFO".into(), dir.display().to_string());
+        }
         let program = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
         options.shell = Some(tty::Shell::new(program, vec!["-l".into()]));
     }
