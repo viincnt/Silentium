@@ -1,0 +1,11 @@
+{
+  "name": "@silentium/brand",
+  "private": true,
+  "version": "0.4.0",
+  "description": "What the app and the website share: the icon, the version and the changelog.",
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "check": "node scripts/sync.mjs --check"
+  },
+  "license": "MIT OR Apache-2.0"
+}

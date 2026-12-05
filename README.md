@@ -22,12 +22,13 @@
 
 This is **0.4.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
-The repository is a pnpm workspace with two apps:
+The repository is a pnpm workspace with two apps and one shared package:
 
 | App | Path | What it is |
 | --- | --- | --- |
 | Desktop | `apps/desktop` | The terminal itself (Rust crate) |
 | Website | `apps/website` | The project site: landing page, docs placeholder, privacy and terms |
+| Brand | `packages/brand` | What the two share: the app icon, and the sync script that feeds the site the version (from `Cargo.toml`) and the changelog (from `CHANGELOG.md`) |
 
 ---
 

@@ -1,5 +1,6 @@
 packages:
   - apps/desktop
   - apps/website
+  - packages/*
 allowBuilds:
   esbuild: true
