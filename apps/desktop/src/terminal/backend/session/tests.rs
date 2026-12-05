@@ -21,7 +21,7 @@ fn no_login_banner() {
 
 #[test]
 #[ignore]
-fn shell_really_starts_in_home() {
+fn shell_really_starts_in_the_launch_directory() {
     let (session, _events) = Session::spawn(80, 24).unwrap();
     std::thread::sleep(Duration::from_secs(1));
     session.write(b"pwd\r".as_slice());
@@ -33,10 +33,10 @@ fn shell_really_starts_in_home() {
         .display_iter
         .map(|c| c.c)
         .collect();
-    let home = std::env::home_dir().unwrap();
+    let expected = start_dir(std::env::current_dir().ok(), std::env::home_dir()).unwrap();
     assert!(
-        screen.contains(home.to_str().unwrap()),
-        "pwd did not print home:\n{}",
+        screen.contains(expected.to_str().unwrap()),
+        "pwd did not print the start directory:\n{}",
         screen.trim()
     );
 }
@@ -72,4 +72,21 @@ fn clear_leaves_no_scrollback() {
         .output()
         .unwrap();
     assert!(out.stdout.ends_with(b"\x1b[2J\x1b[3J"), "{:?}", out.stdout);
+}
+
+/// A program turning on mouse reporting and focus events must reach the grid.
+#[test]
+#[ignore]
+fn mouse_and_focus_modes_reach_the_grid() {
+    use alacritty_terminal::term::TermMode;
+
+    let (session, _events) = Session::spawn(80, 24).unwrap();
+    std::thread::sleep(Duration::from_secs(1));
+    session.write(b"printf '\\033[?1002h\\033[?1006h\\033[?1004h'\r".as_slice());
+    std::thread::sleep(Duration::from_secs(1));
+
+    let mode = *session.term.lock().mode();
+    assert!(mode.contains(TermMode::MOUSE_DRAG), "{mode:?}");
+    assert!(mode.contains(TermMode::SGR_MOUSE), "{mode:?}");
+    assert!(mode.contains(TermMode::FOCUS_IN_OUT), "{mode:?}");
 }

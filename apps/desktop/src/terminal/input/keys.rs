@@ -2,6 +2,8 @@
 
 use gpui::Keystroke;
 
+use crate::theme::OPTION_AS_META;
+
 pub fn key_bytes(k: &Keystroke, app_cursor: bool) -> Option<Vec<u8>> {
     let m = &k.modifiers;
     if m.platform {
@@ -12,6 +14,16 @@ pub fn key_bytes(k: &Keystroke, app_cursor: bool) -> Option<Vec<u8>> {
         let pre = if app_cursor { "\x1bO" } else { "\x1b[" };
         Some(format!("{pre}{c}").into_bytes())
     };
+    // Option as Meta: word movement and word deletion in the shell.
+    if m.alt && OPTION_AS_META && !m.control {
+        match k.key.as_str() {
+            "left" => return esc("\x1bb"),
+            "right" => return esc("\x1bf"),
+            "backspace" => return esc("\x1b\x7f"),
+            "delete" => return esc("\x1bd"),
+            _ => {}
+        }
+    }
     match k.key.as_str() {
         "enter" => return esc("\r"),
         "tab" => return esc(if m.shift { "\x1b[Z" } else { "\t" }),
@@ -41,16 +53,28 @@ pub fn key_bytes(k: &Keystroke, app_cursor: bool) -> Option<Vec<u8>> {
     }
     // Plain text is not sent from here: the input method delivers it, which is
     // what makes dead keys and accents work (see `EntityInputHandler`). The one
-    // exception is Alt as Meta: an ESC prefix, only when Alt did not change the
-    // character (on macOS, Option composes: Option+a is "å", and that goes
-    // through the input method like any other text).
-    let text = k.key_char.as_deref()?;
-    if m.alt && text == k.key {
-        let mut out = vec![0x1b];
-        out.extend_from_slice(text.as_bytes());
-        return Some(out);
+    // exception is Alt as Meta: an ESC prefix. On macOS, Option changes the
+    // character it types (Option+a is "å"), so with `OPTION_AS_META` the base
+    // key is sent instead; without it, that text goes through the input method.
+    if !m.alt || m.control {
+        return None;
     }
-    None
+    let text = k.key_char.as_deref()?;
+    let mut chars = k.key.chars();
+    let base = match (chars.next(), chars.next()) {
+        (Some(c), None) if OPTION_AS_META => {
+            if m.shift {
+                c.to_uppercase().to_string()
+            } else {
+                c.to_string()
+            }
+        }
+        _ if text == k.key => text.to_owned(),
+        _ => return None,
+    };
+    let mut out = vec![0x1b];
+    out.extend_from_slice(base.as_bytes());
+    Some(out)
 }
 
 pub fn arrow_bytes(up: bool) -> &'static [u8] {

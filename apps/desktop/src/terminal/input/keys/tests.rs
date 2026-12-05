@@ -89,9 +89,38 @@ fn alt_prefixes_escape() {
 }
 
 #[test]
-fn alt_that_composes_a_character_is_left_to_the_input_method() {
+fn option_sends_the_base_key_instead_of_the_composed_character() {
     let alt = with(|m| m.alt = true);
-    assert_eq!(key_bytes(&key("a", Some("å"), alt), false), None);
+    // Option+b is "∫" on macOS; the shell must see ESC b to move back a word.
+    assert_eq!(
+        key_bytes(&key("b", Some("∫"), alt), false),
+        Some(b"\x1bb".to_vec())
+    );
+    let alt_shift = with(|m| {
+        m.alt = true;
+        m.shift = true;
+    });
+    assert_eq!(
+        key_bytes(&key("b", Some("Í"), alt_shift), false),
+        Some(b"\x1bB".to_vec())
+    );
+}
+
+#[test]
+fn option_arrows_and_backspace_move_and_delete_by_word() {
+    let alt = with(|m| m.alt = true);
+    assert_eq!(
+        key_bytes(&key("left", None, alt), false),
+        Some(b"\x1bb".to_vec())
+    );
+    assert_eq!(
+        key_bytes(&key("right", None, alt), false),
+        Some(b"\x1bf".to_vec())
+    );
+    assert_eq!(
+        key_bytes(&key("backspace", None, alt), false),
+        Some(b"\x1b\x7f".to_vec())
+    );
 }
 
 #[test]

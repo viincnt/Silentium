@@ -3,9 +3,9 @@
 
 use alacritty_terminal::{grid::Dimensions, term::cell::Flags, vte::ansi::CursorShape};
 use gpui::{
-    App, Bounds, Element, ElementId, FontStyle, FontWeight, GlobalElementId, InspectorElementId,
-    IntoElement, LayoutId, Pixels, SharedString, Style, TextRun, UnderlineStyle, Window, fill,
-    font, point, px, relative, rgb, size,
+    App, BorderStyle, Bounds, Element, ElementId, FontStyle, FontWeight, GlobalElementId,
+    InspectorElementId, IntoElement, LayoutId, Pixels, SharedString, Style, TextRun,
+    UnderlineStyle, Window, fill, font, outline, point, px, relative, rgb, size,
 };
 
 use crate::terminal::view::TerminalView;
@@ -48,18 +48,24 @@ impl TerminalView {
 
     /// The whole grid as a single element.
     pub(in crate::terminal) fn grid(&self) -> GridElement {
+        let (rows, hollow_cursor) = self.snapshot();
         GridElement {
-            rows: self.snapshot(),
+            rows,
+            hollow_cursor,
             cell_w: self.cell_w,
         }
     }
 
     /// Groups the visible cells into styled runs, row by row.
-    fn snapshot(&self) -> Vec<Vec<Run>> {
+    ///
+    /// Also returns where to outline the cursor when the terminal is not
+    /// focused: then it is a hollow box instead of an inverted cell.
+    fn snapshot(&self) -> (Vec<Vec<Run>>, Option<(usize, usize)>) {
         let term = self.session.term.lock();
         let content = term.renderable_content();
         let offset = content.display_offset as i32;
         let cursor = content.cursor;
+        let mut hollow_cursor = None;
         let mut grid: Vec<Vec<Run>> = (0..term.screen_lines()).map(|_| Vec::new()).collect();
         // Text still being composed (a dead key's accent) is drawn at the cursor.
         let marked: Vec<char> = self.marked.as_deref().unwrap_or_default().chars().collect();
@@ -76,8 +82,12 @@ impl TerminalView {
             if cell.flags.contains(Flags::INVERSE) {
                 std::mem::swap(&mut fg, &mut bg);
             }
-            if self.cursor_on && cell.point == cursor.point && cursor.shape != CursorShape::Hidden {
+            let on_cursor =
+                self.cursor_on && cell.point == cursor.point && cursor.shape != CursorShape::Hidden;
+            if on_cursor && self.focused {
                 std::mem::swap(&mut fg, &mut bg);
+            } else if on_cursor {
+                hollow_cursor = Some(((cell.point.line.0 + offset) as usize, cell.point.column.0));
             }
             if content.selection.is_some_and(|s| s.contains(cell.point)) {
                 bg = SELECTION;
@@ -123,7 +133,7 @@ impl TerminalView {
                 }),
             }
         }
-        grid
+        (grid, hollow_cursor)
     }
 }
 
@@ -131,6 +141,8 @@ impl TerminalView {
 /// shaped line per text run, instead of an element per run.
 pub(in crate::terminal) struct GridElement {
     rows: Vec<Vec<Run>>,
+    /// (row, column) of the cursor to outline, when the terminal is unfocused.
+    hollow_cursor: Option<(usize, usize)>,
     cell_w: Pixels,
 }
 
@@ -243,6 +255,15 @@ impl Element for GridElement {
                 let origin = point(bounds.origin.x + self.cell_w * run.col as f32, top);
                 let _ = line.paint(origin, line_h, window, cx);
             }
+        }
+
+        if let Some((row, col)) = self.hollow_cursor {
+            let origin = point(
+                bounds.origin.x + self.cell_w * col as f32,
+                bounds.origin.y + line_h * row as f32,
+            );
+            let cell = Bounds::new(origin, size(self.cell_w, line_h));
+            window.paint_quad(outline(cell, rgb(TEXT), BorderStyle::Solid));
         }
     }
 }

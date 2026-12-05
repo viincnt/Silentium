@@ -29,6 +29,10 @@ const ANSI: [u32; 16] = [
 // Layout metrics.
 pub const MONO: &str = "OpenMono Nerd";
 pub const FONT_SIZE: f32 = 14.0;
+/// Whether Option acts as Meta (an ESC prefix: `Option+b` moves back a word)
+/// instead of composing characters (`Option+b` = "∫"). Dead keys still compose.
+/// Becomes a setting once there is a config file.
+pub const OPTION_AS_META: bool = true;
 pub const LINE_H: f32 = 18.0;
 pub const PAD: f32 = 12.0;
 pub const TITLEBAR_H: f32 = 40.0;

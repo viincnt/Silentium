@@ -3,10 +3,10 @@
 
 use std::time::Duration;
 
-use alacritty_terminal::event::Event;
+use alacritty_terminal::{event::Event, term::TermMode};
 use gpui::{
     Context, EventEmitter, FocusHandle, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    Pixels, ScrollWheelEvent, Window, div, prelude::*, px, rgb,
+    MouseUpEvent, Pixels, ScrollWheelEvent, Window, div, prelude::*, px, rgb,
 };
 
 use super::backend::Session;
@@ -37,6 +37,16 @@ pub struct TerminalView {
     pub(super) cursor_on: bool,
     /// Set by input so the cursor stays solid while typing.
     pub(super) keep_cursor_on: bool,
+    /// Whether the window is active and this terminal has the keyboard focus.
+    pub(super) focused: bool,
+    /// The last focus state a program was told about (mode 1004).
+    reported_focus: bool,
+    /// Set once the focus and window-activation observers are registered.
+    observing: bool,
+    /// The code of the mouse button a program saw go down, until it comes up.
+    pub(super) mouse_held: Option<u8>,
+    /// The last cell a mouse event was reported for.
+    pub(super) mouse_cell: Option<(usize, usize)>,
 }
 
 impl TerminalView {
@@ -75,7 +85,54 @@ impl TerminalView {
             cell_w: px(8.4),
             scroll_acc: 0.0,
             view_h: 1.0,
+            focused: false,
+            reported_focus: false,
+            observing: false,
+            mouse_held: None,
+            mouse_cell: None,
         }
+    }
+
+    /// Follows the window and keyboard focus: draws a hollow cursor while this
+    /// terminal is not focused, and tells programs that asked for it (1004).
+    fn sync_focus(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let focused = window.is_window_active() && self.focus.is_focused(window);
+        if focused != self.focused {
+            self.focused = focused;
+            cx.notify();
+        }
+        if focused != self.reported_focus {
+            self.reported_focus = focused;
+            let wanted = self
+                .session
+                .term
+                .lock()
+                .mode()
+                .contains(TermMode::FOCUS_IN_OUT);
+            if wanted {
+                self.session.write(if focused {
+                    &b"\x1b[I"[..]
+                } else {
+                    &b"\x1b[O"[..]
+                });
+            }
+        }
+    }
+
+    fn observe_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.observing = true;
+        let focus = self.focus.clone();
+        cx.on_focus_in(&focus, window, |this, window, cx| {
+            this.sync_focus(window, cx)
+        })
+        .detach();
+        cx.on_focus_out(&focus, window, |this, _, window, cx| {
+            this.sync_focus(window, cx)
+        })
+        .detach();
+        cx.observe_window_activation(window, |this, window, cx| this.sync_focus(window, cx))
+            .detach();
+        self.sync_focus(window, cx);
     }
 
     /// One tick of the cursor blink. Programs can ask for a steady cursor.
@@ -95,6 +152,9 @@ impl TerminalView {
 
 impl Render for TerminalView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if !self.observing {
+            self.observe_focus(window, cx);
+        }
         self.fit_to_window(window);
 
         div()
@@ -106,6 +166,30 @@ impl Render for TerminalView {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, ev: &MouseDownEvent, _, cx| this.on_mouse_down(ev, cx)),
+            )
+            .on_mouse_down(
+                MouseButton::Middle,
+                cx.listener(|this, ev: &MouseDownEvent, _, cx| this.on_mouse_down(ev, cx)),
+            )
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(|this, ev: &MouseDownEvent, _, cx| this.on_mouse_down(ev, cx)),
+            )
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
+            )
+            .on_mouse_up(
+                MouseButton::Middle,
+                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
+            )
+            .on_mouse_up(
+                MouseButton::Right,
+                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
+            )
+            .on_mouse_up_out(
+                MouseButton::Left,
+                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
             )
             .on_mouse_move(
                 cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.on_mouse_move(ev, cx)),

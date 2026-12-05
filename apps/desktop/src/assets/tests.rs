@@ -7,7 +7,7 @@ const USED: [Icon; 3] = [Icon::Plus, Icon::ChevronDown, Icon::X];
 fn bundled_icons_load() {
     for icon in USED {
         let path = icon.asset_path();
-        let data = Assets.load(&path).unwrap();
+        let data = Assets.load(path).unwrap();
         assert!(data.is_some(), "missing {path}");
     }
     assert!(Assets.load("icons/nope.svg").unwrap().is_none());
