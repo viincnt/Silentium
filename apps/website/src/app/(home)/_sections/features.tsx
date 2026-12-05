@@ -128,7 +128,7 @@ export function Features() {
           <Feature
             d={3}
             title="Input that respects your language"
-            body="Dead keys, accents and Option compositions go through the system input method, with the pending accent drawn at the cursor."
+            body="Dead keys and accents go through the system input method, with the pending accent drawn at the cursor. Option works as Meta, so word movement just works."
           >
             <ComposeMock />
           </Feature>

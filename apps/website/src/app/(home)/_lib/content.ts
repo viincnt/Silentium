@@ -22,13 +22,12 @@ export const works = [
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
   "Dead keys, accents and IME",
+  "Mouse reporting, Option as Meta, focus events",
   "True color and the 256-color palette",
   "Bundled font",
 ];
 
 export const notYet = [
-  "Mouse reporting to programs, hollow cursor on blur",
-  "Option as Meta (Alt+b / Alt+f)",
   "Settings: font, size and colors are constants",
   "Drag-to-reorder tabs",
   "Linux and Windows builds are untested",

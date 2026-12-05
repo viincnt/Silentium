@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.4.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.5.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.4.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.5.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -36,8 +36,10 @@ The repository is a pnpm workspace with two apps and one shared package:
 
 - Spawns your default shell in a PTY, starting in the directory the app was launched from (your home directory when opened from the Dock, Spotlight or Finder), and keeps it in sync with the window size.
 - Full grid rendering, drawn by a single custom GPUI element (one quad per background run and one shaped line per text run, glyphs snapped to the cell grid): 16 ANSI colors, 256-color palette, true color, bold, italic, underline, inverse and wide characters.
-- Keyboard: `Ctrl`+letter, `Alt` as Meta, arrows (including application cursor mode), Home/End, PageUp/PageDown, Delete, Shift+Tab. Text goes through the system input method, so dead keys and accents work (the pending accent is drawn at the cursor) and `Option` composes characters on macOS.
+- Keyboard: `Ctrl`+letter, `Alt` as Meta, arrows (including application cursor mode), Home/End, PageUp/PageDown, Delete, Shift+Tab. Text goes through the system input method, so dead keys and accents work (the pending accent is drawn at the cursor) and `Option` acts as Meta on macOS (`Option+b` / `Option+f` move by word, `Option+Backspace` deletes a word; the pending accent from a dead key still composes).
 - A blinking cursor that stays solid while you type and respects programs that ask for a steady one.
+- Mouse reporting for programs that ask for it (`vim` with `mouse=a`, `tmux`, `htop`): clicks, drags, motion and the wheel, in SGR, UTF-8 and legacy encodings. Hold `Shift` to select text instead.
+- Window focus: a hollow cursor when the terminal is not focused, and focus events (mode 1004) for programs that ask for them.
 - Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron lists every tab. Closing the last tab quits.
@@ -47,8 +49,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 ## 🚧 What does not work yet
 
 - Tab titles only change if your shell sends them (OSC 0/2); otherwise the tab shows the shell name. No drag-to-reorder or new-tab-in-the-same-directory yet.
-- Mouse reporting to programs (for example `vim` with `mouse=a`), and a hollow cursor when the window loses focus.
-- `Option` does not act as Meta on macOS, so `Alt+b` / `Alt+f` word movement is unavailable by default.
+- Option is always Meta on macOS, so it no longer composes characters like `å` (a constant for now; it becomes a setting with the config file). Dead keys still work.
 - Settings: font, size and colors are constants in the source.
 - Linux and Windows builds are untested. Only macOS has been run.
 
@@ -62,7 +63,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Draw the grid with a custom GPUI element instead of one `div` per run (performance on heavy output)
 - [x] Tabs, with the title taken from the shell
 - [x] Input method (dead keys, accents) and a blinking cursor
-- [ ] Mouse reporting and focus states (hollow cursor)
+- [x] Mouse reporting and focus states (hollow cursor)
 - [ ] Config file (font, size, colors)
 - [ ] Linux and Windows builds
 - [ ] Extract the emulator layer into a standalone public crate
@@ -121,7 +122,7 @@ apps/desktop/src/
     │   ├── keys.rs        key press → bytes for the shell
     │   ├── keyboard.rs    key handling and the clipboard
     │   ├── ime.rs         input method: dead keys, accents, CJK
-    │   └── mouse.rs       selection and the wheel
+    │   └── mouse.rs       selection, the wheel and mouse reporting
     └── display/         what the terminal looks like
         ├── grid.rs        fitting the grid to the window, the custom grid element
         └── scrollbar.rs   draggable scrollbar

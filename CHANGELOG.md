@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+### Added
+
+- Mouse reporting: programs that ask for the mouse (`vim` with `mouse=a`, `tmux`,
+  `htop`) get clicks, drags, motion and the wheel, in the SGR, UTF-8 and legacy
+  encodings. Hold `Shift` to select text instead.
+- Window focus: the cursor is a hollow box while the terminal is not focused, and
+  programs that enabled focus reporting (mode 1004) are told when focus comes and goes.
+- `Option+Left` / `Option+Right` move by word and `Option+Backspace` / `Option+Delete`
+  delete a word.
+- An app icon, and `packages/brand`, a workspace package the app and the website
+  share: the icon, plus a script that feeds the site the version (from `Cargo.toml`)
+  and the changelog (from `CHANGELOG.md`). `pnpm check:versions` catches a version
+  that drifted.
+- A Changelog page on the website, built from `CHANGELOG.md`.
+
+### Changed
+
+- `Option` acts as Meta on macOS: `Option+b` and `Option+f` send `ESC b` and
+  `ESC f`. It no longer composes characters such as `å`; dead keys still compose.
+  This is a constant for now and becomes a setting with the config file.
+- External links on the website open in a new tab.
+- The website is formatted with Prettier, and the version on the page comes from
+  `Cargo.toml` instead of being written in several places.
+
 ## [0.4.0] - 2026-12-04
 
 ### Added
@@ -89,7 +115,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/viincnt/Silentium/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/viincnt/Silentium/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/viincnt/Silentium/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/viincnt/Silentium/compare/v0.1.0...v0.2.0
