@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node ../../packages/brand/scripts/sync.mjs",
+    "prebuild": "node ../../packages/brand/scripts/sync.mjs",
+    "pretypes:check": "node ../../packages/brand/scripts/sync.mjs",
     "build": "next build",
     "dev": "next dev",
     "start": "next start",

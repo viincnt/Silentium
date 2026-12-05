@@ -1,5 +1,6 @@
 import type { Icon } from "@phosphor-icons/react";
 import { CheckIcon, CircleDashedIcon } from "@phosphor-icons/react/ssr";
+import { version } from "@/generated/brand";
 import { Container, h2 } from "../_components/ui";
 import { notYet, principles, works } from "../_lib/content";
 
@@ -58,8 +59,8 @@ export function Status() {
           <div className="relative">
             <h2 className={`${h2} text-white`}>Honest about where it is.</h2>
             <p className="mt-5 max-w-xl leading-7 text-white/60">
-              Version 0.4.0 is a foundation, not a daily driver. Here is exactly
-              what works and what does not.
+              Version {version} is a foundation, not a daily driver. Here is
+              exactly what works and what does not.
             </p>
 
             <div className="mt-12 grid gap-10 md:grid-cols-2">

@@ -24,3 +24,8 @@ yarn-error.log*
 .env*.local
 .vercel
 next-env.d.ts
+
+# copied from packages/brand by its sync script
+/public/icon.svg
+/src/app/icon.svg
+/src/generated

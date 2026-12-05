@@ -165,15 +165,19 @@ export function Chip({ children, ok }: { children: ReactNode; ok?: boolean }) {
   );
 }
 
+/** The app icon. Its artwork sits inside a margin, so it is drawn oversized. */
 export function Logo() {
   return (
-    <span
-      className="inline-grid h-6 grid-flow-col items-center gap-px rounded-[7px] bg-ink px-[5px] font-mono text-xs font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]"
+    // biome-ignore lint/performance/noImgElement: a 2 KB static SVG, nothing to optimize
+    <img
+      src="/icon.svg"
+      alt=""
+      width={32}
+      height={32}
+      className="-mx-1 size-8 select-none"
+      draggable={false}
       aria-hidden
-    >
-      <span>&gt;</span>
-      <span className="h-[11px] w-1.5 animate-blink bg-rust-soft motion-reduce:animate-none" />
-    </span>
+    />
   );
 }
 

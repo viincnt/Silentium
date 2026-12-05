@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
+import { version } from "@/generated/brand";
 import { Streaks } from "../_components/streaks";
 import { TerminalWindow, type TermLine } from "../_components/terminal";
 import {
@@ -19,7 +20,7 @@ const heroLines: TermLine[] = [
   {
     out: (
       <>
-        <b className={ok}>{"   Compiling"}</b> silentium v0.4.0
+        <b className={ok}>{"   Compiling"}</b> silentium v{version}
       </>
     ),
   },
@@ -94,7 +95,7 @@ export function Hero() {
           style={delay(0)}
         >
           <span className="inline-grid h-[22px] place-items-center rounded-[5px] bg-rust px-[7px] font-mono text-[11px] font-bold text-white">
-            v0.4.0
+            v{version}
           </span>
           Tabs, icons and input method
           <ArrowRightIcon

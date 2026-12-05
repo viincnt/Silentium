@@ -8,10 +8,12 @@ import {
   ScrollIcon,
   TextAaIcon,
 } from "@phosphor-icons/react/ssr";
+import { version } from "@/generated/brand";
 import { gitConfig } from "@/lib/shared";
 
 export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
-export const changelog = `${repo}/blob/main/CHANGELOG.md`;
+/** The changelog page on this site; its source is `CHANGELOG.md`. */
+export const changelog = "/changelog";
 
 export const works = [
   "Runs your default shell in a PTY",
@@ -81,7 +83,7 @@ export const extras = [
 export const faqs: [question: string, answer: string][] = [
   [
     "Can I use it every day?",
-    "Not yet. Version 0.4.0 handles basic work, but it is a foundation rather than a daily driver. The status section above is what is missing.",
+    `Not yet. Version ${version} handles basic work, but it is a foundation rather than a daily driver. The status section above is what is missing.`,
   ],
   [
     "Which platforms does it run on?",
