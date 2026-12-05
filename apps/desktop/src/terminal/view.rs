@@ -1,13 +1,8 @@
 //! The terminal as a GPUI view. This file holds the state and composes the
 //! element tree; the behavior is implemented in `input` and `display`.
 
-use std::time::Duration;
-
-use alacritty_terminal::{event::Event, term::TermMode};
-use gpui::{
-    Context, EventEmitter, FocusHandle, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, ScrollWheelEvent, Window, div, prelude::*, px, rgb,
-};
+use alacritty_terminal::event::Event;
+use gpui::{Context, EventEmitter, FocusHandle, Pixels, Window, div, prelude::*, px, rgb};
 
 use super::backend::Session;
 use crate::theme::{FONT_SIZE, MONO, PAD, TEXT};
@@ -21,8 +16,6 @@ pub enum TerminalEvent {
 }
 
 impl EventEmitter<TerminalEvent> for TerminalView {}
-
-const CURSOR_BLINK: Duration = Duration::from_millis(530);
 
 pub struct TerminalView {
     pub(super) session: Session,
@@ -40,9 +33,9 @@ pub struct TerminalView {
     /// Whether the window is active and this terminal has the keyboard focus.
     pub(super) focused: bool,
     /// The last focus state a program was told about (mode 1004).
-    reported_focus: bool,
+    pub(super) reported_focus: bool,
     /// Set once the focus and window-activation observers are registered.
-    observing: bool,
+    pub(super) observing: bool,
     /// The code of the mouse button a program saw go down, until it comes up.
     pub(super) mouse_held: Option<u8>,
     /// The last cell a mouse event was reported for.
@@ -66,15 +59,7 @@ impl TerminalView {
         })
         .detach();
 
-        cx.spawn(async move |this, cx| {
-            loop {
-                cx.background_executor().timer(CURSOR_BLINK).await;
-                if this.update(cx, |this, cx| this.blink(cx)).is_err() {
-                    break; // the view is gone
-                }
-            }
-        })
-        .detach();
+        Self::start_blinking(cx);
 
         Self {
             session,
@@ -92,108 +77,14 @@ impl TerminalView {
             mouse_cell: None,
         }
     }
-
-    /// Follows the window and keyboard focus: draws a hollow cursor while this
-    /// terminal is not focused, and tells programs that asked for it (1004).
-    fn sync_focus(&mut self, window: &Window, cx: &mut Context<Self>) {
-        let focused = window.is_window_active() && self.focus.is_focused(window);
-        if focused != self.focused {
-            self.focused = focused;
-            cx.notify();
-        }
-        if focused != self.reported_focus {
-            self.reported_focus = focused;
-            let wanted = self
-                .session
-                .term
-                .lock()
-                .mode()
-                .contains(TermMode::FOCUS_IN_OUT);
-            if wanted {
-                self.session.write(if focused {
-                    &b"\x1b[I"[..]
-                } else {
-                    &b"\x1b[O"[..]
-                });
-            }
-        }
-    }
-
-    fn observe_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.observing = true;
-        let focus = self.focus.clone();
-        cx.on_focus_in(&focus, window, |this, window, cx| {
-            this.sync_focus(window, cx)
-        })
-        .detach();
-        cx.on_focus_out(&focus, window, |this, _, window, cx| {
-            this.sync_focus(window, cx)
-        })
-        .detach();
-        cx.observe_window_activation(window, |this, window, cx| this.sync_focus(window, cx))
-            .detach();
-        self.sync_focus(window, cx);
-    }
-
-    /// One tick of the cursor blink. Programs can ask for a steady cursor.
-    fn blink(&mut self, cx: &mut Context<Self>) {
-        let blinking = self.session.term.lock().cursor_style().blinking;
-        let was_on = self.cursor_on;
-        self.cursor_on = if !blinking || std::mem::take(&mut self.keep_cursor_on) {
-            true
-        } else {
-            !self.cursor_on
-        };
-        if self.cursor_on != was_on {
-            cx.notify();
-        }
-    }
 }
 
 impl Render for TerminalView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if !self.observing {
-            self.observe_focus(window, cx);
-        }
+        self.observe_focus_once(window, cx);
         self.fit_to_window(window);
 
-        div()
-            .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
-            .on_scroll_wheel(
-                cx.listener(|this, ev: &ScrollWheelEvent, _, cx| this.on_scroll(ev, cx)),
-            )
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|this, ev: &MouseDownEvent, _, cx| this.on_mouse_down(ev, cx)),
-            )
-            .on_mouse_down(
-                MouseButton::Middle,
-                cx.listener(|this, ev: &MouseDownEvent, _, cx| this.on_mouse_down(ev, cx)),
-            )
-            .on_mouse_down(
-                MouseButton::Right,
-                cx.listener(|this, ev: &MouseDownEvent, _, cx| this.on_mouse_down(ev, cx)),
-            )
-            .on_mouse_up(
-                MouseButton::Left,
-                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
-            )
-            .on_mouse_up(
-                MouseButton::Middle,
-                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
-            )
-            .on_mouse_up(
-                MouseButton::Right,
-                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
-            )
-            .on_mouse_up_out(
-                MouseButton::Left,
-                cx.listener(|this, ev: &MouseUpEvent, _, cx| this.on_mouse_up(ev, cx)),
-            )
-            .on_mouse_move(
-                cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.on_mouse_move(ev, cx)),
-            )
+        self.bind_input(div(), cx)
             .relative()
             .flex_1()
             .h_full()

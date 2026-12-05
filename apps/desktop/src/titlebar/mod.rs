@@ -1,11 +1,9 @@
 //! Title bar: the tab strip, the new-tab button and the "all tabs" list.
 //!
 //! - `tabs`: the strip and each tab; it scrolls when tabs do not fit
-//! - `menu`: the list of every tab, opened by the chevron
-//! - `icons`: SVG icons and the icon buttons
+//! - `menus`: the list of every tab, and the app menu at the right
 
-mod icons;
-mod menu;
+mod menus;
 mod tabs;
 
 use gpui::{Context, WindowControlArea, div, prelude::*, px, rgb};
@@ -14,6 +12,7 @@ use lucide_static_svg::Icon;
 use crate::{
     app::Silentium,
     theme::{BORDER, TAB_H, TITLEBAR_H},
+    ui::icon_button,
 };
 
 impl Silentium {
@@ -39,17 +38,29 @@ impl Silentium {
                     .items_center()
                     .gap_1()
                     .child(
-                        Self::icon_button("new-tab", Icon::Plus, 28., 16.)
+                        icon_button("new-tab", Icon::Plus, 28., 16.)
                             .on_click(cx.listener(|this, _, _, cx| this.add_tab(cx))),
                     )
                     .child(
-                        Self::icon_button("tab-menu", Icon::ChevronDown, 28., 16.).on_click(
-                            cx.listener(|this, _, _, cx| {
+                        icon_button("tab-menu", Icon::ChevronDown, 28., 16.).on_click(cx.listener(
+                            |this, _, _, cx| {
                                 this.menu_open = !this.menu_open;
+                                this.app_menu_open = false;
                                 cx.notify();
-                            }),
-                        ),
+                            },
+                        )),
                     ),
             )
+            // Pushes the menu button to the far right (and still drags the window).
+            .child(div().flex_1().min_w(px(0.)).h_full())
+            .child(div().h(px(TAB_H)).flex_none().flex().items_center().child(
+                icon_button("app-menu", Icon::Menu, 28., 16.).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.app_menu_open = !this.app_menu_open;
+                        this.menu_open = false;
+                        cx.notify();
+                    },
+                )),
+            ))
     }
 }

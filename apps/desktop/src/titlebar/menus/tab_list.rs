@@ -5,7 +5,7 @@ use gpui::{Context, MouseButton, MouseDownEvent, deferred, div, prelude::*, px, 
 
 use crate::{
     app::Silentium,
-    theme::{BORDER, CARD, GREEN, HOVER, MUTED, TEXT, TITLEBAR_H},
+    theme::{BORDER, CARD, HOVER, MUTED, TEXT, TITLEBAR_H},
 };
 
 impl Silentium {
@@ -33,7 +33,7 @@ impl Silentium {
                 .when(active, |d| d.bg(rgb(HOVER)))
                 .hover(|s| s.bg(rgb(HOVER)).text_color(rgb(TEXT)))
                 .on_click(cx.listener(move |this, _, _, cx| this.select_tab(ix, cx)))
-                .child(div().flex_none().size(px(8.)).rounded_full().bg(rgb(GREEN)))
+                .child(crate::titlebar::tabs::marker(tab))
                 .child(
                     div()
                         .flex_1()

@@ -1,8 +1,10 @@
 //! The root view: owns the tabs and the window-level actions.
 
+mod screens;
+
 use gpui::{
-    Context, Entity, ScrollHandle, SharedString, Subscription, Window, actions, div, prelude::*,
-    rgb,
+    Context, Entity, FocusHandle, ScrollHandle, SharedString, Subscription, Window, actions, div,
+    prelude::*, rgb,
 };
 
 use crate::{
@@ -12,10 +14,26 @@ use crate::{
 
 actions!(silentium, [NewTab, CloseTab, NextTab, PrevTab]);
 
+/// What a tab shows: a shell, or one of the app's own screens.
+pub enum Content {
+    Terminal(Entity<TerminalView>),
+    Settings,
+}
+
 pub struct Tab {
-    pub terminal: Entity<TerminalView>,
+    pub content: Content,
     pub title: SharedString,
-    _subscription: Subscription,
+    /// Listens to the terminal; screens have nothing to listen to.
+    _subscription: Option<Subscription>,
+}
+
+impl Tab {
+    pub fn terminal(&self) -> Option<&Entity<TerminalView>> {
+        match &self.content {
+            Content::Terminal(terminal) => Some(terminal),
+            Content::Settings => None,
+        }
+    }
 }
 
 pub struct Silentium {
@@ -23,10 +41,14 @@ pub struct Silentium {
     pub active: usize,
     /// Whether the "all tabs" list (the chevron) is open.
     pub menu_open: bool,
+    /// Whether the app menu (the button at the right of the title bar) is open.
+    pub app_menu_open: bool,
     /// Scroll state of the tab strip, used to keep the active tab visible.
     pub tab_scroll: ScrollHandle,
     /// Set when the active terminal should take keyboard focus on next render.
     focus_pending: bool,
+    /// Keyboard focus when the active tab is a screen, so shortcuts still work.
+    pub(crate) screen_focus: FocusHandle,
 }
 
 /// Which tab is active after `closed` was removed, leaving `remaining` tabs.
@@ -50,8 +72,10 @@ impl Silentium {
             tabs: Vec::new(),
             active: 0,
             menu_open: false,
+            app_menu_open: false,
             tab_scroll: ScrollHandle::new(),
             focus_pending: true,
+            screen_focus: cx.focus_handle(),
         };
         this.add_tab(cx);
         this
@@ -63,9 +87,27 @@ impl Silentium {
             this.on_terminal_event(&terminal, event, cx);
         });
         self.tabs.push(Tab {
-            terminal,
+            content: Content::Terminal(terminal),
             title: default_title(),
-            _subscription: subscription,
+            _subscription: Some(subscription),
+        });
+        self.select_tab(self.tabs.len() - 1, cx);
+    }
+
+    /// Opens the settings screen in a tab, or goes to it when it is already open.
+    pub fn open_settings(&mut self, cx: &mut Context<Self>) {
+        self.app_menu_open = false;
+        if let Some(ix) = self
+            .tabs
+            .iter()
+            .position(|t| matches!(t.content, Content::Settings))
+        {
+            return self.select_tab(ix, cx);
+        }
+        self.tabs.push(Tab {
+            content: Content::Settings,
+            title: "Settings".into(),
+            _subscription: None,
         });
         self.select_tab(self.tabs.len() - 1, cx);
     }
@@ -106,7 +148,11 @@ impl Silentium {
         event: &TerminalEvent,
         cx: &mut Context<Self>,
     ) {
-        let Some(ix) = self.tabs.iter().position(|t| t.terminal == *terminal) else {
+        let Some(ix) = self
+            .tabs
+            .iter()
+            .position(|t| t.terminal() == Some(terminal))
+        else {
             return;
         };
         match event {
@@ -123,13 +169,25 @@ impl Silentium {
 impl Render for Silentium {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if std::mem::take(&mut self.focus_pending) {
-            let focus = self.tabs[self.active].terminal.read(cx).focus.clone();
+            let focus = match self.tabs[self.active].terminal() {
+                Some(terminal) => terminal.read(cx).focus.clone(),
+                None => self.screen_focus.clone(),
+            };
             window.defer(cx, move |window, _| window.focus(&focus));
         }
 
-        let menu = self.menu_open.then(|| self.tab_menu(cx));
+        let menu = self.menu_open.then(|| self.tab_menu(cx).into_any_element());
+        let app_menu = self
+            .app_menu_open
+            .then(|| self.app_menu(cx).into_any_element());
+
+        let content = match &self.tabs[self.active].content {
+            Content::Terminal(terminal) => terminal.clone().into_any_element(),
+            Content::Settings => self.settings_screen().into_any_element(),
+        };
 
         div()
+            .track_focus(&self.screen_focus)
             .size_full()
             .flex()
             .flex_col()
@@ -140,14 +198,9 @@ impl Render for Silentium {
             .on_action(cx.listener(|this, _: &NextTab, _, cx| this.cycle(1, cx)))
             .on_action(cx.listener(|this, _: &PrevTab, _, cx| this.cycle(-1, cx)))
             .child(self.titlebar(cx))
-            .child(
-                div()
-                    .flex_1()
-                    .flex()
-                    .overflow_hidden()
-                    .child(self.tabs[self.active].terminal.clone()),
-            )
+            .child(div().flex_1().flex().overflow_hidden().child(content))
             .children(menu)
+            .children(app_menu)
     }
 }
 

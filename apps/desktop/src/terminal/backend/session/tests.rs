@@ -33,45 +33,13 @@ fn shell_really_starts_in_the_launch_directory() {
         .display_iter
         .map(|c| c.c)
         .collect();
-    let expected = start_dir(std::env::current_dir().ok(), std::env::home_dir()).unwrap();
+    let expected =
+        super::shell::start_dir(std::env::current_dir().ok(), std::env::home_dir()).unwrap();
     assert!(
         screen.contains(expected.to_str().unwrap()),
         "pwd did not print the start directory:\n{}",
         screen.trim()
     );
-}
-
-#[test]
-fn starts_in_the_launch_directory_or_home() {
-    let home = Some(PathBuf::from("/home/me"));
-    let dir = std::env::temp_dir();
-    // Opened from a terminal inside a directory: start there.
-    assert_eq!(start_dir(Some(dir.clone()), home.clone()), Some(dir));
-    // Opened from the Dock, Spotlight or Finder (cwd is `/`): start in home.
-    assert_eq!(start_dir(Some(PathBuf::from("/")), home.clone()), home);
-    // Unknown or missing directory: start in home.
-    assert_eq!(start_dir(None, home.clone()), home);
-    assert_eq!(
-        start_dir(Some(PathBuf::from("/no/such/dir")), home.clone()),
-        home
-    );
-}
-
-/// `clear` must end with a history wipe, or the cleared screen survives as
-/// scrollback. Runs the real shell through the app's own terminfo.
-#[cfg(unix)]
-#[test]
-fn clear_leaves_no_scrollback() {
-    let Some(dir) = crate::terminal::backend::terminfo::dir() else {
-        return; // no infocmp/tic here: nothing to check
-    };
-    let out = std::process::Command::new("tput")
-        .arg("clear")
-        .env("TERM", "xterm-256color")
-        .env("TERMINFO", dir)
-        .output()
-        .unwrap();
-    assert!(out.stdout.ends_with(b"\x1b[2J\x1b[3J"), "{:?}", out.stdout);
 }
 
 /// A program turning on mouse reporting and focus events must reach the grid.

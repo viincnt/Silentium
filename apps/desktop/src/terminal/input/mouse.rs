@@ -1,23 +1,25 @@
-//! The mouse: selection (drag, double-click for a word, triple-click for a
-//! line) and the wheel.
+//! The mouse: sends it to the program when it asked for it (reporting) and
+//! otherwise to text selection; also the wheel.
+//!
+//! - `report`: the bytes of a mouse report
+//! - `selection`: selecting text with the mouse
+
+mod report;
+mod selection;
 
 use alacritty_terminal::{
     grid::{Dimensions, Scroll},
-    index::{Column, Point, Side},
-    selection::{Selection, SelectionType},
-    term::{TermMode, viewport_to_point},
+    term::TermMode,
 };
 use gpui::{
     Context, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     ScrollWheelEvent, px,
 };
 
-use super::{
-    keys::arrow_bytes,
-    report::{self, MOTION, NO_BUTTON, WHEEL_DOWN, WHEEL_UP},
-};
+use super::keyboard::keys::arrow_bytes;
 use crate::terminal::view::TerminalView;
 use crate::theme::{LINE_H, PAD, TITLEBAR_H};
+use report::{MOTION, NO_BUTTON, WHEEL_DOWN, WHEEL_UP};
 
 /// The code a program expects for a button.
 fn button_code(button: MouseButton) -> Option<u8> {
@@ -31,28 +33,13 @@ fn button_code(button: MouseButton) -> Option<u8> {
 
 impl TerminalView {
     /// The (column, row) of the viewport cell under a window position.
-    fn viewport_cell(&self, pos: gpui::Point<Pixels>) -> (usize, usize) {
+    pub(super) fn viewport_cell(&self, pos: gpui::Point<Pixels>) -> (usize, usize) {
         let x = f32::from(pos.x - px(PAD)).max(0.0);
         let y = f32::from(pos.y - px(TITLEBAR_H + PAD)).max(0.0);
         let term = self.session.term.lock();
         let col = ((x / f32::from(self.cell_w)) as usize).min(term.columns() - 1);
         let row = ((y / LINE_H) as usize).min(term.screen_lines() - 1);
         (col, row)
-    }
-
-    /// Grid cell (and which half of it) under a window position.
-    fn cell_at(&self, pos: gpui::Point<Pixels>) -> (Point, Side) {
-        let (col, row) = self.viewport_cell(pos);
-        let x = f32::from(pos.x - px(PAD)).max(0.0);
-        let cw = f32::from(self.cell_w);
-        let side = if x % cw < cw / 2.0 {
-            Side::Left
-        } else {
-            Side::Right
-        };
-        let term = self.session.term.lock();
-        let point = viewport_to_point(term.grid().display_offset(), Point::new(row, Column(col)));
-        (point, side)
     }
 
     /// The terminal mode when the program wants mouse events. Shift gives the
@@ -89,14 +76,7 @@ impl TerminalView {
         if ev.button != MouseButton::Left {
             return;
         }
-        let (point, side) = self.cell_at(ev.position);
-        let kind = match ev.click_count {
-            2 => SelectionType::Semantic,
-            3 => SelectionType::Lines,
-            _ => SelectionType::Simple,
-        };
-        self.session.term.lock().selection = Some(Selection::new(kind, point, side));
-        cx.notify();
+        self.start_selection(ev, cx);
     }
 
     /// Only a release whose press was reported is reported: the program must
@@ -133,14 +113,7 @@ impl TerminalView {
             self.send_report(mode, code, cell, false);
             return;
         }
-        if ev.pressed_button != Some(MouseButton::Left) {
-            return;
-        }
-        let (point, side) = self.cell_at(ev.position);
-        if let Some(sel) = self.session.term.lock().selection.as_mut() {
-            sel.update(point, side);
-            cx.notify();
-        }
+        self.extend_selection(ev, cx);
     }
 
     pub(in crate::terminal) fn on_scroll(&mut self, ev: &ScrollWheelEvent, cx: &mut Context<Self>) {

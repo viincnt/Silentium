@@ -1,13 +1,11 @@
 //! How the user drives the terminal.
 //!
-//! - `keys`: a key press as the bytes a program expects
-//! - `keyboard`: key handling and the clipboard
-//! - `ime`: the input method (dead keys, accents, CJK)
-//! - `mouse`: selection, the wheel, and reporting to programs
-//! - `report`: the bytes of a mouse report
+//! - `keyboard`: key presses, the input method, clipboard and sending to the shell
+//! - `mouse`: the mouse and its wheel: reporting to programs, and selection
+//! - `focus`: window focus, the hollow cursor and focus reports
+//! - `bind`: connects window events to the handlers above
 
-mod ime;
+mod bind;
+mod focus;
 mod keyboard;
-mod keys;
 mod mouse;
-mod report;

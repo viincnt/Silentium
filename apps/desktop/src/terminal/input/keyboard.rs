@@ -1,10 +1,20 @@
-//! Key handling and the clipboard.
+//! Key handling: the app-level shortcuts, and everything else as bytes for the shell.
+//!
+//! - `keys`: a key press as the bytes a program expects
+//! - `ime`: the input method (dead keys, accents, CJK)
+//! - `clipboard`: copy and paste
+//! - `send`: sending what was typed to the shell
 
-use alacritty_terminal::{grid::Scroll, term::TermMode};
-use gpui::{ClipboardItem, Context, KeyDownEvent};
+mod clipboard;
+mod ime;
+pub(super) mod keys;
+mod send;
 
-use super::keys::key_bytes;
+use alacritty_terminal::term::TermMode;
+use gpui::{Context, KeyDownEvent};
+
 use crate::terminal::view::TerminalView;
+use keys::key_bytes;
 
 impl TerminalView {
     pub(in crate::terminal) fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
@@ -30,47 +40,5 @@ impl TerminalView {
             // or the text would reach the shell twice.
             cx.stop_propagation();
         }
-    }
-
-    /// Sends user input to the shell, jumping back to the live screen.
-    pub(super) fn send_input(
-        &mut self,
-        bytes: impl Into<std::borrow::Cow<'static, [u8]>>,
-        cx: &mut Context<Self>,
-    ) {
-        {
-            let mut term = self.session.term.lock();
-            term.selection = None;
-            term.scroll_display(Scroll::Bottom);
-        }
-        self.session.write(bytes);
-        self.cursor_on = true;
-        self.keep_cursor_on = true;
-        cx.notify();
-    }
-
-    fn copy(&self, cx: &mut Context<Self>) {
-        if let Some(text) = self.session.term.lock().selection_to_string() {
-            cx.write_to_clipboard(ClipboardItem::new_string(text));
-        }
-    }
-
-    fn paste(&mut self, cx: &mut Context<Self>) {
-        let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
-            return;
-        };
-        let bracketed = self
-            .session
-            .term
-            .lock()
-            .mode()
-            .contains(TermMode::BRACKETED_PASTE);
-        let bytes = if bracketed {
-            format!("\x1b[200~{text}\x1b[201~").into_bytes()
-        } else {
-            text.replace("\r\n", "\r").replace('\n', "\r").into_bytes()
-        };
-        self.session.term.lock().scroll_display(Scroll::Bottom);
-        self.session.write(bytes);
     }
 }

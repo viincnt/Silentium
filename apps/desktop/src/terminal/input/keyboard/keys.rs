@@ -2,7 +2,10 @@
 
 use gpui::Keystroke;
 
-use crate::theme::OPTION_AS_META;
+/// Whether Option acts as Meta (an ESC prefix: `Option+b` moves back a word)
+/// instead of composing characters (`Option+b` = "∫"). Dead keys still compose.
+/// Becomes a setting once there is a config file.
+const OPTION_AS_META: bool = true;
 
 pub fn key_bytes(k: &Keystroke, app_cursor: bool) -> Option<Vec<u8>> {
     let m = &k.modifiers;

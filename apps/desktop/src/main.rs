@@ -3,6 +3,7 @@ mod assets;
 mod terminal;
 mod theme;
 mod titlebar;
+mod ui;
 
 use gpui::{
     App, AppContext, Application, Bounds, KeyBinding, TitlebarOptions, WindowBackgroundAppearance,

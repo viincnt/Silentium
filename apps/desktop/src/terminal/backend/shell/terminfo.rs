@@ -71,3 +71,6 @@ fn build(dir: &PathBuf) -> bool {
     }
     tic.wait().is_ok_and(|s| s.success())
 }
+
+#[cfg(test)]
+mod tests;

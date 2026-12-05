@@ -2,14 +2,32 @@
 //! scrolls horizontally, and the active tab is kept in view.
 
 use gpui::{
-    Context, Div, MouseButton, MouseDownEvent, ScrollWheelEvent, Stateful, div, prelude::*, px, rgb,
+    AnyElement, Context, Div, MouseButton, MouseDownEvent, ScrollWheelEvent, Stateful, div,
+    prelude::*, px, rgb,
 };
 use lucide_static_svg::Icon;
 
 use crate::{
-    app::{Silentium, Tab},
+    app::{Content, Silentium, Tab},
     theme::{CARD, GREEN, MUTED, TAB_H, TAB_MAX_W, TAB_MIN_W, TEXT},
+    ui::icon_button,
 };
+
+/// What leads a tab: a green dot for a shell, an icon for a screen.
+pub(super) fn marker(tab: &Tab) -> AnyElement {
+    match tab.content {
+        Content::Terminal(_) => div()
+            .flex_none()
+            .size(px(8.))
+            .rounded_full()
+            .bg(rgb(GREEN))
+            .into_any_element(),
+        Content::Settings => crate::ui::icon(Icon::Settings)
+            .size(px(14.))
+            .flex_none()
+            .into_any_element(),
+    }
+}
 
 impl Silentium {
     fn tab(&self, ix: usize, tab: &Tab, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -36,7 +54,7 @@ impl Silentium {
                 MouseButton::Left,
                 cx.listener(move |this, _: &MouseDownEvent, _, cx| this.select_tab(ix, cx)),
             )
-            .child(div().flex_none().size(px(8.)).rounded_full().bg(rgb(GREEN)))
+            .child(marker(tab))
             .child(
                 div()
                     .flex_1()
@@ -45,7 +63,7 @@ impl Silentium {
                     .child(tab.title.clone()),
             )
             .child(
-                Self::icon_button(format!("tab-close-{ix}"), Icon::X, 22., 14.)
+                icon_button(format!("tab-close-{ix}"), Icon::X, 22., 14.)
                     // Keep the click from also selecting the tab being closed.
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(move |this, _, _, cx| this.close_tab(ix, cx))),
