@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A menu button at the right of the title bar. It opens a dropdown with Settings
+  (an empty screen, shown in its own tab for now), Docs (opens the website's docs)
+  and Update (shows the current version and opens the changelog).
+- Tabs can now hold one of the app's own screens, not only a shell.
+
+### Changed
+
+- The terminal code is regrouped so each module holds only its own concern:
+  terminal colors moved out of `theme`, shared icons and buttons into `ui`, and
+  the keyboard, mouse, display and shell code into subfolders by topic. No
+  behavior change.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added

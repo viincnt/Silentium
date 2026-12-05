@@ -106,25 +106,39 @@ cargo test
 ```
 apps/desktop/src/
 ├── main.rs              window setup, key bindings
-├── app.rs               root view: tabs, window actions
+├── app.rs               root view: the tabs (shell or screen) and window actions
+│   └── screens.rs         the app's own screens, shown in a tab (settings)
 ├── titlebar/            title bar
 │   ├── tabs.rs            the tab strip, with overflow handling
-│   ├── menu.rs            the list of every tab
-│   └── icons.rs           Lucide icons and icon buttons
+│   └── menus/             the dropdowns
+│       ├── tab_list.rs      the list of every tab, opened by the chevron
+│       └── app_menu.rs      the menu at the right (settings, docs, update)
+├── ui.rs                shared widgets: Lucide icons and icon buttons
 ├── assets.rs            serves the Lucide SVGs (from the `lucide-static-svg` crate) to GPUI
-├── theme.rs             colors, palette, layout metrics, bundled font
+├── theme.rs             the UI palette, layout metrics, bundled font
 └── terminal/
-    ├── view.rs          the terminal view: state and element tree
+    ├── view.rs          the terminal view: state, events and element tree
     ├── backend/         the PTY and the emulator (no UI code)
-    │   ├── session.rs     spawns $SHELL, owns the alacritty_terminal grid
-│   └── terminfo.rs    terminfo entry whose `clear` also wipes the scrollback
+    │   ├── session.rs     owns the alacritty_terminal grid and the PTY
+    │   └── shell.rs       which shell starts, and where
+    │       └── terminfo.rs  terminfo entry whose `clear` also wipes the scrollback
     ├── input/           how the user drives the terminal
-    │   ├── keys.rs        key press → bytes for the shell
-    │   ├── keyboard.rs    key handling and the clipboard
-    │   ├── ime.rs         input method: dead keys, accents, CJK
-    │   └── mouse.rs       selection, the wheel and mouse reporting
+    │   ├── bind.rs        connects window events to the handlers
+    │   ├── focus.rs       window focus: hollow cursor, focus reports
+    │   ├── keyboard.rs    key handling
+    │   │   ├── keys.rs      key press → bytes for the shell
+    │   │   ├── ime.rs       input method: dead keys, accents, CJK
+    │   │   ├── clipboard.rs copy and paste
+    │   │   └── send.rs      sends what was typed to the shell
+    │   └── mouse.rs       routes the mouse to the program or to selection; the wheel
+    │       ├── report.rs    the bytes of a mouse report
+    │       └── selection.rs selecting text with the mouse
     └── display/         what the terminal looks like
-        ├── grid.rs        fitting the grid to the window, the custom grid element
+        ├── colors.rs      ANSI palette and how terminal colors resolve
+        ├── cursor.rs      the cursor blink
+        ├── grid.rs        the custom element that paints the cells
+        │   ├── fit.rs       measuring a cell, fitting the grid and the PTY to the window
+        │   └── snapshot.rs  the emulator's visible cells, grouped into styled runs
         └── scrollbar.rs   draggable scrollbar
 ```
 
