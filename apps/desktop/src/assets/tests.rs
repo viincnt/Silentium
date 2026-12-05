@@ -1,9 +1,12 @@
 use super::*;
+use lucide_static_svg::Icon;
+
+const USED: [Icon; 3] = [Icon::Plus, Icon::ChevronDown, Icon::X];
 
 #[test]
 fn bundled_icons_load() {
-    for name in ["plus", "chevron-down", "x"] {
-        let path = format!("icons/{name}.svg");
+    for icon in USED {
+        let path = icon.asset_path();
         let data = Assets.load(&path).unwrap();
         assert!(data.is_some(), "missing {path}");
     }
@@ -14,8 +17,9 @@ fn bundled_icons_load() {
 /// and checks that every icon leaves visible pixels.
 #[test]
 fn icons_render_to_visible_pixels() {
-    for name in ["plus", "chevron-down", "x"] {
-        let bytes = Assets.load(&format!("icons/{name}.svg")).unwrap().unwrap();
+    for icon in USED {
+        let name = icon.name();
+        let bytes = Assets.load(icon.asset_path()).unwrap().unwrap();
         let tree = usvg::Tree::from_data(&bytes, &usvg::Options::default())
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         let size = tree.size();

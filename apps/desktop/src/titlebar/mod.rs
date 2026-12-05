@@ -9,6 +9,7 @@ mod menu;
 mod tabs;
 
 use gpui::{Context, WindowControlArea, div, prelude::*, px, rgb};
+use lucide_static_svg::Icon;
 
 use crate::{
     app::Silentium,
@@ -38,11 +39,11 @@ impl Silentium {
                     .items_center()
                     .gap_1()
                     .child(
-                        Self::icon_button("new-tab", "plus", 28., 16.)
+                        Self::icon_button("new-tab", Icon::Plus, 28., 16.)
                             .on_click(cx.listener(|this, _, _, cx| this.add_tab(cx))),
                     )
                     .child(
-                        Self::icon_button("tab-menu", "chevron-down", 28., 16.).on_click(
+                        Self::icon_button("tab-menu", Icon::ChevronDown, 28., 16.).on_click(
                             cx.listener(|this, _, _, cx| {
                                 this.menu_open = !this.menu_open;
                                 cx.notify();

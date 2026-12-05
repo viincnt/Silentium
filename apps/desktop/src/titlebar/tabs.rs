@@ -4,6 +4,7 @@
 use gpui::{
     Context, Div, MouseButton, MouseDownEvent, ScrollWheelEvent, Stateful, div, prelude::*, px, rgb,
 };
+use lucide_static_svg::Icon;
 
 use crate::{
     app::{Silentium, Tab},
@@ -44,7 +45,7 @@ impl Silentium {
                     .child(tab.title.clone()),
             )
             .child(
-                Self::icon_button(format!("tab-close-{ix}"), "x", 22., 14.)
+                Self::icon_button(format!("tab-close-{ix}"), Icon::X, 22., 14.)
                     // Keep the click from also selecting the tab being closed.
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(move |this, _, _, cx| this.close_tab(ix, cx))),

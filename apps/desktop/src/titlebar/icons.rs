@@ -1,6 +1,7 @@
-//! SVG icons (Lucide, from `assets/icons`) and the buttons built from them.
+//! Lucide icons (from the `lucide-static-svg` crate) and the buttons built from them.
 
 use gpui::{Div, SharedString, Stateful, Svg, div, prelude::*, px, rgb, svg};
+use lucide_static_svg::Icon;
 
 use crate::{
     app::Silentium,
@@ -8,12 +9,12 @@ use crate::{
 };
 
 impl Silentium {
-    /// A Lucide icon from `assets/icons`.
-    pub(super) fn icon(name: &'static str) -> Svg {
+    /// A Lucide icon, served to GPUI through [`crate::assets::Assets`].
+    pub(super) fn icon(icon: Icon) -> Svg {
         svg()
             .size(px(16.))
             .text_color(rgb(MUTED))
-            .path(SharedString::from(format!("icons/{name}.svg")))
+            .path(SharedString::from(icon.asset_path()))
     }
 
     /// A square icon button: a background appears on hover and the icon turns
@@ -21,7 +22,7 @@ impl Silentium {
     /// inherit its parent's text color.
     pub(super) fn icon_button(
         id: impl Into<SharedString>,
-        icon: &'static str,
+        icon: Icon,
         button: f32,
         glyph: f32,
     ) -> Stateful<Div> {
