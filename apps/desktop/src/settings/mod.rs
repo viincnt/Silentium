@@ -2,6 +2,7 @@
 //!
 //! - `appearance`: the look of the window: theme, font, language, transparency
 //! - `profiles`: how a tab starts its shell
+//! - `terminal`: how the terminal behaves in every tab: its scrollback
 //! - `store`: where the files live, and writing them safely
 //!
 //! The settings are one TOML file, `settings.toml`, in the config directory.
@@ -12,6 +13,7 @@
 pub mod appearance;
 pub mod profiles;
 pub mod store;
+pub mod terminal;
 
 use std::{fs, path::Path};
 
@@ -19,12 +21,14 @@ use serde::{Deserialize, Serialize};
 
 pub use appearance::Appearance;
 pub use profiles::{EnvVar, Profile, Profiles};
+pub use terminal::Terminal;
 
 #[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub appearance: Appearance,
     pub profiles: Profiles,
+    pub terminal: Terminal,
 }
 
 impl Settings {
@@ -40,6 +44,7 @@ impl Settings {
             Ok(mut settings) => {
                 settings.appearance.clamp();
                 settings.profiles.clamp();
+                settings.terminal.clamp();
                 settings
             }
             Err(error) => {

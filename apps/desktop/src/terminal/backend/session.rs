@@ -54,10 +54,12 @@ pub struct Session {
 }
 
 impl Session {
-    /// Spawns what `launch` says. Returns the session and the event stream
+    /// Spawns what `launch` says, keeping `scrollback` lines of history.
+    /// Returns the session and the event stream
     /// (wakeups, title changes, child exit...).
     pub fn spawn(
         launch: &Launch,
+        scrollback: usize,
         cols: usize,
         rows: usize,
     ) -> std::io::Result<(Self, async_channel::Receiver<Event>)> {
@@ -66,14 +68,7 @@ impl Session {
         let proxy = Proxy(tx);
 
         let term = Arc::new(FairMutex::new(Term::new(
-            Config {
-                // A blinking block; programs can change it (DECSCUSR) and reset it.
-                default_cursor_style: CursorStyle {
-                    shape: CursorShape::Block,
-                    blinking: true,
-                },
-                ..Config::default()
-            },
+            config(scrollback),
             &Size { cols, rows },
             proxy.clone(),
         )));
@@ -109,6 +104,11 @@ impl Session {
         let _ = self.sender.send(Msg::Input(bytes.into()));
     }
 
+    /// Keeps `lines` of history from now on; history over that is dropped.
+    pub fn set_scrollback(&self, lines: usize) {
+        self.term.lock().set_options(config(lines));
+    }
+
     /// Resizes the grid and the PTY. No-op when the size did not change.
     pub fn resize(&mut self, cols: usize, rows: usize, cell_w: u16, cell_h: u16) {
         if cols == 0 || rows == 0 || (cols, rows) == (self.cols, self.rows) {
@@ -126,6 +126,20 @@ impl Session {
 impl Drop for Session {
     fn drop(&mut self) {
         let _ = self.sender.send(Msg::Shutdown);
+    }
+}
+
+/// The emulator's options: everything is the library's default but the
+/// history and the cursor.
+fn config(scrollback: usize) -> Config {
+    Config {
+        scrolling_history: scrollback,
+        // A blinking block; programs can change it (DECSCUSR) and reset it.
+        default_cursor_style: CursorStyle {
+            shape: CursorShape::Block,
+            blinking: true,
+        },
+        ..Config::default()
     }
 }
 

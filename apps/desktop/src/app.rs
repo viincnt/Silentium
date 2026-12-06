@@ -159,7 +159,8 @@ impl Silentium {
     pub fn add_tab_with(&mut self, profile: usize, cx: &mut Context<Self>) {
         let profiles = &self.settings.profiles;
         let launch = launch::launch_for(&profiles.list[profile.min(profiles.list.len() - 1)]);
-        let terminal = cx.new(|cx| TerminalView::new(&launch, cx));
+        let scrollback = self.settings.terminal.scrollback;
+        let terminal = cx.new(|cx| TerminalView::new(&launch, scrollback, cx));
         let shell_title: SharedString = terminal.read(cx).program_name().to_owned().into();
         let subscription = cx.subscribe(&terminal, |this, terminal, event: &TerminalEvent, cx| {
             this.on_terminal_event(&terminal, event, cx);
@@ -175,6 +176,18 @@ impl Silentium {
             _subscription: Some(subscription),
         });
         self.select_tab(self.tabs.len() - 1, cx);
+    }
+
+    /// Keeps `lines` of history in every tab, open or to come, and saves it.
+    pub fn set_scrollback(&mut self, lines: usize, cx: &mut Context<Self>) {
+        self.settings.terminal.scrollback = lines;
+        self.settings.terminal.clamp();
+        self.settings.save();
+        let lines = self.settings.terminal.scrollback;
+        for terminal in self.tabs.iter().filter_map(Tab::terminal) {
+            terminal.update(cx, |terminal, cx| terminal.set_scrollback(lines, cx));
+        }
+        cx.notify();
     }
 
     fn popup_mut(&mut self, menu: Menu) -> &mut Popup {

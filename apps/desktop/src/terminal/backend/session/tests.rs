@@ -4,7 +4,7 @@ use super::*;
 
 /// A real shell, given `secs` to settle. Keep the events alive with it.
 fn spawn(secs: u64) -> (Session, async_channel::Receiver<Event>) {
-    let spawned = Session::spawn(&Launch::default(), 80, 24).unwrap();
+    let spawned = Session::spawn(&Launch::default(), 1_000, 80, 24).unwrap();
     std::thread::sleep(Duration::from_secs(secs));
     spawned
 }
@@ -80,5 +80,5 @@ fn a_missing_program_is_an_error() {
         program: Some("/no/such/shell".into()),
         ..Launch::default()
     };
-    assert!(Session::spawn(&launch, 80, 24).is_err());
+    assert!(Session::spawn(&launch, 1_000, 80, 24).is_err());
 }

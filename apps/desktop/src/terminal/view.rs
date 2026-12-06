@@ -62,11 +62,11 @@ pub struct TerminalView {
 }
 
 impl TerminalView {
-    pub fn new(launch: &Launch, cx: &mut Context<Self>) -> Self {
+    pub fn new(launch: &Launch, scrollback: usize, cx: &mut Context<Self>) -> Self {
         // A profile can name a program that is not there (a typo, or one
         // outside the PATH an app opened from the Finder gets). The tab still
         // opens, with the user's own shell.
-        let (launch, spawned) = match Session::spawn(launch, 80, 24) {
+        let (launch, spawned) = match Session::spawn(launch, scrollback, 80, 24) {
             Ok(spawned) => (launch.clone(), spawned),
             Err(err) => {
                 eprintln!(
@@ -74,7 +74,7 @@ impl TerminalView {
                     launch.program()
                 );
                 let fallback = Launch::default();
-                let spawned = Session::spawn(&fallback, 80, 24);
+                let spawned = Session::spawn(&fallback, scrollback, 80, 24);
                 (fallback, spawned.expect("failed to spawn the shell"))
             }
         };
@@ -115,6 +115,12 @@ impl TerminalView {
             link_hover: None,
             program_name: launch.program_name(),
         }
+    }
+
+    /// Keeps `lines` of history from now on.
+    pub fn set_scrollback(&mut self, lines: usize, cx: &mut Context<Self>) {
+        self.session.set_scrollback(lines);
+        cx.notify();
     }
 
     /// The name of the program that started in this terminal.

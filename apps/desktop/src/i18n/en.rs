@@ -110,6 +110,13 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::ProfilesNote => {
             "The default profile opens with Cmd+T; the others are in the chevron menu next to +."
         }
+        Msg::Terminal => "Terminal",
+        Msg::Scrollback => "Scrollback",
+        Msg::ScrollbackBlurb => {
+            "Lines kept to scroll back to, in every tab. Fewer lines use less memory."
+        }
+        Msg::ScrollbackOff => "Off",
+        Msg::ScrollbackLines => "lines",
 
         // Settings: about.
         Msg::Tagline => "A terminal emulator written in Rust",

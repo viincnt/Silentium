@@ -15,14 +15,14 @@ pub(crate) use state::ProfilesUi;
 use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::*, px, rgb, rgba};
 use lucide_static_svg::Icon;
 
-use super::form::{block, button_with, cards, header_action, note, setting_inline};
+use super::form::{block, button_with, cards, header_action, note, section, setting_inline};
 use crate::{
     app::Silentium,
     i18n::{Msg, t},
     theme::ui,
     ui::{
         AUTO, GROUPS, Glyph, MONO, PALETTE, glyph, handler, icon, icon_button, profile_color,
-        profile_icon, switch,
+        profile_icon, stepper, switch,
     },
 };
 use state::Field;
@@ -106,7 +106,32 @@ impl Silentium {
         }
         page.child(cards(t(Msg::Custom), Some(add), custom))
             .child(note(t(Msg::ProfilesNote)))
+            .child(self.terminal_section(cx))
             .into_any_element()
+    }
+
+    /// What every tab shares, whichever profile it started from.
+    fn terminal_section(&self, cx: &mut Context<Self>) -> AnyElement {
+        let terminal = &self.settings.terminal;
+        let lines = stepper(
+            "scrollback",
+            scrollback_label(terminal.scrollback),
+            terminal
+                .less_scrollback()
+                .map(|n| handler(move |this, _, cx| this.set_scrollback(n, cx))),
+            terminal
+                .more_scrollback()
+                .map(|n| handler(move |this, _, cx| this.set_scrollback(n, cx))),
+            cx,
+        );
+        section(
+            t(Msg::Terminal),
+            vec![setting_inline(
+                t(Msg::Scrollback),
+                t(Msg::ScrollbackBlurb),
+                lines,
+            )],
+        )
     }
 
     /// A profile: its header, and its editor when it is unfolded.
@@ -462,4 +487,20 @@ impl Silentium {
 /// `color` with `alpha` (0..=255), for a background that lets the card show.
 fn tint(color: u32, alpha: u32) -> gpui::Rgba {
     rgba((color << 8) | alpha)
+}
+
+/// `5,000 lines`, or `Off` when no history is kept.
+fn scrollback_label(lines: usize) -> SharedString {
+    if lines == 0 {
+        return t(Msg::ScrollbackOff).into();
+    }
+    let digits = lines.to_string();
+    let mut grouped = String::new();
+    for (ix, digit) in digits.chars().enumerate() {
+        if ix > 0 && (digits.len() - ix).is_multiple_of(3) {
+            grouped.push(',');
+        }
+        grouped.push(digit);
+    }
+    format!("{grouped} {}", t(Msg::ScrollbackLines)).into()
 }

@@ -107,6 +107,13 @@ pub enum Msg {
     StartsIn,
     ProfilesNote,
 
+    // Settings: terminal, on the profiles page.
+    Terminal,
+    Scrollback,
+    ScrollbackBlurb,
+    ScrollbackOff,
+    ScrollbackLines,
+
     // Settings: about.
     Tagline,
     Version,
