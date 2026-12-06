@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.9.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.10.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.9.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.10.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -40,13 +40,14 @@ The repository is a pnpm workspace with two apps and one shared package:
 - A blinking cursor that stays solid while you type and respects programs that ask for a steady one.
 - Mouse reporting for programs that ask for it (`vim` with `mouse=a`, `tmux`, `htop`): clicks, drags, motion and the wheel, in SGR, UTF-8 and legacy encodings. Hold `Shift` to select text instead.
 - Window focus: a hollow cursor when the terminal is not focused, and focus events (mode 1004) for programs that ask for them.
-- Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys.
+- Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys. It keeps 5,000 lines by default; set it from off to 100,000 in Settings → Profiles → Terminal (fewer lines use less memory).
 - `Cmd`+click on a link opens it in the browser.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab for each profile and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
 - A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language. It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
 - Profiles: besides the built-in one (your `$SHELL` as a login shell), add your own, each with the program it starts, its arguments, the directory it starts in (`~` works) and environment variables. Give each an icon (a Lucide glyph, or the [Devicon](https://devicon.dev) logo of a shell, system, language or tool) and a color: the brand's, the text's, one of 18 or any hex. One is the default for `Cmd+T`; the others open from the chevron menu. A program that cannot start falls back to your shell instead of failing.
+- On macOS the window is dragged by an empty part of the title bar, handed to the system like a native one: it keeps up with a fast mouse and moves between displays of any scale.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
@@ -118,7 +119,7 @@ apps/desktop/src/
 │   └── screens/           the app's own screens, shown in a tab (settings)
 ├── titlebar/            title bar
 │   ├── tabs.rs            the tab strip: overflow, drag to reorder
-│   ├── window_drag.rs     moving the window from an empty part of the bar (macOS)
+│   ├── window_drag.rs     dragging the window from an empty part of the bar (macOS, native)
 │   └── menus/             the dropdowns
 │       ├── profile_menu.rs  new tab and profile settings, opened by the chevron
 │       └── app_menu.rs      the menu at the right (settings, docs, update)

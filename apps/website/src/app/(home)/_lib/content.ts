@@ -16,15 +16,17 @@ export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 /** The changelog page on this site; its source is `CHANGELOG.md`. */
 export const changelog = "/changelog";
 /** What the release in the hero badge brought, in a few words. */
-export const releaseHeadline = "Profiles, each with its own shell and logo";
+export const releaseHeadline = "A scrollback you size, a window that keeps up";
 
 export const works = [
   "Runs your default shell in a PTY",
   "vim and fastfetch draw correctly",
   "Tabs you can reorder, named after what runs in them",
   "Scrollback, selection, clipboard, Cmd+click on links",
+  "Scrollback length you set, from off to 100,000 lines",
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
+  "Drag the window by the title bar, across displays",
   "Profiles: their own program, arguments, directory and variables",
   "A logo for each profile, in its brand's color or your own",
   "Light, dark or follow the system, with a theme for each",
@@ -72,7 +74,7 @@ export const extras = [
   {
     icon: ScrollIcon,
     title: "Scrollback",
-    body: "Wheel, trackpad or a draggable scrollbar. In vim or less the wheel sends arrow keys.",
+    body: "Wheel, trackpad or a draggable scrollbar. Keeps 5,000 lines by default, or as many as you set. In vim or less the wheel sends arrow keys.",
   },
   {
     icon: CursorTextIcon,

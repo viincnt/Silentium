@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-06
+
+### Added
+
+- The length of the scrollback can be set: Settings → Profiles → Terminal →
+  Scrollback steps through Off, 1,000, 2,000, 5,000, 10,000, 20,000, 50,000
+  and 100,000 lines. A change applies to the open tabs at once. It is kept as
+  `scrollback` under `[terminal]` in `settings.toml`; a value typed there above
+  100,000 is brought down to 100,000.
+
+### Changed
+
+- The scrollback keeps 5,000 lines by default instead of 10,000. Each line
+  takes memory for every column of the window, written to or not, so a tab
+  with a full history now uses about 15 MB less in a 1100 px wide window. Set
+  it back to 10,000 or more if you want the longer history.
+- The website names this release, lists the adjustable scrollback and the
+  window drag among what works, and the README and docs page are brought up to
+  date.
+
+### Fixed
+
+- Dragging the window fast by the title bar no longer leaves it behind. The
+  drag is now handed to macOS, as with a native title bar, so the window keeps
+  up with the mouse.
+- Moving the window to a display of another scale (a Retina screen and a 1x
+  monitor) no longer draws everything in a small corner with the rest black.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added
@@ -232,7 +260,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/viincnt/Silentium/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/viincnt/Silentium/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/viincnt/Silentium/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/viincnt/Silentium/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/viincnt/Silentium/compare/v0.5.0...v0.6.0
