@@ -5,6 +5,8 @@
   "scripts": {
     "dev:desktop": "pnpm --filter desktop dev",
     "build:desktop": "pnpm --filter desktop build",
+    "bundle:desktop": "pnpm --filter desktop bundle",
+    "install:desktop": "pnpm --filter desktop install:app",
     "dev:website": "pnpm --filter website dev",
     "build:website": "pnpm --filter website build",
     "sync:brand": "pnpm --filter @silentium/brand sync",

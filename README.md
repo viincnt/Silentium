@@ -101,6 +101,13 @@ pnpm dev:desktop      # cargo run
 pnpm build:desktop    # cargo build --release
 ```
 
+Make an app you can keep in the Dock (macOS). It is signed ad hoc, so it runs on the machine that built it:
+
+```sh
+pnpm bundle:desktop   # apps/desktop/target/release/bundle/Silentium.app
+pnpm install:desktop  # the same, copied to /Applications
+```
+
 Checks, from `apps/desktop`:
 
 ```sh
