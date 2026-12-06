@@ -13,7 +13,7 @@ use gpui::{Context, MouseButton, MouseDownEvent, WindowControlArea, div, prelude
 use lucide_static_svg::Icon;
 
 use crate::{
-    app::Silentium,
+    app::{Menu, Silentium},
     theme::{BORDER, TAB_H, TITLEBAR_H},
     ui::icon_button,
 };
@@ -57,25 +57,20 @@ impl Silentium {
                             .child(
                                 icon_button("tab-menu", Icon::ChevronDown, 28., 16.).on_click(
                                     cx.listener(|this, _, _, cx| {
-                                        this.menu_open = !this.menu_open;
-                                        this.app_menu_open = false;
-                                        cx.notify();
+                                        this.toggle_menu(Menu::Chevron, cx)
                                     }),
                                 ),
                             )
-                            .children(self.menu_open.then(|| self.profile_menu(cx))),
+                            .children(self.menu.is_shown().then(|| self.profile_menu(cx))),
                     ),
             )
             // Pushes the menu button to the far right (and still drags the window).
             .child(div().flex_1().min_w(px(0.)).h_full())
-            .child(div().h(px(TAB_H)).flex_none().flex().items_center().child(
-                icon_button("app-menu", Icon::Menu, 28., 16.).on_click(cx.listener(
-                    |this, _, _, cx| {
-                        this.app_menu_open = !this.app_menu_open;
-                        this.menu_open = false;
-                        cx.notify();
-                    },
-                )),
-            ))
+            .child(
+                div().h(px(TAB_H)).flex_none().flex().items_center().child(
+                    icon_button("app-menu", Icon::Menu, 28., 16.)
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_menu(Menu::App, cx))),
+                ),
+            )
     }
 }

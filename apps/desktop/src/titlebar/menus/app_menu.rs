@@ -6,8 +6,9 @@ use gpui::{
 use lucide_static_svg::Icon;
 
 use crate::{
-    app::{SITE_URL, Silentium, VERSION},
+    app::{Menu, SITE_URL, Silentium, VERSION},
     i18n::{Msg, t},
+    popup::motion,
     theme::{BORDER, CARD, HOVER, MUTED, TEXT, TITLEBAR_H},
 };
 
@@ -43,7 +44,7 @@ impl Silentium {
             .cursor_pointer()
             .hover(|s| s.bg(rgb(HOVER)))
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.app_menu_open = false;
+                this.close_menu(Menu::App, cx);
                 match action {
                     Action::Settings => this.open_settings(cx),
                     Action::Docs => cx.open_url(&format!("{SITE_URL}/docs")),
@@ -63,8 +64,7 @@ impl Silentium {
     /// A transparent backdrop covers the window so a click anywhere else closes it.
     pub(crate) fn app_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let close = cx.listener(|this, _: &MouseDownEvent, _, cx| {
-            this.app_menu_open = false;
-            cx.notify();
+            this.close_menu(Menu::App, cx);
         });
 
         deferred(
@@ -73,8 +73,11 @@ impl Silentium {
                 .top_0()
                 .left_0()
                 .size_full()
-                .on_mouse_down(MouseButton::Left, close)
-                .child(
+                // A menu on its way out no longer takes clicks.
+                .when(self.app_menu.is_open(), |d| {
+                    d.on_mouse_down(MouseButton::Left, close)
+                })
+                .child(motion(
                     div()
                         .id("app-menu-list")
                         .absolute()
@@ -110,7 +113,10 @@ impl Silentium {
                             Some(VERSION),
                             cx,
                         )),
-                ),
+                    self.app_menu,
+                    "app-menu",
+                    TITLEBAR_H,
+                )),
         )
     }
 }

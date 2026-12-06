@@ -8,13 +8,15 @@ use gpui::{
 use lucide_static_svg::Icon;
 
 use crate::{
-    app::{SettingsPage, Silentium},
+    app::{Menu, SettingsPage, Silentium},
     i18n::{Msg, t},
-    theme::{BORDER, CARD, HOVER, MUTED, TEXT},
+    popup::motion,
+    theme::{BORDER, CARD, HOVER, MUTED, TAB_H, TEXT},
 };
 
-/// Space between the title bar and the menu.
-const GAP: f32 = 8.;
+/// The height of the chevron button. The buttons are centered in a box as
+/// tall as a tab, which ends at the bottom of the title bar.
+const BUTTON: f32 = 28.;
 
 /// What a row does when clicked.
 #[derive(Clone, Copy)]
@@ -28,8 +30,7 @@ impl Silentium {
     /// the menu. The menu itself is drawn by [`Self::profile_menu`], on top.
     pub(crate) fn profile_menu_backdrop(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let close = cx.listener(|this, _: &MouseDownEvent, _, cx| {
-            this.menu_open = false;
-            cx.notify();
+            this.close_menu(Menu::Chevron, cx);
         });
         deferred(
             div()
@@ -64,7 +65,7 @@ impl Silentium {
             .cursor_pointer()
             .hover(|s| s.bg(rgb(HOVER)))
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.menu_open = false;
+                this.close_menu(Menu::Chevron, cx);
                 match action {
                     Action::NewTab => this.add_tab(cx),
                     Action::ProfileSettings => this.open_settings_page(SettingsPage::Profiles, cx),
@@ -82,16 +83,18 @@ impl Silentium {
 
     /// Placed inside the element that holds the chevron. An absolute child
     /// with no inset sits right below its parent's content, which is the
-    /// bottom of the chevron button, so only the gap is added.
+    /// bottom of the chevron button. The offset brings it down to the bottom
+    /// of the title bar, where the app menu starts too.
     pub(crate) fn profile_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         deferred(
             anchored()
                 .anchor(Corner::TopLeft)
-                .offset(point(px(0.), px(GAP)))
+                .offset(point(px(0.), px((TAB_H - BUTTON) / 2.)))
                 .snap_to_window_with_margin(px(8.))
-                .child(
+                .child(motion(
                     div()
                         .id("profile-menu")
+                        .relative()
                         .w(px(220.))
                         .p_1()
                         .rounded_lg()
@@ -116,7 +119,10 @@ impl Silentium {
                             None,
                             cx,
                         )),
-                ),
+                    self.menu,
+                    "profile-menu",
+                    0.,
+                )),
         )
         .with_priority(1)
     }

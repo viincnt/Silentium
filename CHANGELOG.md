@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The chevron menu and the app menu now fade and slide in when they open, and
+  fade out when they close, instead of appearing and vanishing at once.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added

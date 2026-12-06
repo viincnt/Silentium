@@ -11,6 +11,7 @@ use gpui::{
 
 use crate::{
     i18n::{Msg, t},
+    popup::{self, Popup},
     terminal::{TerminalEvent, TerminalView, shell_program},
     theme::{BG, TEXT},
     titlebar::follow_window_drag,
@@ -21,6 +22,13 @@ pub(crate) const SITE_URL: &str = "https://usesilentium.vercel.app";
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 actions!(silentium, [NewTab, CloseTab, NextTab, PrevTab]);
+
+/// The dropdowns of the title bar.
+#[derive(Clone, Copy)]
+pub enum Menu {
+    Chevron,
+    App,
+}
 
 /// What a tab shows: a shell, or one of the app's own screens.
 pub enum Content {
@@ -61,10 +69,10 @@ impl Tab {
 pub struct Silentium {
     pub tabs: Vec<Tab>,
     pub active: usize,
-    /// Whether the "all tabs" list (the chevron) is open.
-    pub menu_open: bool,
-    /// Whether the app menu (the button at the right of the title bar) is open.
-    pub app_menu_open: bool,
+    /// The menu of the chevron (a new tab, the profile settings).
+    pub menu: Popup,
+    /// The app menu (the button at the right of the title bar).
+    pub app_menu: Popup,
     /// Scroll state of the tab strip, used to keep the active tab visible.
     pub tab_scroll: ScrollHandle,
     /// The page of the settings screen that is showing.
@@ -114,8 +122,8 @@ impl Silentium {
         let mut this = Self {
             tabs: Vec::new(),
             active: 0,
-            menu_open: false,
-            app_menu_open: false,
+            menu: Popup::Closed,
+            app_menu: Popup::Closed,
             tab_scroll: ScrollHandle::new(),
             settings_page: SettingsPage::default(),
             dragging_tab: None,
@@ -145,6 +153,50 @@ impl Silentium {
         self.select_tab(self.tabs.len() - 1, cx);
     }
 
+    fn popup_mut(&mut self, menu: Menu) -> &mut Popup {
+        match menu {
+            Menu::Chevron => &mut self.menu,
+            Menu::App => &mut self.app_menu,
+        }
+    }
+
+    /// Opens `menu` if it is closed (closing the other one), closes it if it is open.
+    pub fn toggle_menu(&mut self, menu: Menu, cx: &mut Context<Self>) {
+        if self.popup_mut(menu).is_open() {
+            return self.close_menu(menu, cx);
+        }
+        self.close_menu(
+            match menu {
+                Menu::Chevron => Menu::App,
+                Menu::App => Menu::Chevron,
+            },
+            cx,
+        );
+        *self.popup_mut(menu) = Popup::Open;
+        cx.notify();
+    }
+
+    /// Starts closing `menu`; it is removed once its exit has played.
+    pub fn close_menu(&mut self, menu: Menu, cx: &mut Context<Self>) {
+        let popup = self.popup_mut(menu);
+        if !popup.is_open() {
+            return;
+        }
+        *popup = Popup::Closing;
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(popup::EXIT).await;
+            let _ = this.update(cx, |this, cx| {
+                let popup = this.popup_mut(menu);
+                if *popup == Popup::Closing {
+                    *popup = Popup::Closed;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
     /// Opens the settings screen on `page`.
     pub fn open_settings_page(&mut self, page: SettingsPage, cx: &mut Context<Self>) {
         self.settings_page = page;
@@ -153,7 +205,7 @@ impl Silentium {
 
     /// Opens the settings screen in a tab, or goes to it when it is already open.
     pub fn open_settings(&mut self, cx: &mut Context<Self>) {
-        self.app_menu_open = false;
+        self.close_menu(Menu::App, cx);
         if let Some(ix) = self
             .tabs
             .iter()
@@ -178,7 +230,7 @@ impl Silentium {
             return;
         }
         self.active = ix;
-        self.menu_open = false;
+        self.close_menu(Menu::Chevron, cx);
         self.focus_pending = true;
         self.tab_scroll.scroll_to_item(ix);
         cx.notify();
@@ -265,10 +317,12 @@ impl Render for Silentium {
         }
 
         let menu = self
-            .menu_open
+            .menu
+            .is_open()
             .then(|| self.profile_menu_backdrop(cx).into_any_element());
         let app_menu = self
-            .app_menu_open
+            .app_menu
+            .is_shown()
             .then(|| self.app_menu(cx).into_any_element());
 
         let content = match &self.tabs[self.active].content {
