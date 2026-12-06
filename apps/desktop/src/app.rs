@@ -8,8 +8,8 @@ pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
 pub(crate) use screens::{ProfilesUi, SettingsPage};
 
 use gpui::{
-    Context, Entity, FocusHandle, MouseButton, MouseMoveEvent, MouseUpEvent, ScrollHandle,
-    SharedString, Subscription, Window, actions, div, prelude::*, rgb,
+    Context, Entity, FocusHandle, MouseButton, MouseUpEvent, ScrollHandle, SharedString,
+    Subscription, Window, actions, div, prelude::*, rgb,
 };
 
 use crate::{
@@ -18,7 +18,6 @@ use crate::{
     settings::Settings,
     terminal::{TerminalEvent, TerminalView},
     theme::{backdrop, ui},
-    titlebar::follow_window_drag,
 };
 
 /// Where the website lives: the docs and the changelog.
@@ -91,11 +90,9 @@ pub struct Silentium {
     pub(crate) profiles_ui: ProfilesUi,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
-    /// Set while the window is being dragged by the title bar.
     /// The tab being dragged to a new place, by id.
     pub(crate) dragging_tab: Option<usize>,
     tab_ids: usize,
-    pub(crate) window_drag: Option<crate::titlebar::Drag>,
     /// Set when the active terminal should take keyboard focus on next render.
     focus_pending: bool,
     /// Keyboard focus when the active tab is a screen, so shortcuts still work.
@@ -141,7 +138,6 @@ impl Silentium {
             settings_page: SettingsPage::default(),
             dragging_tab: None,
             tab_ids: 0,
-            window_drag: None,
             focus_pending: true,
             screen_focus: cx.focus_handle(),
         };
@@ -375,19 +371,9 @@ impl Render for Silentium {
             .flex_col()
             .bg(backdrop())
             .text_color(rgb(ui().text))
-            // While a drag from the title bar is on, the window follows the mouse.
-            .on_mouse_move(cx.listener(
-                |this, ev: &MouseMoveEvent, window, _| match this.window_drag {
-                    Some(drag) if ev.pressed_button == Some(MouseButton::Left) => {
-                        follow_window_drag(drag, window)
-                    }
-                    _ => this.window_drag = None,
-                },
-            ))
             .on_mouse_up(
                 MouseButton::Left,
                 cx.listener(|this, _: &MouseUpEvent, _, cx| {
-                    this.window_drag = None;
                     if this.dragging_tab.take().is_some() {
                         cx.notify();
                     }
@@ -396,7 +382,6 @@ impl Render for Silentium {
             .on_mouse_up_out(
                 MouseButton::Left,
                 cx.listener(|this, _: &MouseUpEvent, _, cx| {
-                    this.window_drag = None;
                     if this.dragging_tab.take().is_some() {
                         cx.notify();
                     }

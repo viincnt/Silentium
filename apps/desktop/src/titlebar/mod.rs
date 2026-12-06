@@ -7,8 +7,6 @@ mod menus;
 mod tabs;
 mod window_drag;
 
-pub use window_drag::{Drag, follow as follow_window_drag};
-
 use gpui::{Context, MouseButton, MouseDownEvent, WindowControlArea, div, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
@@ -24,8 +22,8 @@ impl Silentium {
             .window_control_area(WindowControlArea::Drag)
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(|this, ev: &MouseDownEvent, window, _| {
-                    this.window_drag = window_drag::press(ev, window);
+                cx.listener(|_, ev: &MouseDownEvent, window, cx| {
+                    window_drag::press(ev, window, cx);
                 }),
             )
             .h(px(TITLEBAR_H))

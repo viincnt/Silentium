@@ -2,61 +2,52 @@
 //!
 //! On macOS the window is not movable by itself (see `main`): AppKit would
 //! move it from the top of the content and swallow the drag of a tab. Here a
-//! press on an empty part of the title bar starts a drag instead, and the
-//! window follows the mouse until it is released. Elsewhere the platform's own
-//! drag area (`WindowControlArea::Drag`) does the job and none of this runs.
+//! press on an empty part of the title bar hands the drag to the window
+//! server (`performWindowDragWithEvent:`), the way a native title bar does:
+//! the window keeps up with the mouse however fast it goes, and it can be
+//! moved to another display. Elsewhere the platform's own drag area
+//! (`WindowControlArea::Drag`) does the job and none of this runs.
+//!
+//! The drag starts on the next turn of the run loop, not in the handler of
+//! the press. Moving the window to a display of another scale makes AppKit
+//! report the new scale right away, and GPUI drops a report that comes in
+//! while it is still handling an event: the window would go on drawing at
+//! the old scale (a small corner of the picture, the rest black) until it
+//! went back to the first display.
 
-use gpui::{MouseDownEvent, Window};
+use gpui::{App, MouseDownEvent, Window};
 
-/// Where the mouse and the window were when a drag began, in screen points.
-#[derive(Clone, Copy)]
-pub struct Drag {
-    mouse: (f64, f64),
-    origin: (f64, f64),
-}
-
-/// A press on an empty part of the title bar: a double click zooms the window
-/// (`None`), a single press starts a drag.
+/// A press on an empty part of the title bar: a double click zooms the
+/// window, a single press starts a drag.
 #[cfg(target_os = "macos")]
-pub fn press(ev: &MouseDownEvent, window: &Window) -> Option<Drag> {
-    use cocoa::foundation::{NSPoint, NSRect};
-    use objc::{class, msg_send, sel, sel_impl};
+pub fn press(ev: &MouseDownEvent, window: &Window, cx: &App) {
+    use objc::{class, msg_send, runtime::Object, sel, sel_impl};
 
     if ev.click_count == 2 {
         window.titlebar_double_click();
-        return None;
+        return;
     }
-    let native = native_window(window)?;
-    // SAFETY: plain AppKit calls on the live window.
-    #[allow(unexpected_cfgs)]
-    unsafe {
-        let mouse: NSPoint = msg_send![class!(NSEvent), mouseLocation];
-        let frame: NSRect = msg_send![native, frame];
-        Some(Drag {
-            mouse: (mouse.x, mouse.y),
-            origin: (frame.origin.x, frame.origin.y),
-        })
-    }
-}
-
-/// Moves the window to follow the mouse.
-#[cfg(target_os = "macos")]
-pub fn follow(drag: Drag, window: &Window) {
-    use cocoa::foundation::NSPoint;
-    use objc::{class, msg_send, sel, sel_impl};
-
     let Some(native) = native_window(window) else {
         return;
     };
-    // SAFETY: plain AppKit calls on the live window.
+    // SAFETY: plain AppKit calls on the main thread. The press is retained
+    // until the drag has started, and the window outlives this run loop turn.
     #[allow(unexpected_cfgs)]
     unsafe {
-        let mouse: NSPoint = msg_send![class!(NSEvent), mouseLocation];
-        let to = NSPoint::new(
-            drag.origin.0 + mouse.x - drag.mouse.0,
-            drag.origin.1 + mouse.y - drag.mouse.1,
-        );
-        let _: () = msg_send![native, setFrameOrigin: to];
+        let app: *mut Object = msg_send![class!(NSApplication), sharedApplication];
+        let event: *mut Object = msg_send![app, currentEvent];
+        if event.is_null() {
+            return;
+        }
+        let event: *mut Object = msg_send![event, retain];
+        let native = native as usize;
+        cx.foreground_executor()
+            .spawn(async move {
+                let native = native as *mut Object;
+                let _: () = msg_send![native, performWindowDragWithEvent: event];
+                let _: () = msg_send![event, release];
+            })
+            .detach();
     }
 }
 
@@ -77,9 +68,4 @@ fn native_window(window: &Window) -> Option<*mut objc::runtime::Object> {
 }
 
 #[cfg(not(target_os = "macos"))]
-pub fn press(_: &MouseDownEvent, _: &Window) -> Option<Drag> {
-    None
-}
-
-#[cfg(not(target_os = "macos"))]
-pub fn follow(_: Drag, _: &Window) {}
+pub fn press(_: &MouseDownEvent, _: &Window, _: &App) {}
