@@ -2,15 +2,22 @@
 
 mod screens;
 
+pub(crate) use screens::SettingsPage;
+
 use gpui::{
     Context, Entity, FocusHandle, ScrollHandle, SharedString, Subscription, Window, actions, div,
     prelude::*, rgb,
 };
 
 use crate::{
-    terminal::{TerminalEvent, TerminalView},
+    i18n::{Msg, t},
+    terminal::{TerminalEvent, TerminalView, shell_program},
     theme::{BG, TEXT},
 };
+
+/// Where the website lives: the docs and the changelog.
+pub(crate) const SITE_URL: &str = "https://usesilentium.vercel.app";
+pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 actions!(silentium, [NewTab, CloseTab, NextTab, PrevTab]);
 
@@ -45,6 +52,8 @@ pub struct Silentium {
     pub app_menu_open: bool,
     /// Scroll state of the tab strip, used to keep the active tab visible.
     pub tab_scroll: ScrollHandle,
+    /// The page of the settings screen that is showing.
+    pub(crate) settings_page: SettingsPage,
     /// Set when the active terminal should take keyboard focus on next render.
     focus_pending: bool,
     /// Keyboard focus when the active tab is a screen, so shortcuts still work.
@@ -58,11 +67,12 @@ fn active_after_close(active: usize, closed: usize, remaining: usize) -> usize {
 }
 
 fn default_title() -> SharedString {
-    std::env::var("SHELL")
-        .ok()
-        .and_then(|shell| shell.rsplit('/').next().map(str::to_owned))
+    shell_program()
+        .rsplit('/')
+        .next()
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "shell".into())
+        .unwrap_or("shell")
+        .to_owned()
         .into()
 }
 
@@ -74,6 +84,7 @@ impl Silentium {
             menu_open: false,
             app_menu_open: false,
             tab_scroll: ScrollHandle::new(),
+            settings_page: SettingsPage::default(),
             focus_pending: true,
             screen_focus: cx.focus_handle(),
         };
@@ -94,6 +105,12 @@ impl Silentium {
         self.select_tab(self.tabs.len() - 1, cx);
     }
 
+    /// Opens the settings screen on `page`.
+    pub fn open_settings_page(&mut self, page: SettingsPage, cx: &mut Context<Self>) {
+        self.settings_page = page;
+        self.open_settings(cx);
+    }
+
     /// Opens the settings screen in a tab, or goes to it when it is already open.
     pub fn open_settings(&mut self, cx: &mut Context<Self>) {
         self.app_menu_open = false;
@@ -106,7 +123,7 @@ impl Silentium {
         }
         self.tabs.push(Tab {
             content: Content::Settings,
-            title: "Settings".into(),
+            title: t(Msg::Settings).into(),
             _subscription: None,
         });
         self.select_tab(self.tabs.len() - 1, cx);
@@ -176,14 +193,16 @@ impl Render for Silentium {
             window.defer(cx, move |window, _| window.focus(&focus));
         }
 
-        let menu = self.menu_open.then(|| self.tab_menu(cx).into_any_element());
+        let menu = self
+            .menu_open
+            .then(|| self.profile_menu_backdrop(cx).into_any_element());
         let app_menu = self
             .app_menu_open
             .then(|| self.app_menu(cx).into_any_element());
 
         let content = match &self.tabs[self.active].content {
             Content::Terminal(terminal) => terminal.clone().into_any_element(),
-            Content::Settings => self.settings_screen().into_any_element(),
+            Content::Settings => self.settings_screen(cx).into_any_element(),
         };
 
         div()

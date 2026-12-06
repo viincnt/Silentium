@@ -1,7 +1,7 @@
-//! Title bar: the tab strip, the new-tab button and the "all tabs" list.
+//! Title bar: the tab strip, the new-tab button and the profile menu.
 //!
 //! - `tabs`: the strip and each tab; it scrolls when tabs do not fit
-//! - `menus`: the list of every tab, and the app menu at the right
+//! - `menus`: the profile menu (the chevron), and the app menu at the right
 
 mod menus;
 mod tabs;
@@ -41,14 +41,20 @@ impl Silentium {
                         icon_button("new-tab", Icon::Plus, 28., 16.)
                             .on_click(cx.listener(|this, _, _, cx| this.add_tab(cx))),
                     )
+                    // The menu is anchored to this box, so it opens under the chevron.
                     .child(
-                        icon_button("tab-menu", Icon::ChevronDown, 28., 16.).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.menu_open = !this.menu_open;
-                                this.app_menu_open = false;
-                                cx.notify();
-                            },
-                        )),
+                        div()
+                            .relative()
+                            .child(
+                                icon_button("tab-menu", Icon::ChevronDown, 28., 16.).on_click(
+                                    cx.listener(|this, _, _, cx| {
+                                        this.menu_open = !this.menu_open;
+                                        this.app_menu_open = false;
+                                        cx.notify();
+                                    }),
+                                ),
+                            )
+                            .children(self.menu_open.then(|| self.profile_menu(cx))),
                     ),
             )
             // Pushes the menu button to the far right (and still drags the window).

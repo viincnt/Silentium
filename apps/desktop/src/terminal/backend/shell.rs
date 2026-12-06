@@ -17,6 +17,11 @@ pub(super) fn start_dir(cwd: Option<PathBuf>, home: Option<PathBuf>) -> Option<P
         .or(home)
 }
 
+/// The shell that starts in every tab: `$SHELL`, or zsh when it is not set.
+pub fn program() -> String {
+    std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into())
+}
+
 /// Options for the PTY: start in `start_dir`, and on unix run `$SHELL`
 /// directly as a login shell. The library's default on macOS goes through
 /// `/usr/bin/login`, which prints a "Last login" banner on every start.
@@ -33,8 +38,7 @@ pub(super) fn options() -> tty::Options {
                 .env
                 .insert("TERMINFO".into(), dir.display().to_string());
         }
-        let program = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
-        options.shell = Some(tty::Shell::new(program, vec!["-l".into()]));
+        options.shell = Some(tty::Shell::new(program(), vec!["-l".into()]));
     }
     options
 }

@@ -6,13 +6,10 @@ use gpui::{
 use lucide_static_svg::Icon;
 
 use crate::{
-    app::Silentium,
+    app::{SITE_URL, Silentium, VERSION},
+    i18n::{Msg, t},
     theme::{BORDER, CARD, HOVER, MUTED, TEXT, TITLEBAR_H},
 };
-
-/// Where the website lives: the docs and the changelog.
-const SITE_URL: &str = "https://usesilentium.vercel.app";
-const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// What an entry does when clicked.
 #[derive(Clone, Copy)]
@@ -95,15 +92,21 @@ impl Silentium {
                         .child(self.app_menu_row(
                             Action::Settings,
                             Icon::Settings,
-                            "Settings",
+                            t(Msg::Settings),
                             None,
                             cx,
                         ))
-                        .child(self.app_menu_row(Action::Docs, Icon::BookOpen, "Docs", None, cx))
+                        .child(self.app_menu_row(
+                            Action::Docs,
+                            Icon::BookOpen,
+                            t(Msg::Docs),
+                            None,
+                            cx,
+                        ))
                         .child(self.app_menu_row(
                             Action::Update,
                             Icon::CircleArrowUp,
-                            "Update",
+                            t(Msg::Update),
                             Some(VERSION),
                             cx,
                         )),

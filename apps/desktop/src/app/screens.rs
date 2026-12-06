@@ -1,19 +1,7 @@
 //! The app's own screens, shown in a tab instead of a shell.
+//!
+//! - `settings`: the settings screen, a sidebar of pages
 
-use gpui::{IntoElement, div, prelude::*, px, rgb};
+mod settings;
 
-use crate::{app::Silentium, theme::MUTED};
-
-impl Silentium {
-    /// The settings screen. Empty for now.
-    pub(crate) fn settings_screen(&self) -> impl IntoElement + use<> {
-        div()
-            .flex_1()
-            .flex()
-            .items_center()
-            .justify_center()
-            .text_size(px(14.))
-            .text_color(rgb(MUTED))
-            .child("Settings")
-    }
-}
+pub(crate) use settings::SettingsPage;

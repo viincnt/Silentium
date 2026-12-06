@@ -1,7 +1,19 @@
 use super::*;
 use lucide_static_svg::Icon;
 
-const USED: [Icon; 3] = [Icon::Plus, Icon::ChevronDown, Icon::X];
+const USED: [Icon; 11] = [
+    Icon::Plus,
+    Icon::ChevronDown,
+    Icon::X,
+    Icon::Settings,
+    Icon::Menu,
+    Icon::BookOpen,
+    Icon::CircleArrowUp,
+    Icon::Palette,
+    Icon::SquareTerminal,
+    Icon::Info,
+    Icon::FileText,
+];
 
 #[test]
 fn bundled_icons_load() {

@@ -1,5 +1,6 @@
 mod app;
 mod assets;
+mod i18n;
 mod terminal;
 mod theme;
 mod titlebar;
