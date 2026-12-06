@@ -66,7 +66,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* The scroll lock sets these inline; only !important wins over that. */
 html > body[data-scroll-locked] {
+  /* biome-ignore lint/complexity/noImportantStyles: overrides an inline style */
   margin-right: 0px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: overrides an inline style */
   --removed-body-scroll-bar-size: 0px !important;
 }
