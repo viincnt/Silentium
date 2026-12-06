@@ -67,8 +67,7 @@ function ComposeMock() {
   return (
     <Mock className="grid justify-items-center gap-3.5 px-3.5 py-[22px]">
       <div className="flex items-center gap-1.5">
-        <Kbd>⌥</Kbd>
-        <Kbd>e</Kbd>
+        <Kbd>´</Kbd>
         <span className="px-1 text-mute">then</span>
         <Kbd>e</Kbd>
       </div>
@@ -128,7 +127,7 @@ export function Features() {
           <Feature
             d={3}
             title="Input that respects your language"
-            body="Dead keys and accents go through the system input method, with the pending accent drawn at the cursor. Option works as Meta, so word movement just works."
+            body="Dead keys (the ´ key, then a letter) go through the system input method, with the pending accent drawn at the cursor. Option works as Meta, so word movement just works."
           >
             <ComposeMock />
           </Feature>
