@@ -2,12 +2,14 @@
 //! `lucide-static-svg` crate) and the buttons built from them.
 
 mod dropdown;
+mod profile_look;
 mod slider;
 mod stepper;
 mod switch;
 mod text_field;
 
 pub use dropdown::{Dropdown, DropdownState, close_dropdown, dropdown};
+pub use profile_look::{AUTO, GROUPS, Glyph, MONO, PALETTE, profile_color, profile_icon};
 pub use slider::{slider, slider_fraction};
 pub use stepper::stepper;
 pub use switch::switch;
@@ -28,6 +30,14 @@ pub fn icon(icon: Icon) -> Svg {
         .size(px(16.))
         .text_color(rgb(ui().muted))
         .path(SharedString::from(icon.asset_path()))
+}
+
+/// An SVG by its asset path, drawn in one color like [`icon`].
+pub fn glyph(glyph: &Glyph) -> Svg {
+    svg()
+        .size(px(16.))
+        .text_color(rgb(ui().muted))
+        .path(SharedString::from(glyph.path()))
 }
 
 /// A square icon button: a background appears on hover and the icon turns

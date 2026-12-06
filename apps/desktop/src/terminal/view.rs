@@ -6,7 +6,10 @@ use gpui::{Context, EventEmitter, FocusHandle, Pixels, Window, div, prelude::*, 
 
 use std::time::Duration;
 
-use super::{backend::Session, input::Link};
+use super::{
+    backend::{Launch, Session},
+    input::Link,
+};
 use crate::theme::look;
 
 /// How often the foreground program is looked up.
@@ -53,11 +56,29 @@ pub struct TerminalView {
     pub(super) mouse_pos: Option<gpui::Point<Pixels>>,
     /// The link under the mouse while Cmd is held: it is underlined.
     pub(super) link_hover: Option<Link>,
+    /// The name of the program that started: the one asked for, or the
+    /// user's shell when that one could not start.
+    program_name: String,
 }
 
 impl TerminalView {
-    pub fn new(cx: &mut Context<Self>) -> Self {
-        let (session, events) = Session::spawn(80, 24).expect("failed to spawn the shell");
+    pub fn new(launch: &Launch, cx: &mut Context<Self>) -> Self {
+        // A profile can name a program that is not there (a typo, or one
+        // outside the PATH an app opened from the Finder gets). The tab still
+        // opens, with the user's own shell.
+        let (launch, spawned) = match Session::spawn(launch, 80, 24) {
+            Ok(spawned) => (launch.clone(), spawned),
+            Err(err) => {
+                eprintln!(
+                    "could not start {}: {err}; starting $SHELL",
+                    launch.program()
+                );
+                let fallback = Launch::default();
+                let spawned = Session::spawn(&fallback, 80, 24);
+                (fallback, spawned.expect("failed to spawn the shell"))
+            }
+        };
+        let (session, events) = spawned;
 
         cx.spawn(async move |this, cx| {
             while let Ok(event) = events.recv().await {
@@ -92,7 +113,13 @@ impl TerminalView {
             process: None,
             mouse_pos: None,
             link_hover: None,
+            program_name: launch.program_name(),
         }
+    }
+
+    /// The name of the program that started in this terminal.
+    pub fn program_name(&self) -> &str {
+        &self.program_name
     }
 
     /// Asks now and then which program is in the foreground; the PTY has no

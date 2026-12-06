@@ -1,9 +1,12 @@
-//! Terminal backend: spawns the user's shell in a PTY and keeps the grid
+//! Terminal backend: spawns a shell in a PTY and keeps the grid
 //! state through `alacritty_terminal`. Knows nothing about the UI.
 
 use std::{fs::File, sync::Arc};
 
-use super::{process, shell};
+use super::{
+    process,
+    shell::{self, Launch},
+};
 
 use alacritty_terminal::{
     event::{Event, EventListener, WindowSize},
@@ -51,9 +54,10 @@ pub struct Session {
 }
 
 impl Session {
-    /// Spawns the default shell. Returns the session and the event stream
+    /// Spawns what `launch` says. Returns the session and the event stream
     /// (wakeups, title changes, child exit...).
     pub fn spawn(
+        launch: &Launch,
         cols: usize,
         rows: usize,
     ) -> std::io::Result<(Self, async_channel::Receiver<Event>)> {
@@ -74,7 +78,7 @@ impl Session {
             proxy.clone(),
         )));
 
-        let pty = tty::new(&shell::options(), window_size(cols, rows, 0, 0), 0)?;
+        let pty = tty::new(&shell::options(launch), window_size(cols, rows, 0, 0), 0)?;
         #[cfg(unix)]
         let master = pty.file().try_clone().ok();
         #[cfg(not(unix))]

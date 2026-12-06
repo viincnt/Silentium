@@ -4,7 +4,7 @@ use super::*;
 
 /// A real shell, given `secs` to settle. Keep the events alive with it.
 fn spawn(secs: u64) -> (Session, async_channel::Receiver<Event>) {
-    let spawned = Session::spawn(80, 24).unwrap();
+    let spawned = Session::spawn(&Launch::default(), 80, 24).unwrap();
     std::thread::sleep(Duration::from_secs(secs));
     spawned
 }
@@ -71,4 +71,14 @@ fn foreground_is_the_shell_then_the_command_running_in_it() {
     session.write(&b"sleep 5\n"[..]);
     std::thread::sleep(Duration::from_secs(1));
     assert_eq!(session.foreground(), Some("sleep".into()));
+}
+
+/// A program that does not exist is an error to the caller, not a crash.
+#[test]
+fn a_missing_program_is_an_error() {
+    let launch = Launch {
+        program: Some("/no/such/shell".into()),
+        ..Launch::default()
+    };
+    assert!(Session::spawn(&launch, 80, 24).is_err());
 }

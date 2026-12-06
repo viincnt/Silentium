@@ -1,6 +1,7 @@
 //! What the user can change, and keeping it between runs.
 //!
 //! - `appearance`: the look of the window: theme, font, language, transparency
+//! - `profiles`: how a tab starts its shell
 //! - `store`: where the files live, and writing them safely
 //!
 //! The settings are one TOML file, `settings.toml`, in the config directory.
@@ -9,6 +10,7 @@
 //! are used, so a typo never costs the user the app.
 
 pub mod appearance;
+pub mod profiles;
 pub mod store;
 
 use std::{fs, path::Path};
@@ -16,11 +18,13 @@ use std::{fs, path::Path};
 use serde::{Deserialize, Serialize};
 
 pub use appearance::Appearance;
+pub use profiles::{EnvVar, Profile, Profiles};
 
 #[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub appearance: Appearance,
+    pub profiles: Profiles,
 }
 
 impl Settings {
@@ -35,6 +39,7 @@ impl Settings {
         match toml::from_str::<Self>(&text) {
             Ok(mut settings) => {
                 settings.appearance.clamp();
+                settings.profiles.clamp();
                 settings
             }
             Err(error) => {

@@ -11,5 +11,5 @@ mod display;
 mod input;
 mod view;
 
-pub use backend::shell_program;
+pub use backend::Launch;
 pub use view::{TerminalEvent, TerminalView};

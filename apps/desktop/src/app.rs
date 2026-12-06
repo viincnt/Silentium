@@ -1,10 +1,11 @@
 //! The root view: owns the tabs and the window-level actions.
 
 mod appearance;
+mod launch;
 mod screens;
 
 pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
-pub(crate) use screens::SettingsPage;
+pub(crate) use screens::{ProfilesUi, SettingsPage};
 
 use gpui::{
     Context, Entity, FocusHandle, MouseButton, MouseMoveEvent, MouseUpEvent, ScrollHandle,
@@ -15,7 +16,7 @@ use crate::{
     i18n::{Msg, t},
     popup::{self, Popup},
     settings::Settings,
-    terminal::{TerminalEvent, TerminalView, shell_program},
+    terminal::{TerminalEvent, TerminalView},
     theme::{backdrop, ui},
     titlebar::follow_window_drag,
 };
@@ -49,6 +50,8 @@ pub struct Tab {
     program_title: Option<String>,
     /// The program in the foreground of the shell.
     process: Option<String>,
+    /// What the tab says when nothing else does: the name of its shell.
+    shell_title: SharedString,
     /// Listens to the terminal; screens have nothing to listen to.
     _subscription: Option<Subscription>,
 }
@@ -57,7 +60,7 @@ impl Tab {
     fn refresh_title(&mut self) {
         self.title = match (&self.program_title, &self.process) {
             (Some(title), _) | (None, Some(title)) => title.clone().into(),
-            (None, None) => default_title(),
+            (None, None) => self.shell_title.clone(),
         };
     }
 
@@ -84,6 +87,8 @@ pub struct Silentium {
     pub(crate) system_dark: bool,
     /// What the Appearance page keeps while it is open.
     pub(crate) appearance_ui: AppearanceUi,
+    /// What the Profiles page keeps while it is open.
+    pub(crate) profiles_ui: ProfilesUi,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
     /// Set while the window is being dragged by the title bar.
@@ -116,16 +121,6 @@ fn active_after_move(active: usize, from: usize, to: usize) -> usize {
     }
 }
 
-fn default_title() -> SharedString {
-    shell_program()
-        .rsplit('/')
-        .next()
-        .filter(|name| !name.is_empty())
-        .unwrap_or("shell")
-        .to_owned()
-        .into()
-}
-
 impl Silentium {
     pub fn new(
         settings: Settings,
@@ -137,6 +132,7 @@ impl Silentium {
             settings,
             system_dark,
             appearance_ui: AppearanceUi::new(window, cx),
+            profiles_ui: ProfilesUi::new(window, cx),
             tabs: Vec::new(),
             active: 0,
             menu: Popup::Closed,
@@ -153,8 +149,18 @@ impl Silentium {
         this
     }
 
+    /// A new tab with the default profile.
     pub fn add_tab(&mut self, cx: &mut Context<Self>) {
-        let terminal = cx.new(TerminalView::new);
+        let ix = self.settings.profiles.default_index();
+        self.add_tab_with(ix, cx);
+    }
+
+    /// A new tab that starts the way the profile at `profile` says.
+    pub fn add_tab_with(&mut self, profile: usize, cx: &mut Context<Self>) {
+        let profiles = &self.settings.profiles;
+        let launch = launch::launch_for(&profiles.list[profile.min(profiles.list.len() - 1)]);
+        let terminal = cx.new(|cx| TerminalView::new(&launch, cx));
+        let shell_title: SharedString = terminal.read(cx).program_name().to_owned().into();
         let subscription = cx.subscribe(&terminal, |this, terminal, event: &TerminalEvent, cx| {
             this.on_terminal_event(&terminal, event, cx);
         });
@@ -162,9 +168,10 @@ impl Silentium {
         self.tabs.push(Tab {
             id,
             content: Content::Terminal(terminal),
-            title: default_title(),
+            title: shell_title.clone(),
             program_title: None,
             process: None,
+            shell_title,
             _subscription: Some(subscription),
         });
         self.select_tab(self.tabs.len() - 1, cx);
@@ -237,6 +244,7 @@ impl Silentium {
             title: t(Msg::Settings).into(),
             program_title: None,
             process: None,
+            shell_title: SharedString::default(),
             _subscription: None,
         });
         self.select_tab(self.tabs.len() - 1, cx);

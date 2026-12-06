@@ -9,6 +9,8 @@ mod appearance;
 mod form;
 mod profiles;
 
+pub(crate) use profiles::ProfilesUi;
+
 use gpui::{
     Context, FontWeight, IntoElement, MouseButton, MouseMoveEvent, MouseUpEvent, SharedString,
     Window, div, prelude::*, px, rgb,
@@ -70,7 +72,7 @@ impl Silentium {
         let colors = ui();
         let body = match page {
             SettingsPage::Appearance => self.appearance_page(window, cx),
-            SettingsPage::Profiles => profiles::profiles(),
+            SettingsPage::Profiles => self.profiles_page(window, cx),
             SettingsPage::About => about::about(),
         };
 

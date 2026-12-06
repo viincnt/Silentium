@@ -34,3 +34,18 @@ fn a_missing_file_is_the_defaults_and_a_broken_one_is_set_aside() {
     assert!(path.with_extension("toml.broken").exists());
     let _ = fs::remove_dir_all(dir);
 }
+
+#[test]
+fn profiles_survive_a_round_trip_and_a_broken_list_is_mended_on_load() {
+    let path = temp("profiles").join("settings.toml");
+    let mut settings = Settings::default();
+    let ix = settings.profiles.add("Work");
+    settings.profiles.list[ix].dir = "~/work".into();
+    settings.profiles.set_default(ix);
+    settings.save_to(&path);
+    assert_eq!(Settings::load_from(&path), settings);
+
+    fs::write(&path, "[profiles]\ndefault = \"nope\"\nlist = []\n").unwrap();
+    assert_eq!(Settings::load_from(&path).profiles, Profiles::default());
+    let _ = fs::remove_dir_all(path.parent().unwrap());
+}

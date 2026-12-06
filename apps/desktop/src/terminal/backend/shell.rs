@@ -22,15 +22,77 @@ pub fn program() -> String {
     std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into())
 }
 
-/// Options for the PTY: start in `start_dir`, and on unix run `$SHELL`
-/// directly as a login shell. The library's default on macOS goes through
-/// `/usr/bin/login`, which prints a "Last login" banner on every start.
-pub(super) fn options() -> tty::Options {
+/// How one shell starts. The terminal knows nothing about profiles; whoever
+/// opens a tab says what to run.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Launch {
+    /// The program to run; `$SHELL` when `None`.
+    pub program: Option<String>,
+    pub args: Vec<String>,
+    /// Where to start; the launch directory, or home, when `None` or when it
+    /// is not a directory. A leading `~` is the home directory.
+    pub dir: Option<String>,
+    /// Set in the shell on top of the environment it inherits.
+    pub env: Vec<(String, String)>,
+}
+
+impl Default for Launch {
+    fn default() -> Self {
+        Self {
+            program: None,
+            args: vec!["-l".into()],
+            dir: None,
+            env: Vec::new(),
+        }
+    }
+}
+
+impl Launch {
+    /// The program that will run.
+    pub fn program(&self) -> String {
+        self.program.clone().unwrap_or_else(program)
+    }
+
+    /// The name of the program, without its directory.
+    pub fn program_name(&self) -> String {
+        self.program()
+            .rsplit('/')
+            .next()
+            .filter(|name| !name.is_empty())
+            .unwrap_or("shell")
+            .to_owned()
+    }
+}
+
+/// `~` and `~/x` in a directory the user typed.
+pub(super) fn expand_home(dir: &str, home: Option<PathBuf>) -> PathBuf {
+    match (dir.strip_prefix('~'), home) {
+        (Some(""), Some(home)) => home,
+        (Some(rest), Some(home)) if rest.starts_with('/') => {
+            home.join(rest.trim_start_matches('/'))
+        }
+        _ => PathBuf::from(dir),
+    }
+}
+
+/// Options for the PTY. On unix the program runs directly: the library's
+/// default on macOS goes through `/usr/bin/login`, which prints a "Last
+/// login" banner on every start.
+pub(super) fn options(launch: &Launch) -> tty::Options {
+    let home = std::env::home_dir();
+    let asked = launch
+        .dir
+        .as_deref()
+        .map(str::trim)
+        .filter(|dir| !dir.is_empty())
+        .map(|dir| expand_home(dir, home.clone()))
+        .filter(|dir| dir.is_dir());
     #[allow(unused_mut)]
     let mut options = tty::Options {
-        working_directory: start_dir(std::env::current_dir().ok(), std::env::home_dir()),
+        working_directory: asked.or_else(|| start_dir(std::env::current_dir().ok(), home)),
         ..Default::default()
     };
+    options.env.extend(launch.env.iter().cloned());
     #[cfg(unix)]
     {
         if let Some(dir) = terminfo::dir() {
@@ -38,7 +100,7 @@ pub(super) fn options() -> tty::Options {
                 .env
                 .insert("TERMINFO".into(), dir.display().to_string());
         }
-        options.shell = Some(tty::Shell::new(program(), vec!["-l".into()]));
+        options.shell = Some(tty::Shell::new(launch.program(), launch.args.clone()));
     }
     options
 }

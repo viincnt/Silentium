@@ -70,6 +70,48 @@ pub fn section_with(
         .into_any_element()
 }
 
+/// A titled list of cards: each of the `cards` is a rounded panel of its
+/// own, with a gap between them. A card clips nothing, so what it holds
+/// that draws a background (a hover) must round its own corners.
+pub fn cards(
+    title: &'static str,
+    action: Option<AnyElement>,
+    cards: Vec<AnyElement>,
+) -> AnyElement {
+    let colors = ui();
+    div()
+        .flex()
+        .flex_col()
+        .gap_2()
+        .child(
+            div()
+                .h(px(24.))
+                .px_1()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(
+                    div()
+                        .text_xs()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(colors.muted))
+                        .child(title.to_uppercase()),
+                )
+                .children(action),
+        )
+        .children(cards.into_iter().map(|card| {
+            div()
+                .flex()
+                .flex_col()
+                .rounded_xl()
+                .border_1()
+                .border_color(rgb(colors.border))
+                .bg(rgb(colors.card))
+                .child(card)
+        }))
+        .into_any_element()
+}
+
 fn heading(title: &'static str, blurb: &'static str) -> Div {
     div()
         .flex()

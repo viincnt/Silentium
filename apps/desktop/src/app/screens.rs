@@ -4,4 +4,4 @@
 
 mod settings;
 
-pub(crate) use settings::SettingsPage;
+pub(crate) use settings::{ProfilesUi, SettingsPage};

@@ -8,7 +8,6 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::Settings => "Settings",
         Msg::Docs => "Docs",
         Msg::Update => "Update",
-        Msg::NewTab => "New tab",
         Msg::ProfileSettings => "Profile settings",
 
         // Settings: pages.
@@ -16,7 +15,9 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::Profiles => "Profiles",
         Msg::About => "About",
         Msg::AppearanceBlurb => "Theme, colors, font and the window itself.",
-        Msg::ProfilesBlurb => "How a new tab starts its shell.",
+        Msg::ProfilesBlurb => {
+            "How a new tab starts its shell. The built-in profile runs the shell of your system."
+        }
         Msg::AboutBlurb => "What this is, and what it runs on.",
 
         // Settings: appearance.
@@ -75,14 +76,39 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::Reset => "Reset",
 
         // Settings: profiles.
-        Msg::DefaultProfile => "Default profile",
+        Msg::BuiltIn => "Built-in",
+        Msg::Custom => "Custom",
+        Msg::ProfileIcon => "Icon",
+        Msg::ProfileColor => "Color",
+        Msg::IconsGeneral => "General",
+        Msg::IconsSystems => "Shells and systems",
+        Msg::IconsLanguages => "Languages",
+        Msg::IconsTools => "Tools and cloud",
+        Msg::ColorAuto => "Auto",
+        Msg::ColorMono => "Text",
+        Msg::ColorAutoNote => "Auto gives a logo the color of its brand.",
+        Msg::NoCustomProfiles => "No custom profiles yet",
+        Msg::EnvVars => "Environment variables",
+        Msg::AddVariable => "Add variable",
+        Msg::EnvNameHint => "NAME",
+        Msg::EnvValueHint => "value",
+        Msg::SetDefault => "Set as default",
+        Msg::SetDefaultBlurb => "Use this profile when creating new tabs.",
+        Msg::NewProfile => "New profile",
+        Msg::NewProfileName => "Profile",
+        Msg::DefaultBadge => "default",
+        Msg::Duplicate => "Duplicate",
+        Msg::DeleteProfile => "Delete profile",
+        Msg::ProfileName => "Name",
+        Msg::ProfileNameHint => "Profile name",
         Msg::Shell => "Shell",
+        Msg::ShellHint => "$SHELL",
         Msg::Arguments => "Arguments",
-        Msg::LoginShell => "-l (login shell)",
+        Msg::ArgumentsHint => "No arguments",
         Msg::StartsIn => "Starts in",
-        Msg::StartsInValue => "Where the app was opened, or your home directory",
+        Msg::StartsInHint => "Where the app was opened",
         Msg::ProfilesNote => {
-            "New tabs use this profile. Your own profiles come with the config file."
+            "The default profile opens with Cmd+T; the others are in the chevron menu next to +."
         }
 
         // Settings: about.
