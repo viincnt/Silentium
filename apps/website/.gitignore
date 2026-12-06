@@ -27,5 +27,6 @@ next-env.d.ts
 
 # copied from packages/brand by its sync script
 /public/icon.svg
+/public/devicon
 /src/app/icon.svg
 /src/generated

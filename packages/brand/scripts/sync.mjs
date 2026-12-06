@@ -3,12 +3,19 @@
 //   icon      packages/brand/icon/icon.svg
 //   version   apps/desktop/Cargo.toml
 //   changelog CHANGELOG.md
+//   devicons  apps/desktop/assets/icons/devicon (the logos a profile can wear)
 //
 // `node sync.mjs` copies them to where the website needs them (all of it is
 // git-ignored output). `node sync.mjs --check` fails when a version written by
 // hand somewhere has drifted from Cargo.toml.
 
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,6 +58,15 @@ copyFileSync(
   at("packages/brand/icon/icon.svg"),
   join(site, "src/app/icon.svg"),
 );
+
+// The logos the app draws for profiles, served as they are to the page.
+const devicons = at("apps/desktop/assets/icons/devicon");
+mkdirSync(join(site, "public/devicon"), { recursive: true });
+for (const file of readdirSync(devicons)) {
+  if (file.endsWith(".svg")) {
+    copyFileSync(join(devicons, file), join(site, "public/devicon", file));
+  }
+}
 
 writeFileSync(
   join(site, "src/generated/brand.ts"),

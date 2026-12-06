@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
+### Added
+
+- The Profiles page can be edited. Besides the built-in profile, which runs
+  your `$SHELL` as a login shell, add your own: the program it starts, its
+  arguments, the directory it starts in (`~` works) and environment variables.
+  Duplicate a profile, delete one of your own, and pick the default, which
+  `Cmd+T` and `+` open. The chevron menu opens a new tab with any of them.
+  Profiles are kept in `settings.toml`.
+- An icon for each profile: Lucide glyphs for the general ideas (a server, a
+  database) and 44 logos from [Devicon](https://devicon.dev) for shells,
+  systems, languages and tools (bash, zsh, Ubuntu, Arch, Python, Rust, Docker,
+  Kubernetes, AWS...), grouped in the picker.
+- A color for each icon: Auto (the color of the logo's brand), the color of the
+  text, one of 18 colors, or any hex value typed in. The picker shows every icon
+  in the color chosen, and the card puts the icon on a wash of its color.
+- A tab is named after the program its profile starts.
+
+### Fixed
+
+- A profile whose program cannot start (a typo, or a shell outside the `PATH`
+  an app opened from the Finder gets) opens your own shell instead of closing
+  the app.
+- A profile written by hand in `settings.toml` without `builtin` is your own,
+  not built in, so it can be deleted.
+
+### Changed
+
+- The website names this release, shows the Profiles page in a new feature,
+  lists profiles among what works, answers how to start something other than
+  your shell, and its build copies the Devicon logos from the app.
+
 ## [0.8.0] - 2026-12-06
 
 ### Added

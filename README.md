@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.8.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.9.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.8.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.9.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -43,16 +43,18 @@ The repository is a pnpm workspace with two apps and one shared package:
 - Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys.
 - `Cmd`+click on a link opens it in the browser.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
-- Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
+- Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab for each profile and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
 - A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language. It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
+- Profiles: besides the built-in one (your `$SHELL` as a login shell), add your own, each with the program it starts, its arguments, the directory it starts in (`~` works) and environment variables. Give each an icon (a Lucide glyph, or the [Devicon](https://devicon.dev) logo of a shell, system, language or tool) and a color: the brand's, the text's, one of 18 or any hex. One is the default for `Cmd+T`; the others open from the chevron menu. A program that cannot start falls back to your shell instead of failing.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
 
 - No new-tab-in-the-same-directory yet.
 - Option is always Meta on macOS, so it no longer composes characters like `å` (a constant for now; it becomes a setting with the config file). Dead keys still work.
-- Profiles are read-only: there is only the default profile. Classic themes (Dracula, One Dark, Catppuccin and the like) are not bundled yet; save your own for now.
+- Classic themes (Dracula, One Dark, Catppuccin and the like) are not bundled yet; save your own for now.
+- A profile cannot have its own theme yet.
 - Linux and Windows builds are untested. Only macOS has been run.
 
 ---
@@ -67,7 +69,8 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Input method (dead keys, accents) and a blinking cursor
 - [x] Mouse reporting and focus states (hollow cursor)
 - [x] Settings screen, with an editable Appearance page and a config file (themes, colors, font, transparency)
-- [ ] Profiles, each with its own theme
+- [x] Profiles: program, arguments, directory, environment variables, icon and color
+- [ ] A theme per profile
 - [ ] Classic themes that come with the app
 - [ ] Linux and Windows builds
 - [ ] Extract the emulator layer into a standalone public crate
@@ -111,6 +114,7 @@ cargo test
 apps/desktop/src/
 ├── main.rs              window setup, key bindings
 ├── app.rs               root view: the tabs (shell or screen) and window actions
+│   ├── launch.rs          a profile → what the terminal starts
 │   └── screens/           the app's own screens, shown in a tab (settings)
 ├── titlebar/            title bar
 │   ├── tabs.rs            the tab strip: overflow, drag to reorder
@@ -122,7 +126,9 @@ apps/desktop/src/
 │   └── en.rs              their English text (one file per language)
 ├── settings/            what the user chose (`settings.toml`), and where it is kept
 ├── ui.rs                shared widgets: icons, switch, slider, dropdown, text field...
+│   └── profile_look.rs    the icons and colors a profile can have
 ├── assets.rs            serves the Lucide SVGs (from the `lucide-static-svg` crate) to GPUI
+│   └── devicons.rs        the Devicon logos, embedded
 ├── theme/               schemes (colors), the built-in and saved themes, the look in use
 └── terminal/
     ├── view.rs          the terminal view: state, events and element tree
@@ -173,6 +179,8 @@ Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), which follows [Kee
 ## 🎨 Icons
 
 The interface icons are [Lucide](https://lucide.dev), embedded through the [`lucide-static-svg`](https://crates.io/crates/lucide-static-svg) crate, under the [ISC License](apps/desktop/assets/icons/LICENSE).
+
+The logos a profile can wear (shells, systems, languages and tools) are from [Devicon](https://devicon.dev), in their one-color variant (`apps/desktop/assets/icons/devicon`), under the [MIT License](apps/desktop/assets/icons/devicon/LICENSE). They are trademarks of their owners and are used only to tell profiles apart.
 
 ---
 

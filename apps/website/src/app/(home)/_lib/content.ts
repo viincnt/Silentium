@@ -16,7 +16,7 @@ export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 /** The changelog page on this site; its source is `CHANGELOG.md`. */
 export const changelog = "/changelog";
 /** What the release in the hero badge brought, in a few words. */
-export const releaseHeadline = "Themes, any font, a see-through window";
+export const releaseHeadline = "Profiles, each with its own shell and logo";
 
 export const works = [
   "Runs your default shell in a PTY",
@@ -25,6 +25,8 @@ export const works = [
   "Scrollback, selection, clipboard, Cmd+click on links",
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
+  "Profiles: their own program, arguments, directory and variables",
+  "A logo for each profile, in its brand's color or your own",
   "Light, dark or follow the system, with a theme for each",
   "Edit every color and save it as your own theme",
   "Any installed font, its size and line height, with a live preview",
@@ -37,7 +39,7 @@ export const works = [
 ];
 
 export const notYet = [
-  "Profiles: only the default shell, and it cannot be edited yet",
+  "New tabs do not start in the directory of the current one yet",
   "Classic themes (Dracula, One Dark, Catppuccin...) are not bundled yet",
   "Option is always Meta; making it a setting is still to come",
   "Linux and Windows builds are untested",
@@ -97,6 +99,10 @@ export const faqs: [question: string, answer: string][] = [
   [
     "Can I change the theme and the font?",
     "Yes. Settings → Appearance picks light, dark or the system's mode, a theme for each, every color, any installed font, its size and line height, and how see-through the window is. It all applies as you change it and is saved for next time.",
+  ],
+  [
+    "Can I start something other than my shell?",
+    "Yes. Settings → Profiles adds a profile for any program (fish, an ssh session, a REPL) with its own arguments, directory and environment variables, and a logo to tell it apart. The default one opens with ⌘T; the others are in the chevron menu next to +.",
   ],
   [
     "Which platforms does it run on?",

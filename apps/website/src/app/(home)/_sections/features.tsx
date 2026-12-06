@@ -8,16 +8,28 @@ function Feature({
   title,
   body,
   d,
+  wide,
   children,
 }: {
   title: string;
   body: string;
   d: number;
+  /** Both columns, at the height of the others. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="group" data-reveal style={delay(d)}>
-      <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-panel p-[26px] transition-colors duration-300 group-hover:bg-panel-hover">
+    <div
+      className={cn("group", wide && "md:col-span-2")}
+      data-reveal
+      style={delay(d)}
+    >
+      <div
+        className={cn(
+          "relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-panel p-[26px] transition-colors duration-300 group-hover:bg-panel-hover",
+          wide && "md:aspect-[8/3]",
+        )}
+      >
         {children}
       </div>
       <h3 className="mt-5 text-base font-medium tracking-[-0.01em]">{title}</h3>
@@ -178,6 +190,126 @@ function AppearanceMock() {
   );
 }
 
+/**
+ * A Devicon logo in one color, the way the app draws it: the SVG (copied to
+ * `public/devicon` by the brand sync) is only a mask.
+ */
+function Logo({ name, color }: { name: string; color: string }) {
+  return (
+    <span
+      aria-hidden
+      className="block size-4 [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+      style={{
+        backgroundColor: color,
+        maskImage: `url(/devicon/${name}.svg)`,
+      }}
+    />
+  );
+}
+
+/** The colors of their brands, as the app's "Auto" gives them. */
+const profiles = [
+  {
+    name: "zsh",
+    path: "/bin/zsh",
+    logo: "zsh",
+    color: "#161614",
+    default: true,
+  },
+  {
+    name: "Ubuntu VM",
+    path: "ssh dev@ubuntu",
+    logo: "ubuntu",
+    color: "#e95420",
+  },
+  { name: "Python", path: "python3", logo: "python", color: "#3776ab" },
+];
+
+const picker = [
+  ["bash", "#4eaa25"],
+  ["apple", "#161614"],
+  ["archlinux", "#1793d1"],
+  ["rust", "#dea584"],
+  ["go", "#00add8"],
+  ["nodejs", "#5fa04e"],
+  ["docker", "#1d91e6"],
+  ["kubernetes", "#326ce5"],
+  ["git", "#f34f29"],
+  ["neovim", "#5fb950"],
+  ["postgresql", "#4169e1"],
+  ["amazonwebservices", "#ff9900"],
+];
+
+const swatches = [
+  "#ef4444",
+  "#f97316",
+  "#eab308",
+  "#22c55e",
+  "#14b8a6",
+  "#0ea5e9",
+  "#6366f1",
+  "#a855f7",
+  "#ec4899",
+];
+
+function ProfilesMock() {
+  return (
+    <div className="grid w-full max-w-[720px] gap-4 md:grid-cols-[1fr_auto]">
+      <Mock className="grid gap-1.5 p-2.5">
+        {profiles.map((p) => (
+          <div
+            key={p.name}
+            className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 ring-1 ring-line"
+          >
+            <span
+              className="grid size-7 place-items-center rounded-md"
+              style={{ background: `${p.color}1f` }}
+            >
+              <Logo name={p.logo} color={p.color} />
+            </span>
+            <span className="grid leading-tight">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-medium">
+                {p.name}
+                {p.default && (
+                  <span className="rounded bg-[#ecebe8] px-1 text-[9.5px] font-normal tracking-wide text-mute">
+                    DEFAULT
+                  </span>
+                )}
+              </span>
+              <span className="font-mono text-[10.5px] text-mute">
+                {p.path}
+              </span>
+            </span>
+          </div>
+        ))}
+      </Mock>
+      <Mock className="hidden content-start gap-2.5 md:grid md:w-[214px]">
+        <div className="text-[11px] text-mute">Color</div>
+        <div className="flex gap-1">
+          {swatches.map((c) => (
+            <i
+              key={c}
+              className="size-3.5 rounded-full"
+              style={{ background: c }}
+            />
+          ))}
+        </div>
+        <div className="text-[11px] text-mute">Icon</div>
+        <div className="grid grid-cols-6 gap-1">
+          {picker.map(([name, color]) => (
+            <span
+              key={name}
+              className="grid size-7 place-items-center rounded-md ring-1 ring-line"
+            >
+              <Logo name={name} color={color} />
+            </span>
+          ))}
+        </div>
+      </Mock>
+    </div>
+  );
+}
+
 export function Features() {
   return (
     <section id="features" className="scroll-mt-16 py-28">
@@ -189,7 +321,7 @@ export function Features() {
           style={delay(2)}
         >
           No plugins to install. The parts you touch a thousand times a day,
-          made to feel right, and a look you can make your own.
+          made to feel right. The look and the shells are yours to choose.
         </p>
 
         <div className="mt-14 grid gap-5 md:grid-cols-2">
@@ -220,6 +352,14 @@ export function Features() {
             body="Light, dark or the system's mode, a theme for each, every color editable and saved as your own theme. Any installed font, and a window you can see through."
           >
             <AppearanceMock />
+          </Feature>
+          <Feature
+            d={6}
+            wide
+            title="A profile for every shell"
+            body="Each profile starts its own program, with its arguments, directory and environment variables. Give it the logo of a shell, a system, a language or a tool, in the color of its brand or one of your own, and open it from the chevron menu."
+          >
+            <ProfilesMock />
           </Feature>
         </div>
 
