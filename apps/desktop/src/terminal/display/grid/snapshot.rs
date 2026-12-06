@@ -4,7 +4,7 @@ use alacritty_terminal::{grid::Dimensions, term::cell::Flags, vte::ansi::CursorS
 
 use crate::terminal::display::colors::resolve;
 use crate::terminal::view::TerminalView;
-use crate::theme::{BG, SELECTION, TEXT};
+use crate::theme::look;
 
 /// A run of cells in one row that share the same style.
 pub(super) struct Run {
@@ -29,6 +29,7 @@ impl TerminalView {
     /// Also returns where to outline the cursor when the terminal is not
     /// focused: then it is a hollow box instead of an inverted cell.
     pub(super) fn snapshot(&self) -> (Vec<Vec<Run>>, Option<(usize, usize)>) {
+        let look = look();
         let term = self.session.term.lock();
         let content = term.renderable_content();
         let offset = content.display_offset as i32;
@@ -45,20 +46,20 @@ impl TerminalView {
             let Some(row) = grid.get_mut((cell.point.line.0 + offset) as usize) else {
                 continue;
             };
-            let mut fg = resolve(cell.fg, content.colors);
-            let mut bg = resolve(cell.bg, content.colors);
+            let mut fg = resolve(cell.fg, content.colors, &look);
+            let mut bg = resolve(cell.bg, content.colors, &look);
             if cell.flags.contains(Flags::INVERSE) {
                 std::mem::swap(&mut fg, &mut bg);
             }
             let on_cursor =
                 self.cursor_on && cell.point == cursor.point && cursor.shape != CursorShape::Hidden;
             if on_cursor && self.focused {
-                std::mem::swap(&mut fg, &mut bg);
+                (fg, bg) = (bg, look.cursor);
             } else if on_cursor {
                 hollow_cursor = Some(((cell.point.line.0 + offset) as usize, cell.point.column.0));
             }
             if content.selection.is_some_and(|s| s.contains(cell.point)) {
-                bg = SELECTION;
+                bg = look.selection;
             }
             let mut ch = if cell.flags.contains(Flags::HIDDEN) {
                 ' '
@@ -73,7 +74,7 @@ impl TerminalView {
                 && cell.point.column >= cursor.point.column
                 && let Some(&composing) = marked.get(cell.point.column.0 - cursor.point.column.0)
             {
-                (ch, fg, bg, underline) = (composing, TEXT, BG, true);
+                (ch, fg, bg, underline) = (composing, look.foreground, look.background, true);
             }
 
             let wide = cell.flags.contains(Flags::WIDE_CHAR);

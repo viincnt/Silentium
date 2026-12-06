@@ -14,7 +14,7 @@ use lucide_static_svg::Icon;
 
 use crate::{
     app::{Menu, Silentium},
-    theme::{BORDER, TAB_H, TITLEBAR_H},
+    theme::{TAB_H, TITLEBAR_H, ui},
     ui::icon_button,
 };
 
@@ -36,7 +36,7 @@ impl Silentium {
             .pl(px(96.)) // room for the macOS traffic lights
             .pr_3()
             .border_b_1()
-            .border_color(rgb(BORDER))
+            .border_color(rgb(ui().border))
             .child(self.tab_strip(cx))
             .child(
                 // Same height as the tabs, so the buttons center on them.

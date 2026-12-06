@@ -4914,7 +4914,7 @@ dependencies = [
 
 [[package]]
 name = "silentium"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "alacritty_terminal",
  "async-channel 2.5.0",
@@ -4925,6 +4925,8 @@ dependencies = [
  "objc",
  "raw-window-handle",
  "resvg",
+ "serde",
+ "toml 1.2.3+spec-1.1.0",
  "usvg",
 ]
 

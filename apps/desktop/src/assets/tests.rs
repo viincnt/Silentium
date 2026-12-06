@@ -1,18 +1,28 @@
 use super::*;
 use lucide_static_svg::Icon;
 
-const USED: [Icon; 11] = [
-    Icon::Plus,
-    Icon::ChevronDown,
-    Icon::X,
-    Icon::Settings,
-    Icon::Menu,
+/// Every icon the app draws.
+const USED: [Icon; 20] = [
     Icon::BookOpen,
+    Icon::Check,
+    Icon::ChevronDown,
+    Icon::ChevronUp,
+    Icon::ChevronsUpDown,
     Icon::CircleArrowUp,
-    Icon::Palette,
-    Icon::SquareTerminal,
-    Icon::Info,
     Icon::FileText,
+    Icon::Info,
+    Icon::Menu,
+    Icon::Minus,
+    Icon::Monitor,
+    Icon::Moon,
+    Icon::Palette,
+    Icon::Plus,
+    Icon::RotateCcw,
+    Icon::Search,
+    Icon::Settings,
+    Icon::SquareTerminal,
+    Icon::Sun,
+    Icon::X,
 ];
 
 #[test]

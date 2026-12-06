@@ -13,7 +13,7 @@ use gpui::{
 };
 
 use crate::terminal::view::TerminalView;
-use crate::theme::{BG, FONT_SIZE, LINE_H, MONO, TEXT};
+use crate::theme::look;
 use snapshot::Run;
 
 impl TerminalView {
@@ -23,6 +23,7 @@ impl TerminalView {
         GridElement {
             rows,
             hollow_cursor,
+            look: look(),
             link_spans: self
                 .link_hover
                 .as_ref()
@@ -43,6 +44,7 @@ pub(in crate::terminal) struct GridElement {
     /// one past the last column).
     link_spans: Vec<(usize, usize, usize)>,
     cell_w: Pixels,
+    look: std::sync::Arc<crate::theme::Look>,
 }
 
 impl IntoElement for GridElement {
@@ -75,7 +77,7 @@ impl Element for GridElement {
         let style = Style {
             size: size(
                 relative(1.).into(),
-                px(self.rows.len() as f32 * LINE_H).into(),
+                px(self.rows.len() as f32 * self.look.line_h).into(),
             ),
             flex_shrink: 0.,
             ..Style::default()
@@ -104,13 +106,13 @@ impl Element for GridElement {
         window: &mut Window,
         cx: &mut App,
     ) {
-        let line_h = px(LINE_H);
-        let font_size = px(FONT_SIZE);
+        let line_h = px(self.look.line_h);
+        let font_size = px(self.look.font_size);
 
         // Backgrounds first, so no row's fill can cover a neighbor's glyphs.
         for (y, row) in self.rows.iter().enumerate() {
             let top = bounds.origin.y + line_h * y as f32;
-            for run in row.iter().filter(|r| r.bg != BG) {
+            for run in row.iter().filter(|r| r.bg != self.look.background) {
                 let origin = point(bounds.origin.x + self.cell_w * run.col as f32, top);
                 let run_size = size(self.cell_w * run.cols as f32, line_h);
                 window.paint_quad(fill(Bounds::new(origin, run_size), rgb(run.bg)));
@@ -123,7 +125,7 @@ impl Element for GridElement {
                 if !run.underline && run.text.chars().all(|c| c == ' ') {
                     continue;
                 }
-                let mut f = font(MONO);
+                let mut f = font(self.look.font_family.clone());
                 if run.bold {
                     f.weight = FontWeight::BOLD;
                 }
@@ -162,7 +164,10 @@ impl Element for GridElement {
                 bounds.origin.y + line_h * row as f32 + line_h - px(3.),
             );
             let underline = size(self.cell_w * (to - from) as f32, px(1.));
-            window.paint_quad(fill(Bounds::new(origin, underline), rgb(TEXT)));
+            window.paint_quad(fill(
+                Bounds::new(origin, underline),
+                rgb(self.look.foreground),
+            ));
         }
 
         if let Some((row, col)) = self.hollow_cursor {
@@ -171,7 +176,7 @@ impl Element for GridElement {
                 bounds.origin.y + line_h * row as f32,
             );
             let cell = Bounds::new(origin, size(self.cell_w, line_h));
-            window.paint_quad(outline(cell, rgb(TEXT), BorderStyle::Solid));
+            window.paint_quad(outline(cell, rgb(self.look.cursor), BorderStyle::Solid));
         }
     }
 }

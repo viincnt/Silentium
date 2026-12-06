@@ -9,7 +9,7 @@ use lucide_static_svg::Icon;
 
 use crate::{
     app::{Content, Silentium, Tab},
-    theme::{BORDER, CARD, GREEN, MUTED, TAB_H, TAB_MAX_W, TAB_MIN_W, TEXT},
+    theme::{TAB_H, TAB_MAX_W, TAB_MIN_W, ui},
     ui::icon_button,
 };
 
@@ -20,7 +20,7 @@ pub(super) fn marker(tab: &Tab) -> AnyElement {
             .flex_none()
             .size(px(8.))
             .rounded_full()
-            .bg(rgb(GREEN))
+            .bg(rgb(ui().accent))
             .into_any_element(),
         Content::Settings => crate::ui::icon(Icon::Settings)
             .size(px(14.))
@@ -51,13 +51,19 @@ impl Render for DraggedTab {
             .items_center()
             .rounded_lg()
             .border_1()
-            .border_color(rgb(BORDER))
-            .bg(rgb(CARD))
+            .border_color(rgb(ui().border))
+            .bg(rgb(ui().card))
             .shadow_lg()
             .text_sm()
-            .text_color(rgb(TEXT))
+            .text_color(rgb(ui().text))
             .when(self.terminal, |d| {
-                d.child(div().flex_none().size(px(8.)).rounded_full().bg(rgb(GREEN)))
+                d.child(
+                    div()
+                        .flex_none()
+                        .size(px(8.))
+                        .rounded_full()
+                        .bg(rgb(ui().accent)),
+                )
             })
             .child(div().min_w(px(0.)).truncate().child(self.title.clone()))
     }
@@ -86,10 +92,10 @@ impl Silentium {
             .cursor_pointer()
             // The tab being dragged is lifted off, leaving a faded one in its place.
             .when(dragging, |d| d.opacity(0.35))
-            .when(active, |d| d.bg(rgb(CARD)).text_color(rgb(TEXT)))
+            .when(active, |d| d.bg(rgb(ui().card)).text_color(rgb(ui().text)))
             .when(!active, |d| {
-                d.text_color(rgb(MUTED))
-                    .hover(|s| s.bg(rgb(CARD)).text_color(rgb(TEXT)))
+                d.text_color(rgb(ui().muted))
+                    .hover(|s| s.bg(rgb(ui().card)).text_color(rgb(ui().text)))
             })
             .on_mouse_down(
                 MouseButton::Left,

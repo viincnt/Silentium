@@ -7,7 +7,7 @@ use gpui::{
 };
 
 use crate::terminal::view::TerminalView;
-use crate::theme::{SCROLLBAR, TITLEBAR_H};
+use crate::theme::{TITLEBAR_H, ui};
 
 impl TerminalView {
     /// Thumb position and size as fractions of the track, or `None` when
@@ -56,7 +56,7 @@ impl TerminalView {
                 .top(px(top * track))
                 .h(px((height * track).max(24.)))
                 .rounded_full()
-                .bg(rgb(SCROLLBAR))
+                .bg(rgb(ui().scrollbar))
         });
 
         div()

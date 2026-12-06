@@ -1,0 +1,64 @@
+//! What the user can change, and keeping it between runs.
+//!
+//! - `appearance`: the look of the window: theme, font, language, transparency
+//! - `store`: where the files live, and writing them safely
+//!
+//! The settings are one TOML file, `settings.toml`, in the config directory.
+//! A missing file, or a key missing from it, means the default; a file that
+//! cannot be read is kept aside (`settings.toml.broken`) and the defaults
+//! are used, so a typo never costs the user the app.
+
+pub mod appearance;
+pub mod store;
+
+use std::{fs, path::Path};
+
+use serde::{Deserialize, Serialize};
+
+pub use appearance::Appearance;
+
+#[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub appearance: Appearance,
+}
+
+impl Settings {
+    pub fn load() -> Self {
+        Self::load_from(&store::config_dir().join("settings.toml"))
+    }
+
+    pub fn load_from(path: &Path) -> Self {
+        let Ok(text) = fs::read_to_string(path) else {
+            return Self::default();
+        };
+        match toml::from_str::<Self>(&text) {
+            Ok(mut settings) => {
+                settings.appearance.clamp();
+                settings
+            }
+            Err(error) => {
+                eprintln!(
+                    "silentium: {} is not valid, using the defaults: {error}",
+                    path.display()
+                );
+                let _ = fs::rename(path, path.with_extension("toml.broken"));
+                Self::default()
+            }
+        }
+    }
+
+    pub fn save(&self) {
+        self.save_to(&store::config_dir().join("settings.toml"));
+    }
+
+    pub fn save_to(&self, path: &Path) {
+        let text = toml::to_string_pretty(self).expect("settings are always writable");
+        if let Err(error) = store::write_atomic(path, &text) {
+            eprintln!("silentium: could not save {}: {error}", path.display());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

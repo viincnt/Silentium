@@ -1,7 +1,9 @@
 //! The root view: owns the tabs and the window-level actions.
 
+mod appearance;
 mod screens;
 
+pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
 pub(crate) use screens::SettingsPage;
 
 use gpui::{
@@ -12,8 +14,9 @@ use gpui::{
 use crate::{
     i18n::{Msg, t},
     popup::{self, Popup},
+    settings::Settings,
     terminal::{TerminalEvent, TerminalView, shell_program},
-    theme::{BG, TEXT},
+    theme::{backdrop, ui},
     titlebar::follow_window_drag,
 };
 
@@ -75,6 +78,12 @@ pub struct Silentium {
     pub app_menu: Popup,
     /// Scroll state of the tab strip, used to keep the active tab visible.
     pub tab_scroll: ScrollHandle,
+    /// What the user chose, as it is on disk.
+    pub(crate) settings: Settings,
+    /// Whether the system is in dark mode (for `Mode::System`).
+    pub(crate) system_dark: bool,
+    /// What the Appearance page keeps while it is open.
+    pub(crate) appearance_ui: AppearanceUi,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
     /// Set while the window is being dragged by the title bar.
@@ -118,8 +127,16 @@ fn default_title() -> SharedString {
 }
 
 impl Silentium {
-    pub fn new(cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        settings: Settings,
+        system_dark: bool,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut this = Self {
+            settings,
+            system_dark,
+            appearance_ui: AppearanceUi::new(window, cx),
             tabs: Vec::new(),
             active: 0,
             menu: Popup::Closed,
@@ -327,7 +344,7 @@ impl Render for Silentium {
 
         let content = match &self.tabs[self.active].content {
             Content::Terminal(terminal) => terminal.clone().into_any_element(),
-            Content::Settings => self.settings_screen(cx).into_any_element(),
+            Content::Settings => self.settings_screen(window, cx).into_any_element(),
         };
 
         div()
@@ -335,8 +352,8 @@ impl Render for Silentium {
             .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(BG))
-            .text_color(rgb(TEXT))
+            .bg(backdrop())
+            .text_color(rgb(ui().text))
             // While a drag from the title bar is on, the window follows the mouse.
             .on_mouse_move(cx.listener(
                 |this, ev: &MouseMoveEvent, window, _| match this.window_drag {

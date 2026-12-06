@@ -22,7 +22,7 @@ use gpui::{
 
 use super::keyboard::keys::arrow_bytes;
 use crate::terminal::view::TerminalView;
-use crate::theme::{LINE_H, PAD, TITLEBAR_H};
+use crate::theme::{TITLEBAR_H, look};
 use report::{MOTION, NO_BUTTON, WHEEL_DOWN, WHEEL_UP};
 
 /// The code a program expects for a button.
@@ -38,11 +38,12 @@ fn button_code(button: MouseButton) -> Option<u8> {
 impl TerminalView {
     /// The (column, row) of the viewport cell under a window position.
     pub(super) fn viewport_cell(&self, pos: gpui::Point<Pixels>) -> (usize, usize) {
-        let x = f32::from(pos.x - px(PAD)).max(0.0);
-        let y = f32::from(pos.y - px(TITLEBAR_H + PAD)).max(0.0);
+        let look = look();
+        let x = f32::from(pos.x - px(look.pad)).max(0.0);
+        let y = f32::from(pos.y - px(TITLEBAR_H + look.pad)).max(0.0);
         let term = self.session.term.lock();
         let col = ((x / f32::from(self.cell_w)) as usize).min(term.columns() - 1);
-        let row = ((y / LINE_H) as usize).min(term.screen_lines() - 1);
+        let row = ((y / look.line_h) as usize).min(term.screen_lines() - 1);
         (col, row)
     }
 
@@ -151,7 +152,8 @@ impl TerminalView {
         if self.link_hover.take().is_some() {
             cx.notify();
         }
-        self.scroll_acc += f32::from(ev.delta.pixel_delta(px(LINE_H)).y) / LINE_H;
+        let line_h = look().line_h;
+        self.scroll_acc += f32::from(ev.delta.pixel_delta(px(line_h)).y) / line_h;
         let lines = self.scroll_acc.trunc() as i32;
         if lines == 0 {
             return;

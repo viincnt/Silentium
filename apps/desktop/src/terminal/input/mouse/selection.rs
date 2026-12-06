@@ -9,13 +9,13 @@ use alacritty_terminal::{
 use gpui::{Context, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, px};
 
 use crate::terminal::view::TerminalView;
-use crate::theme::PAD;
+use crate::theme::look;
 
 impl TerminalView {
     /// Grid cell (and which half of it) under a window position.
     fn cell_at(&self, pos: gpui::Point<Pixels>) -> (Point, Side) {
         let (col, row) = self.viewport_cell(pos);
-        let x = f32::from(pos.x - px(PAD)).max(0.0);
+        let x = f32::from(pos.x - px(look().pad)).max(0.0);
         let cw = f32::from(self.cell_w);
         let side = if x % cw < cw / 2.0 {
             Side::Left

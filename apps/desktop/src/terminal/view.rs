@@ -7,7 +7,7 @@ use gpui::{Context, EventEmitter, FocusHandle, Pixels, Window, div, prelude::*, 
 use std::time::Duration;
 
 use super::{backend::Session, input::Link};
-use crate::theme::{FONT_SIZE, MONO, PAD, TEXT};
+use crate::theme::look;
 
 /// How often the foreground program is looked up.
 const PROCESS_POLL: Duration = Duration::from_millis(500);
@@ -121,19 +121,20 @@ impl Render for TerminalView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.observe_focus_once(window, cx);
         self.fit_to_window(window);
+        let look = look();
 
         self.bind_input(div(), cx)
             .relative()
             .flex_1()
             .h_full()
-            .p(px(PAD))
+            .p(px(look.pad))
             .flex()
             .flex_col()
             .overflow_hidden()
             .when(self.link_hover.is_some(), |d| d.cursor_pointer())
-            .font_family(MONO)
-            .text_size(px(FONT_SIZE))
-            .text_color(rgb(TEXT))
+            .font_family(look.font_family.clone())
+            .text_size(px(look.font_size))
+            .text_color(rgb(look.foreground))
             .child(self.grid())
             .child(self.input_method(cx))
             .child(self.scrollbar(cx))

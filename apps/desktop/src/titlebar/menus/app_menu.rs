@@ -9,7 +9,7 @@ use crate::{
     app::{Menu, SITE_URL, Silentium, VERSION},
     i18n::{Msg, t},
     popup::motion,
-    theme::{BORDER, CARD, HOVER, MUTED, TEXT, TITLEBAR_H},
+    theme::{TITLEBAR_H, ui},
 };
 
 /// What an entry does when clicked.
@@ -40,9 +40,9 @@ impl Silentium {
             .items_center()
             .rounded_md()
             .text_sm()
-            .text_color(rgb(TEXT))
+            .text_color(rgb(ui().text))
             .cursor_pointer()
-            .hover(|s| s.bg(rgb(HOVER)))
+            .hover(|s| s.bg(rgb(ui().hover)))
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.close_menu(Menu::App, cx);
                 match action {
@@ -55,10 +55,10 @@ impl Silentium {
             .child(
                 crate::ui::icon(icon)
                     .size(px(15.))
-                    .group_hover(id, |s| s.text_color(rgb(TEXT))),
+                    .group_hover(id, |s| s.text_color(rgb(ui().text))),
             )
             .child(div().flex_1().child(label))
-            .children(hint.map(|h| div().text_xs().text_color(rgb(MUTED)).child(h)))
+            .children(hint.map(|h| div().text_xs().text_color(rgb(ui().muted)).child(h)))
     }
 
     /// A transparent backdrop covers the window so a click anywhere else closes it.
@@ -87,8 +87,8 @@ impl Silentium {
                         .p_1()
                         .rounded_lg()
                         .border_1()
-                        .border_color(rgb(BORDER))
-                        .bg(rgb(CARD))
+                        .border_color(rgb(ui().border))
+                        .bg(rgb(ui().card))
                         .shadow_lg()
                         // Clicks inside must not reach the backdrop.
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

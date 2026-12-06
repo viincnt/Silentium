@@ -11,7 +11,7 @@ use gpui::{
 };
 
 use crate::terminal::view::TerminalView;
-use crate::theme::{LINE_H, PAD};
+use crate::theme::look;
 
 impl TerminalView {
     /// An invisible element whose paint registers this view as the window's
@@ -103,15 +103,19 @@ impl EntityInputHandler for TerminalView {
         _window: &mut Window,
         _cx: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
+        let look = look();
         let term = self.session.term.lock();
         let cursor = term.renderable_content().cursor.point;
         let line = cursor.line.0 + term.grid().display_offset() as i32;
         let origin = element_bounds.origin
             + gpui::point(
-                px(PAD) + self.cell_w * cursor.column.0 as f32,
-                px(PAD + LINE_H * line as f32),
+                px(look.pad) + self.cell_w * cursor.column.0 as f32,
+                px(look.pad + look.line_h * line as f32),
             );
-        Some(Bounds::new(origin, gpui::size(self.cell_w, px(LINE_H))))
+        Some(Bounds::new(
+            origin,
+            gpui::size(self.cell_w, px(look.line_h)),
+        ))
     }
 
     fn character_index_for_point(

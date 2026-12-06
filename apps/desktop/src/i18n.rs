@@ -2,11 +2,11 @@
 //! each lives in one file per language.
 //!
 //! Only English (`en.rs`) exists for now. To add a language, add a file with
-//! the same `text` function, a variant in `Language`, and a line in `text_in`.
+//! the same `text` function, an entry in `LANGUAGES`, and an arm in `text_in`.
 
 mod en;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Msg {
     // Menus.
     Settings,
@@ -24,19 +24,55 @@ pub enum Msg {
     AboutBlurb,
 
     // Settings: appearance.
-    TerminalFont,
-    Family,
+    Theme,
+    ModeSystem,
+    ModeLight,
+    ModeDark,
+    ColorMode,
+    DarkTheme,
+    LightTheme,
+    Modified,
+    ColorsBlurb,
+    CustomizeColors,
+    CustomizeColorsBlurb,
+    ModeBlurb,
+    DarkThemeBlurb,
+    LightThemeBlurb,
+    FontBlurb,
+    PaddingBlurb,
+    Text,
+    Background,
+    Foreground,
+    Cursor,
+    Selection,
+    AnsiColors,
+    SaveTheme,
+    ThemeNameHint,
+    Search,
+    Monospace,
+    OtherFonts,
+    Save,
+    Discard,
+    Delete,
+    NameTaken,
+    NameEmpty,
+    SaveFailed,
+    Saved,
+    Font,
     Size,
     LineHeight,
+    Window,
+    Opacity,
+    OpacityNote,
+    Blur,
+    BlurNote,
     Padding,
-    Colors,
-    Background,
-    Surface,
-    Text,
-    MutedText,
-    Accent,
-    Selection,
-    FixedNote,
+    Language,
+    LanguageNote,
+    RestoreDefaults,
+    RestoreDefaultsBlurb,
+    Restore,
+    Reset,
 
     // Settings: profiles.
     DefaultProfile,
@@ -61,21 +97,28 @@ pub enum Msg {
     Copyright,
 }
 
-#[derive(Clone, Copy)]
-enum Language {
-    En,
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+/// The languages the app speaks: a code (kept in the settings) and the name
+/// of the language in that language. The order is the order of `text_in`.
+pub const LANGUAGES: [(&str, &str); 1] = [("en", "English")];
+
+/// The index in `LANGUAGES` of the language the UI is shown in.
+static CURRENT: AtomicUsize = AtomicUsize::new(0);
+
+/// Picks the language by code; an unknown code leaves English.
+pub fn set_language(code: &str) {
+    let ix = LANGUAGES.iter().position(|(c, _)| *c == code).unwrap_or(0);
+    CURRENT.store(ix, Ordering::Relaxed);
 }
 
-/// The language the UI is shown in.
-const LANGUAGE: Language = Language::En;
-
-fn text_in(language: Language, msg: Msg) -> &'static str {
-    match language {
-        Language::En => en::text(msg),
-    }
+fn text_in(language: usize, msg: Msg) -> &'static str {
+    // One arm per language, once there is a second one.
+    let _ = language;
+    en::text(msg)
 }
 
 /// The text for `msg` in the language of the UI.
 pub fn t(msg: Msg) -> &'static str {
-    text_in(LANGUAGE, msg)
+    text_in(CURRENT.load(Ordering::Relaxed), msg)
 }
