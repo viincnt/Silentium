@@ -4914,12 +4914,16 @@ dependencies = [
 
 [[package]]
 name = "silentium"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "alacritty_terminal",
  "async-channel 2.5.0",
+ "cocoa 0.26.0",
  "gpui",
+ "libc",
  "lucide-static-svg",
+ "objc",
+ "raw-window-handle",
  "resvg",
  "usvg",
 ]

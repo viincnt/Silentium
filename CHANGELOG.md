@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-05
+
+### Added
+
+- `Cmd`+click opens the link under the mouse in the browser: an `http(s)` address
+  in the text (also when it wraps over several lines) or a hyperlink a program
+  drew (OSC 8). Holding `Cmd` over a link underlines it and shows the pointing
+  hand. It works even in programs that ask for the mouse.
+- Tabs can be dragged to a new place: the tab follows the mouse, a faded one
+  marks where it will land, and the others make room as it passes. The active
+  tab stays the same tab. On macOS the window no longer moves by
+  itself from the top of the content: it moves only when dragged from an empty
+  part of the title bar, so a tab can be dragged.
+- A tab is named after the program running in it (`vim`, `cargo`, `ssh`...) and
+  goes back to the shell's name at the prompt. A title a program sets itself
+  still wins while it is set.
+
 ## [0.6.0] - 2026-12-05
 
 ### Added
@@ -141,7 +158,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/viincnt/Silentium/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/viincnt/Silentium/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/viincnt/Silentium/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/viincnt/Silentium/compare/v0.3.0...v0.4.0

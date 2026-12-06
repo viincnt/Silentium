@@ -97,7 +97,7 @@ export function Hero() {
           <span className="inline-grid h-[22px] place-items-center rounded-[5px] bg-rust px-[7px] font-mono text-[11px] font-bold text-white">
             v{version}
           </span>
-          A settings screen and a tab menu
+          Draggable tabs, clickable links
           <ArrowRightIcon
             size={12}
             weight="bold"

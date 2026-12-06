@@ -1,6 +1,6 @@
 [package]
 name = "silentium"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -8,7 +8,13 @@ license = "MIT OR Apache-2.0"
 alacritty_terminal = "0.26.0"
 async-channel = "2.5.0"
 gpui = "0.2.2"
+libc = "0.2"
 lucide-static-svg = "1.87.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cocoa = "0.26"
+objc = "0.2"
+raw-window-handle = "0.6"
 
 [dev-dependencies]
 resvg = "0.45.1"

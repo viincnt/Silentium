@@ -18,7 +18,8 @@ export const changelog = "/changelog";
 export const works = [
   "Runs your default shell in a PTY",
   "vim and fastfetch draw correctly",
-  "Tabs, scrollback, selection, clipboard",
+  "Tabs you can reorder, named after what runs in them",
+  "Scrollback, selection, clipboard, Cmd+click on links",
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
   "Settings screen with Appearance, Profiles and About",
@@ -30,7 +31,6 @@ export const works = [
 
 export const notYet = [
   "Settings are read-only: font, size and colors are constants",
-  "Drag-to-reorder tabs",
   "Linux and Windows builds are untested",
 ];
 

@@ -121,7 +121,7 @@ export function Features() {
           <Feature
             d={2}
             title="Tabs that keep up"
-            body="Open with ⌘T, close with ⌘W. They shrink, then scroll, and a chevron opens the new-tab menu."
+            body="Open with ⌘T, close with ⌘W, drag to reorder. They shrink, then scroll, and a chevron opens the new-tab menu."
           >
             <TabsMock />
           </Feature>
