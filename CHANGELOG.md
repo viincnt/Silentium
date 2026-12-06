@@ -7,15 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-05
+
 ### Added
 
 - A menu button at the right of the title bar. It opens a dropdown with Settings
-  (an empty screen, shown in its own tab for now), Docs (opens the website's docs)
-  and Update (shows the current version and opens the changelog).
+  (shown in its own tab), Docs (opens the website's docs) and Update (shows the
+  current version and opens the changelog).
 - Tabs can now hold one of the app's own screens, not only a shell.
+- The settings screen has a sidebar with three pages: Appearance (the font and
+  colors in use), Profiles (the shell a new tab starts) and About (the app icon,
+  version, system information, and links to the docs and the changelog). They
+  only show values for now; editing them waits for the config file.
+- A menu on the chevron next to `+`: New tab (the default profile) and Profile
+  settings, which opens the Profiles page.
+- Every string in the app now lives in `i18n`, one file per language. Only
+  English exists for now.
 
 ### Changed
 
+- The chevron menu opens right under the chevron instead of at the window's edge.
+  It no longer lists every open tab.
 - The terminal code is regrouped so each module holds only its own concern:
   terminal colors moved out of `theme`, shared icons and buttons into `ui`, and
   the keyboard, mouse, display and shell code into subfolders by topic. No
@@ -129,7 +141,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/viincnt/Silentium/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/viincnt/Silentium/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/viincnt/Silentium/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/viincnt/Silentium/compare/v0.2.0...v0.3.0

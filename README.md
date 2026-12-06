@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.5.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.6.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,15 +20,15 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.5.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.6.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
-| App | Path | What it is |
-| --- | --- | --- |
-| Desktop | `apps/desktop` | The terminal itself (Rust crate) |
-| Website | `apps/website` | The project site: landing page, docs placeholder, privacy and terms |
-| Brand | `packages/brand` | What the two share: the app icon, and the sync script that feeds the site the version (from `Cargo.toml`) and the changelog (from `CHANGELOG.md`) |
+| App     | Path             | What it is                                                                                                                                        |
+| ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop | `apps/desktop`   | The terminal itself (Rust crate)                                                                                                                  |
+| Website | `apps/website`   | The project site: landing page, docs placeholder, privacy and terms                                                                               |
+| Brand   | `packages/brand` | What the two share: the app icon, and the sync script that feeds the site the version (from `Cargo.toml`) and the changelog (from `CHANGELOG.md`) |
 
 ---
 
@@ -42,15 +42,16 @@ The repository is a pnpm workspace with two apps and one shared package:
 - Window focus: a hollow cursor when the terminal is not focused, and focus events (mode 1004) for programs that ask for them.
 - Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
-- Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron lists every tab. Closing the last tab quits.
+- Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab and the profile settings. Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
+- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles and About pages. They show what is in use; editing waits for the config file.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
 
 - Tab titles only change if your shell sends them (OSC 0/2); otherwise the tab shows the shell name. No drag-to-reorder or new-tab-in-the-same-directory yet.
 - Option is always Meta on macOS, so it no longer composes characters like `å` (a constant for now; it becomes a setting with the config file). Dead keys still work.
-- Settings: font, size and colors are constants in the source.
+- Settings are read-only: font, size and colors are constants in the source, and there is only the default profile.
 - Linux and Windows builds are untested. Only macOS has been run.
 
 ---
@@ -64,7 +65,8 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Tabs, with the title taken from the shell
 - [x] Input method (dead keys, accents) and a blinking cursor
 - [x] Mouse reporting and focus states (hollow cursor)
-- [ ] Config file (font, size, colors)
+- [x] Settings screen (read-only for now)
+- [ ] Config file (font, size, colors) and profiles
 - [ ] Linux and Windows builds
 - [ ] Extract the emulator layer into a standalone public crate
 - [x] Website (landing page, privacy and terms; docs still to write)
@@ -107,12 +109,14 @@ cargo test
 apps/desktop/src/
 ├── main.rs              window setup, key bindings
 ├── app.rs               root view: the tabs (shell or screen) and window actions
-│   └── screens.rs         the app's own screens, shown in a tab (settings)
+│   └── screens/           the app's own screens, shown in a tab (settings)
 ├── titlebar/            title bar
 │   ├── tabs.rs            the tab strip, with overflow handling
 │   └── menus/             the dropdowns
-│       ├── tab_list.rs      the list of every tab, opened by the chevron
+│       ├── profile_menu.rs  new tab and profile settings, opened by the chevron
 │       └── app_menu.rs      the menu at the right (settings, docs, update)
+├── i18n.rs              the names of every string the UI shows
+│   └── en.rs              their English text (one file per language)
 ├── ui.rs                shared widgets: Lucide icons and icon buttons
 ├── assets.rs            serves the Lucide SVGs (from the `lucide-static-svg` crate) to GPUI
 ├── theme.rs             the UI palette, layout metrics, bundled font

@@ -4914,7 +4914,7 @@ dependencies = [
 
 [[package]]
 name = "silentium"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "alacritty_terminal",
  "async-channel 2.5.0",

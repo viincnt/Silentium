@@ -21,6 +21,7 @@ export const works = [
   "Tabs, scrollback, selection, clipboard",
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
+  "Settings screen with Appearance, Profiles and About",
   "Dead keys, accents and IME",
   "Mouse reporting, Option as Meta, focus events",
   "True color and the 256-color palette",
@@ -28,7 +29,7 @@ export const works = [
 ];
 
 export const notYet = [
-  "Settings: font, size and colors are constants",
+  "Settings are read-only: font, size and colors are constants",
   "Drag-to-reorder tabs",
   "Linux and Windows builds are untested",
 ];
