@@ -11,7 +11,7 @@ import {
   SmartLink,
   Swatches,
 } from "../_components/ui";
-import { changelog } from "../_lib/content";
+import { changelog, releaseHeadline } from "../_lib/content";
 
 const ok = "font-bold text-term-green";
 
@@ -50,6 +50,8 @@ const session: [string, ReactNode][] = [
   ["Shell", "/bin/zsh"],
   ["Grid", "120 × 32"],
   ["Renderer", "GPUI · Metal"],
+  ["Theme", "Silentium Dark"],
+  ["Font", "OpenMono Nerd · 14"],
   ["Input", "IME · dead keys"],
 ];
 
@@ -97,7 +99,7 @@ export function Hero() {
           <span className="inline-grid h-[22px] place-items-center rounded-[5px] bg-rust px-[7px] font-mono text-[11px] font-bold text-white">
             v{version}
           </span>
-          Draggable tabs, clickable links
+          {releaseHeadline}
           <ArrowRightIcon
             size={12}
             weight="bold"

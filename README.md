@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.7.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.8.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.7.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.8.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -45,14 +45,14 @@ The repository is a pnpm workspace with two apps and one shared package:
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
-- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles and About pages. They show what is in use; editing waits for the config file.
+- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language. It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
 
 - No new-tab-in-the-same-directory yet.
 - Option is always Meta on macOS, so it no longer composes characters like `å` (a constant for now; it becomes a setting with the config file). Dead keys still work.
-- Settings are read-only: font, size and colors are constants in the source, and there is only the default profile.
+- Profiles are read-only: there is only the default profile. Classic themes (Dracula, One Dark, Catppuccin and the like) are not bundled yet; save your own for now.
 - Linux and Windows builds are untested. Only macOS has been run.
 
 ---
@@ -66,8 +66,9 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Tabs, with the title taken from the shell
 - [x] Input method (dead keys, accents) and a blinking cursor
 - [x] Mouse reporting and focus states (hollow cursor)
-- [x] Settings screen (read-only for now)
-- [ ] Config file (font, size, colors) and profiles
+- [x] Settings screen, with an editable Appearance page and a config file (themes, colors, font, transparency)
+- [ ] Profiles, each with its own theme
+- [ ] Classic themes that come with the app
 - [ ] Linux and Windows builds
 - [ ] Extract the emulator layer into a standalone public crate
 - [x] Website (landing page, privacy and terms; docs still to write)
@@ -119,9 +120,10 @@ apps/desktop/src/
 │       └── app_menu.rs      the menu at the right (settings, docs, update)
 ├── i18n.rs              the names of every string the UI shows
 │   └── en.rs              their English text (one file per language)
-├── ui.rs                shared widgets: Lucide icons and icon buttons
+├── settings/            what the user chose (`settings.toml`), and where it is kept
+├── ui.rs                shared widgets: icons, switch, slider, dropdown, text field...
 ├── assets.rs            serves the Lucide SVGs (from the `lucide-static-svg` crate) to GPUI
-├── theme.rs             the UI palette, layout metrics, bundled font
+├── theme/               schemes (colors), the built-in and saved themes, the look in use
 └── terminal/
     ├── view.rs          the terminal view: state, events and element tree
     ├── backend/         the PTY and the emulator (no UI code)

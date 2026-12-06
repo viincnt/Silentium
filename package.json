@@ -10,6 +10,6 @@
     "sync:brand": "pnpm --filter @silentium/brand sync",
     "check:versions": "pnpm --filter @silentium/brand check"
   },
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "MIT OR Apache-2.0"
 }

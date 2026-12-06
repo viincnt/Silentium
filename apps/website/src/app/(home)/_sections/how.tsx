@@ -125,7 +125,8 @@ export function How() {
                 </Chip>
               </div>
               <Note>
-                Spawned in your home directory, resized with the window.
+                Started where you launched the app (or your home), resized with
+                the window.
               </Note>
             </FlowCard>
 

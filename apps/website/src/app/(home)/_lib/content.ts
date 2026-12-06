@@ -2,6 +2,7 @@
 import {
   CursorTextIcon,
   EyeSlashIcon,
+  FloppyDiskIcon,
   GearSixIcon,
   GitBranchIcon,
   ScalesIcon,
@@ -14,6 +15,8 @@ import { gitConfig } from "@/lib/shared";
 export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 /** The changelog page on this site; its source is `CHANGELOG.md`. */
 export const changelog = "/changelog";
+/** What the release in the hero badge brought, in a few words. */
+export const releaseHeadline = "Themes, any font, a see-through window";
 
 export const works = [
   "Runs your default shell in a PTY",
@@ -22,15 +25,21 @@ export const works = [
   "Scrollback, selection, clipboard, Cmd+click on links",
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
-  "Settings screen with Appearance, Profiles and About",
+  "Light, dark or follow the system, with a theme for each",
+  "Edit every color and save it as your own theme",
+  "Any installed font, its size and line height, with a live preview",
+  "A see-through window with blur, and padding around the terminal",
+  "Settings kept in ~/.config/silentium/settings.toml",
   "Dead keys, accents and IME",
   "Mouse reporting, Option as Meta, focus events",
   "True color and the 256-color palette",
-  "Bundled font",
+  "Bundled OpenMono Nerd font",
 ];
 
 export const notYet = [
-  "Settings are read-only: font, size and colors are constants",
+  "Profiles: only the default shell, and it cannot be edited yet",
+  "Classic themes (Dracula, One Dark, Catppuccin...) are not bundled yet",
+  "Option is always Meta; making it a setting is still to come",
   "Linux and Windows builds are untested",
 ];
 
@@ -74,9 +83,9 @@ export const extras = [
     body: "OpenMono Nerd ships inside the app, so there is nothing to install.",
   },
   {
-    icon: GitBranchIcon,
-    title: "Open source",
-    body: "Read it, build it, change it. Rust all the way down.",
+    icon: FloppyDiskIcon,
+    title: "Kept between runs",
+    body: "Every change is saved as you make it, in settings.toml. Your own themes sit next to it, one file each.",
   },
 ];
 
@@ -84,6 +93,10 @@ export const faqs: [question: string, answer: string][] = [
   [
     "Can I use it every day?",
     `Not yet. Version ${version} handles basic work, but it is a foundation rather than a daily driver. The status section above is what is missing.`,
+  ],
+  [
+    "Can I change the theme and the font?",
+    "Yes. Settings → Appearance picks light, dark or the system's mode, a theme for each, every color, any installed font, its size and line height, and how see-through the window is. It all applies as you change it and is saved for next time.",
   ],
   [
     "Which platforms does it run on?",

@@ -7,10 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+### Added
+
+- The Appearance page can be edited. Pick light, dark or follow the system
+  (the window changes when the system does), choose the theme of each, and edit
+  every color: background, text, cursor, selection and the 16 terminal colors,
+  by typing a hex value. Changes show at once and are kept in
+  `~/.config/silentium/settings.toml`.
+- Save the colors you made as a theme (`themes/<name>.toml` in the same folder);
+  it shows up in the theme lists. Discard edits, or delete a saved theme.
+- Font family (any font installed, monospace ones listed first, each drawn in
+  itself, with a search field), font size and line height, all applied to the
+  terminal as you change them, with a live preview.
+- Window opacity, so the terminal is see-through and shows what is behind it,
+  with an optional blur, and the padding around the terminal.
+- A language dropdown (English only for now) and "Restore defaults".
+- Settings widgets: switch, stepper, slider, dropdown and text field. Long
+  dropdowns have a search field and take Up, Down, Enter and Escape.
+
 ### Changed
 
+- The app's colors are no longer fixed: every surface is derived from the theme
+  in use, so a light theme gives a light window.
+- The settings pages are laid out as rounded panels of rows, each setting with
+  its control at the right. Mode and theme are picked from cards with a preview
+  (System shows one window, half light and half dark); the one in use is ringed
+  and checked.
+- Dropdowns fade and slide in and out like the title bar menus.
 - The chevron menu and the app menu now fade and slide in when they open, and
   fade out when they close, instead of appearing and vanishing at once.
+- Tests are trimmed: the key tests are tables, the shell tests share their
+  setup, and the icon test covers every icon the app draws.
+- The website shows what the app does now: the hero names this release, a
+  "Make it yours" feature shows the Appearance page, and the status lists,
+  FAQ and docs page are brought up to date (the shell starts where the app was
+  launched, profiles are the one thing still read-only).
+- The website's Biome config is migrated to the Biome in use, so `pnpm lint`
+  runs again, and what it found is fixed: sorted imports, and the `llms.txt`
+  routes answer 404 instead of assuming the docs are there.
 
 ## [0.7.0] - 2026-12-05
 
@@ -163,7 +199,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/viincnt/Silentium/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/viincnt/Silentium/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/viincnt/Silentium/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/viincnt/Silentium/compare/v0.4.0...v0.5.0
