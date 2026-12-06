@@ -2,14 +2,14 @@
 //! scrolls horizontally, and the active tab is kept in view.
 
 use gpui::{
-    AnyElement, Context, Div, MouseButton, MouseDownEvent, ScrollWheelEvent, Stateful, div,
-    prelude::*, px, rgb,
+    AnyElement, Context, Div, DragMoveEvent, MouseButton, MouseDownEvent, Render, ScrollWheelEvent,
+    SharedString, Stateful, Window, div, prelude::*, px, rgb,
 };
 use lucide_static_svg::Icon;
 
 use crate::{
     app::{Content, Silentium, Tab},
-    theme::{CARD, GREEN, MUTED, TAB_H, TAB_MAX_W, TAB_MIN_W, TEXT},
+    theme::{BORDER, CARD, GREEN, MUTED, TAB_H, TAB_MAX_W, TAB_MIN_W, TEXT},
     ui::icon_button,
 };
 
@@ -29,11 +29,50 @@ pub(super) fn marker(tab: &Tab) -> AnyElement {
     }
 }
 
+/// What is carried while a tab is dragged. The tab is named by its own id,
+/// since its place in the strip changes as it is dragged.
+#[derive(Clone)]
+struct DraggedTab {
+    id: usize,
+    title: SharedString,
+    terminal: bool,
+}
+
+/// The tab lifted off the strip, following the mouse. Meanwhile the strip
+/// shows a faded tab where it would land, and the others make room for it.
+impl Render for DraggedTab {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .h(px(TAB_H))
+            .w(px(GHOST_W))
+            .px_3()
+            .gap_2()
+            .flex()
+            .items_center()
+            .rounded_lg()
+            .border_1()
+            .border_color(rgb(BORDER))
+            .bg(rgb(CARD))
+            .shadow_lg()
+            .text_sm()
+            .text_color(rgb(TEXT))
+            .when(self.terminal, |d| {
+                d.child(div().flex_none().size(px(8.)).rounded_full().bg(rgb(GREEN)))
+            })
+            .child(div().min_w(px(0.)).truncate().child(self.title.clone()))
+    }
+}
+
+/// How wide the tab that follows the mouse is.
+const GHOST_W: f32 = 160.;
+
 impl Silentium {
     fn tab(&self, ix: usize, tab: &Tab, cx: &mut Context<Self>) -> Stateful<Div> {
         let active = ix == self.active;
+        let id = tab.id;
+        let dragging = self.dragging_tab == Some(id);
         div()
-            .id(("tab", ix))
+            .id(("tab", id))
             .h(px(TAB_H))
             .w(px(TAB_MAX_W))
             .min_w(px(TAB_MIN_W))
@@ -45,6 +84,8 @@ impl Silentium {
             .rounded_t_lg()
             .text_sm()
             .cursor_pointer()
+            // The tab being dragged is lifted off, leaving a faded one in its place.
+            .when(dragging, |d| d.opacity(0.35))
             .when(active, |d| d.bg(rgb(CARD)).text_color(rgb(TEXT)))
             .when(!active, |d| {
                 d.text_color(rgb(MUTED))
@@ -52,7 +93,39 @@ impl Silentium {
             })
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(move |this, _: &MouseDownEvent, _, cx| this.select_tab(ix, cx)),
+                cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                    // The tab is not a place to move the window from.
+                    cx.stop_propagation();
+                    this.select_tab(ix, cx)
+                }),
+            )
+            .on_drag(
+                DraggedTab {
+                    id,
+                    title: tab.title.clone(),
+                    terminal: tab.terminal().is_some(),
+                },
+                |dragged, _, _, cx| cx.new(|_| dragged.clone()),
+            )
+            // Trade places with the dragged tab once the mouse is past the
+            // middle of this one.
+            .on_drag_move(
+                cx.listener(move |this, ev: &DragMoveEvent<DraggedTab>, _, cx| {
+                    let dragged = ev.drag(cx).id;
+                    this.dragging_tab = Some(dragged);
+                    let (Some(from), Some(to)) = (this.tab_ix(dragged), this.tab_ix(id)) else {
+                        return;
+                    };
+                    let x = ev.event.position.x;
+                    let past_middle = if from < to {
+                        x > ev.bounds.center().x
+                    } else {
+                        x < ev.bounds.center().x
+                    };
+                    if from != to && ev.bounds.contains(&ev.event.position) && past_middle {
+                        this.move_tab(from, to, cx);
+                    }
+                }),
             )
             .child(marker(tab))
             .child(

@@ -23,6 +23,11 @@ impl TerminalView {
         GridElement {
             rows,
             hollow_cursor,
+            link_spans: self
+                .link_hover
+                .as_ref()
+                .map(|link| link.spans.clone())
+                .unwrap_or_default(),
             cell_w: self.cell_w,
         }
     }
@@ -34,6 +39,9 @@ pub(in crate::terminal) struct GridElement {
     rows: Vec<Vec<Run>>,
     /// (row, column) of the cursor to outline, when the terminal is unfocused.
     hollow_cursor: Option<(usize, usize)>,
+    /// What to underline for the link under the mouse: (row, first column,
+    /// one past the last column).
+    link_spans: Vec<(usize, usize, usize)>,
     cell_w: Pixels,
 }
 
@@ -146,6 +154,15 @@ impl Element for GridElement {
                 let origin = point(bounds.origin.x + self.cell_w * run.col as f32, top);
                 let _ = line.paint(origin, line_h, window, cx);
             }
+        }
+
+        for &(row, from, to) in &self.link_spans {
+            let origin = point(
+                bounds.origin.x + self.cell_w * from as f32,
+                bounds.origin.y + line_h * row as f32 + line_h - px(3.),
+            );
+            let underline = size(self.cell_w * (to - from) as f32, px(1.));
+            window.paint_quad(fill(Bounds::new(origin, underline), rgb(TEXT)));
         }
 
         if let Some((row, col)) = self.hollow_cursor {

@@ -3,22 +3,16 @@ use super::*;
 const SGR: TermMode = TermMode::SGR_MOUSE;
 
 #[test]
-fn sgr_press_and_release_use_the_same_button() {
+fn sgr_encoding_and_modifier_bits() {
     assert_eq!(encode(SGR, 0, 4, 9, false), Some(b"\x1b[<0;5;10M".to_vec()));
     assert_eq!(encode(SGR, 0, 4, 9, true), Some(b"\x1b[<0;5;10m".to_vec()));
     assert_eq!(encode(SGR, 2, 0, 0, false), Some(b"\x1b[<2;1;1M".to_vec()));
-}
 
-#[test]
-fn sgr_has_no_coordinate_limit() {
     assert_eq!(
         encode(SGR, 0, 299, 399, false),
         Some(b"\x1b[<0;300;400M".to_vec())
     );
-}
 
-#[test]
-fn sgr_wheel_and_motion_codes() {
     assert_eq!(
         encode(SGR, WHEEL_UP, 0, 0, false),
         Some(b"\x1b[<64;1;1M".to_vec())
@@ -31,17 +25,14 @@ fn sgr_wheel_and_motion_codes() {
         encode(SGR, MOTION | NO_BUTTON, 1, 1, false),
         Some(b"\x1b[<35;2;2M".to_vec())
     );
-}
 
-#[test]
-fn modifiers_add_bits() {
     assert_eq!(modifier_bits(true, false), 8);
     assert_eq!(modifier_bits(false, true), 16);
     assert_eq!(modifier_bits(true, true), 24);
 }
 
 #[test]
-fn legacy_encoding_offsets_everything_by_32() {
+fn legacy_encoding_offsets_by_32_and_drops_what_does_not_fit() {
     let none = TermMode::empty();
     assert_eq!(
         encode(none, 0, 0, 0, false),
@@ -52,10 +43,7 @@ fn legacy_encoding_offsets_everything_by_32() {
         encode(none, 2, 0, 0, true),
         Some(vec![0x1b, b'[', b'M', 35, 33, 33])
     );
-}
 
-#[test]
-fn legacy_encoding_drops_what_does_not_fit_in_a_byte() {
     assert!(encode(TermMode::empty(), 0, 222, 0, false).is_some());
     assert_eq!(encode(TermMode::empty(), 0, 223, 0, false), None);
 }

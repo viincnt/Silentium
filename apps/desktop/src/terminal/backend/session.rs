@@ -1,9 +1,9 @@
 //! Terminal backend: spawns the user's shell in a PTY and keeps the grid
 //! state through `alacritty_terminal`. Knows nothing about the UI.
 
-use std::sync::Arc;
+use std::{fs::File, sync::Arc};
 
-use super::shell;
+use super::{process, shell};
 
 use alacritty_terminal::{
     event::{Event, EventListener, WindowSize},
@@ -44,6 +44,8 @@ impl Dimensions for Size {
 pub struct Session {
     pub term: Arc<FairMutex<Term<Proxy>>>,
     sender: EventLoopSender,
+    /// A handle on the PTY's master side, to ask which program is in front.
+    master: Option<File>,
     cols: usize,
     rows: usize,
 }
@@ -73,6 +75,10 @@ impl Session {
         )));
 
         let pty = tty::new(&shell::options(), window_size(cols, rows, 0, 0), 0)?;
+        #[cfg(unix)]
+        let master = pty.file().try_clone().ok();
+        #[cfg(not(unix))]
+        let master = None;
         let event_loop = EventLoop::new(term.clone(), proxy, pty, false, false)?;
         let sender = event_loop.channel();
         event_loop.spawn();
@@ -81,11 +87,18 @@ impl Session {
             Self {
                 term,
                 sender,
+                master,
                 cols,
                 rows,
             },
             rx,
         ))
+    }
+
+    /// The name of the program in the foreground: the shell at its prompt, or
+    /// the command running in it.
+    pub fn foreground(&self) -> Option<String> {
+        process::foreground_name(self.master.as_ref()?)
     }
 
     pub fn write(&self, bytes: impl Into<std::borrow::Cow<'static, [u8]>>) {

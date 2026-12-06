@@ -5,14 +5,15 @@ mod screens;
 pub(crate) use screens::SettingsPage;
 
 use gpui::{
-    Context, Entity, FocusHandle, ScrollHandle, SharedString, Subscription, Window, actions, div,
-    prelude::*, rgb,
+    Context, Entity, FocusHandle, MouseButton, MouseMoveEvent, MouseUpEvent, ScrollHandle,
+    SharedString, Subscription, Window, actions, div, prelude::*, rgb,
 };
 
 use crate::{
     i18n::{Msg, t},
     terminal::{TerminalEvent, TerminalView, shell_program},
     theme::{BG, TEXT},
+    titlebar::follow_window_drag,
 };
 
 /// Where the website lives: the docs and the changelog.
@@ -28,13 +29,27 @@ pub enum Content {
 }
 
 pub struct Tab {
+    /// Stays with the tab when it moves; its place in the strip does not.
+    pub id: usize,
     pub content: Content,
+    /// What the tab shows: the title a program set, else the program in front.
     pub title: SharedString,
+    /// The title a program asked for (OSC 0/2), until it resets it.
+    program_title: Option<String>,
+    /// The program in the foreground of the shell.
+    process: Option<String>,
     /// Listens to the terminal; screens have nothing to listen to.
     _subscription: Option<Subscription>,
 }
 
 impl Tab {
+    fn refresh_title(&mut self) {
+        self.title = match (&self.program_title, &self.process) {
+            (Some(title), _) | (None, Some(title)) => title.clone().into(),
+            (None, None) => default_title(),
+        };
+    }
+
     pub fn terminal(&self) -> Option<&Entity<TerminalView>> {
         match &self.content {
             Content::Terminal(terminal) => Some(terminal),
@@ -54,6 +69,11 @@ pub struct Silentium {
     pub tab_scroll: ScrollHandle,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
+    /// Set while the window is being dragged by the title bar.
+    /// The tab being dragged to a new place, by id.
+    pub(crate) dragging_tab: Option<usize>,
+    tab_ids: usize,
+    pub(crate) window_drag: Option<crate::titlebar::Drag>,
     /// Set when the active terminal should take keyboard focus on next render.
     focus_pending: bool,
     /// Keyboard focus when the active tab is a screen, so shortcuts still work.
@@ -64,6 +84,19 @@ pub struct Silentium {
 fn active_after_close(active: usize, closed: usize, remaining: usize) -> usize {
     let active = if closed < active { active - 1 } else { active };
     active.min(remaining.saturating_sub(1))
+}
+
+/// Which tab is active after the tab at `from` moved to `to`.
+fn active_after_move(active: usize, from: usize, to: usize) -> usize {
+    if active == from {
+        to
+    } else if from < active && to >= active {
+        active - 1
+    } else if from > active && to <= active {
+        active + 1
+    } else {
+        active
+    }
 }
 
 fn default_title() -> SharedString {
@@ -85,6 +118,9 @@ impl Silentium {
             app_menu_open: false,
             tab_scroll: ScrollHandle::new(),
             settings_page: SettingsPage::default(),
+            dragging_tab: None,
+            tab_ids: 0,
+            window_drag: None,
             focus_pending: true,
             screen_focus: cx.focus_handle(),
         };
@@ -97,9 +133,13 @@ impl Silentium {
         let subscription = cx.subscribe(&terminal, |this, terminal, event: &TerminalEvent, cx| {
             this.on_terminal_event(&terminal, event, cx);
         });
+        let id = self.next_tab_id();
         self.tabs.push(Tab {
+            id,
             content: Content::Terminal(terminal),
             title: default_title(),
+            program_title: None,
+            process: None,
             _subscription: Some(subscription),
         });
         self.select_tab(self.tabs.len() - 1, cx);
@@ -121,9 +161,13 @@ impl Silentium {
         {
             return self.select_tab(ix, cx);
         }
+        let id = self.next_tab_id();
         self.tabs.push(Tab {
+            id,
             content: Content::Settings,
             title: t(Msg::Settings).into(),
+            program_title: None,
+            process: None,
             _subscription: None,
         });
         self.select_tab(self.tabs.len() - 1, cx);
@@ -153,6 +197,27 @@ impl Silentium {
         self.select_tab(self.active, cx);
     }
 
+    fn next_tab_id(&mut self) -> usize {
+        self.tab_ids += 1;
+        self.tab_ids
+    }
+
+    /// The place of the tab with this id in the strip.
+    pub fn tab_ix(&self, id: usize) -> Option<usize> {
+        self.tabs.iter().position(|t| t.id == id)
+    }
+
+    /// Moves the tab at `from` so it ends up at `to`; the active tab stays the same tab.
+    pub fn move_tab(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
+        if from == to || from >= self.tabs.len() || to >= self.tabs.len() {
+            return;
+        }
+        let tab = self.tabs.remove(from);
+        self.tabs.insert(to, tab);
+        self.active = active_after_move(self.active, from, to);
+        cx.notify();
+    }
+
     fn cycle(&mut self, step: isize, cx: &mut Context<Self>) {
         let len = self.tabs.len() as isize;
         let next = (self.active as isize + step).rem_euclid(len) as usize;
@@ -175,7 +240,13 @@ impl Silentium {
         match event {
             TerminalEvent::Title(title) => {
                 let title = title.as_deref().map(str::trim).filter(|t| !t.is_empty());
-                self.tabs[ix].title = title.map_or_else(default_title, |t| t.to_owned().into());
+                self.tabs[ix].program_title = title.map(str::to_owned);
+                self.tabs[ix].refresh_title();
+                cx.notify();
+            }
+            TerminalEvent::Process(process) => {
+                self.tabs[ix].process = process.clone();
+                self.tabs[ix].refresh_title();
                 cx.notify();
             }
             TerminalEvent::Exited => self.close_tab(ix, cx),
@@ -212,6 +283,33 @@ impl Render for Silentium {
             .flex_col()
             .bg(rgb(BG))
             .text_color(rgb(TEXT))
+            // While a drag from the title bar is on, the window follows the mouse.
+            .on_mouse_move(cx.listener(
+                |this, ev: &MouseMoveEvent, window, _| match this.window_drag {
+                    Some(drag) if ev.pressed_button == Some(MouseButton::Left) => {
+                        follow_window_drag(drag, window)
+                    }
+                    _ => this.window_drag = None,
+                },
+            ))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, _: &MouseUpEvent, _, cx| {
+                    this.window_drag = None;
+                    if this.dragging_tab.take().is_some() {
+                        cx.notify();
+                    }
+                }),
+            )
+            .on_mouse_up_out(
+                MouseButton::Left,
+                cx.listener(|this, _: &MouseUpEvent, _, cx| {
+                    this.window_drag = None;
+                    if this.dragging_tab.take().is_some() {
+                        cx.notify();
+                    }
+                }),
+            )
             .on_action(cx.listener(|this, _: &NewTab, _, cx| this.add_tab(cx)))
             .on_action(cx.listener(|this, _: &CloseTab, _, cx| this.close_tab(this.active, cx)))
             .on_action(cx.listener(|this, _: &NextTab, _, cx| this.cycle(1, cx)))

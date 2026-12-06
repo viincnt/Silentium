@@ -1,8 +1,8 @@
 //! Connects the window's events (keys, mouse, wheel) to the terminal's handlers.
 
 use gpui::{
-    Context, InteractiveElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ScrollWheelEvent,
+    Context, InteractiveElement, KeyDownEvent, ModifiersChangedEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, ScrollWheelEvent,
 };
 
 use crate::terminal::view::TerminalView;
@@ -17,6 +17,9 @@ impl TerminalView {
         let mut element = element
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+            .on_modifiers_changed(cx.listener(|this, ev: &ModifiersChangedEvent, _, cx| {
+                this.update_link_hover(ev.modifiers, cx)
+            }))
             .on_scroll_wheel(
                 cx.listener(|this, ev: &ScrollWheelEvent, _, cx| this.on_scroll(ev, cx)),
             )

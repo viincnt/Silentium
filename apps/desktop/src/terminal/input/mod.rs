@@ -9,3 +9,5 @@ mod bind;
 mod focus;
 mod keyboard;
 mod mouse;
+
+pub(super) use mouse::Link;

@@ -4,13 +4,20 @@
 use alacritty_terminal::event::Event;
 use gpui::{Context, EventEmitter, FocusHandle, Pixels, Window, div, prelude::*, px, rgb};
 
-use super::backend::Session;
+use std::time::Duration;
+
+use super::{backend::Session, input::Link};
 use crate::theme::{FONT_SIZE, MONO, PAD, TEXT};
+
+/// How often the foreground program is looked up.
+const PROCESS_POLL: Duration = Duration::from_millis(500);
 
 /// What a terminal tells whoever owns it.
 pub enum TerminalEvent {
     /// The program set a title (`Some`) or asked to reset it (`None`).
     Title(Option<String>),
+    /// The program in the foreground changed (`None` when it is unknown).
+    Process(Option<String>),
     /// The shell exited.
     Exited,
 }
@@ -40,6 +47,12 @@ pub struct TerminalView {
     pub(super) mouse_held: Option<u8>,
     /// The last cell a mouse event was reported for.
     pub(super) mouse_cell: Option<(usize, usize)>,
+    /// The last foreground program reported to the owner.
+    process: Option<String>,
+    /// Where the mouse last was in the window.
+    pub(super) mouse_pos: Option<gpui::Point<Pixels>>,
+    /// The link under the mouse while Cmd is held: it is underlined.
+    pub(super) link_hover: Option<Link>,
 }
 
 impl TerminalView {
@@ -60,6 +73,7 @@ impl TerminalView {
         .detach();
 
         Self::start_blinking(cx);
+        Self::watch_process(cx);
 
         Self {
             session,
@@ -75,7 +89,31 @@ impl TerminalView {
             observing: false,
             mouse_held: None,
             mouse_cell: None,
+            process: None,
+            mouse_pos: None,
+            link_hover: None,
         }
+    }
+
+    /// Asks now and then which program is in the foreground; the PTY has no
+    /// event for it. Tells the owner only when the answer changes.
+    fn watch_process(cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            loop {
+                let update = this.update(cx, |this, cx| {
+                    let process = this.session.foreground();
+                    if process != this.process {
+                        this.process = process.clone();
+                        cx.emit(TerminalEvent::Process(process));
+                    }
+                });
+                if update.is_err() {
+                    break; // the view is gone
+                }
+                cx.background_executor().timer(PROCESS_POLL).await;
+            }
+        })
+        .detach();
     }
 }
 
@@ -92,6 +130,7 @@ impl Render for TerminalView {
             .flex()
             .flex_col()
             .overflow_hidden()
+            .when(self.link_hover.is_some(), |d| d.cursor_pointer())
             .font_family(MONO)
             .text_size(px(FONT_SIZE))
             .text_color(rgb(TEXT))

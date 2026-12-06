@@ -1,7 +1,7 @@
 //! Small widgets shared across the window: Lucide icons (from the
 //! `lucide-static-svg` crate) and the buttons built from them.
 
-use gpui::{Div, SharedString, Stateful, Svg, div, prelude::*, px, rgb, svg};
+use gpui::{Div, MouseButton, SharedString, Stateful, Svg, div, prelude::*, px, rgb, svg};
 use lucide_static_svg::Icon;
 
 use crate::theme::{HOVER, MUTED, TEXT};
@@ -34,6 +34,8 @@ pub fn icon_button(
         .justify_center()
         .rounded_md()
         .cursor_pointer()
+        // A press on a button must not start moving the window.
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .hover(|s| s.bg(rgb(HOVER)))
         .child(
             icon(glyph_icon)

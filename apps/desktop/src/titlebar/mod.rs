@@ -5,8 +5,11 @@
 
 mod menus;
 mod tabs;
+mod window_drag;
 
-use gpui::{Context, WindowControlArea, div, prelude::*, px, rgb};
+pub use window_drag::{Drag, follow as follow_window_drag};
+
+use gpui::{Context, MouseButton, MouseDownEvent, WindowControlArea, div, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
 use crate::{
@@ -19,6 +22,12 @@ impl Silentium {
     pub(crate) fn titlebar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         div()
             .window_control_area(WindowControlArea::Drag)
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, ev: &MouseDownEvent, window, _| {
+                    this.window_drag = window_drag::press(ev, window);
+                }),
+            )
             .h(px(TITLEBAR_H))
             .w_full()
             .flex()

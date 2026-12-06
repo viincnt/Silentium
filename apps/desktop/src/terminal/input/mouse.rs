@@ -3,8 +3,12 @@
 //!
 //! - `report`: the bytes of a mouse report
 //! - `selection`: selecting text with the mouse
+//! - `link`: the address under the mouse, opened with Cmd+click
 
+mod link;
 mod report;
+
+pub(in crate::terminal) use link::Link;
 mod selection;
 
 use alacritty_terminal::{
@@ -60,6 +64,14 @@ impl TerminalView {
         ev: &MouseDownEvent,
         cx: &mut Context<Self>,
     ) {
+        // Cmd+click opens a link, even for programs that ask for the mouse.
+        if let Some(link) = (ev.button == MouseButton::Left && ev.modifiers.platform)
+            .then(|| self.link_at(ev.position))
+            .flatten()
+        {
+            cx.open_url(&link.url);
+            return;
+        }
         if let Some(mode) = self.reporting(ev.modifiers) {
             let Some(button) = button_code(ev.button) else {
                 return;
@@ -92,11 +104,29 @@ impl TerminalView {
         }
     }
 
+    /// Underlines the link under the mouse while Cmd is held, and only then.
+    pub(in crate::terminal) fn update_link_hover(
+        &mut self,
+        modifiers: Modifiers,
+        cx: &mut Context<Self>,
+    ) {
+        let link = self
+            .mouse_pos
+            .filter(|_| modifiers.platform)
+            .and_then(|pos| self.link_at(pos));
+        if link != self.link_hover {
+            self.link_hover = link;
+            cx.notify();
+        }
+    }
+
     pub(in crate::terminal) fn on_mouse_move(
         &mut self,
         ev: &MouseMoveEvent,
         cx: &mut Context<Self>,
     ) {
+        self.mouse_pos = Some(ev.position);
+        self.update_link_hover(ev.modifiers, cx);
         if let Some(mode) = self.reporting(ev.modifiers) {
             let held = ev.pressed_button.and_then(button_code);
             if !report::wants_motion(mode, held.is_some()) {
@@ -117,6 +147,10 @@ impl TerminalView {
     }
 
     pub(in crate::terminal) fn on_scroll(&mut self, ev: &ScrollWheelEvent, cx: &mut Context<Self>) {
+        // The text moves under the mouse; the link is found again on its next move.
+        if self.link_hover.take().is_some() {
+            cx.notify();
+        }
         self.scroll_acc += f32::from(ev.delta.pixel_delta(px(LINE_H)).y) / LINE_H;
         let lines = self.scroll_acc.trunc() as i32;
         if lines == 0 {

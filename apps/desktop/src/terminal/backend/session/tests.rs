@@ -58,3 +58,17 @@ fn mouse_and_focus_modes_reach_the_grid() {
     assert!(mode.contains(TermMode::SGR_MOUSE), "{mode:?}");
     assert!(mode.contains(TermMode::FOCUS_IN_OUT), "{mode:?}");
 }
+
+#[test]
+#[ignore]
+fn foreground_is_the_shell_then_the_command_running_in_it() {
+    let (session, _events) = Session::spawn(80, 24).unwrap();
+    std::thread::sleep(Duration::from_secs(2));
+    let shell = shell::program();
+    let shell = shell.rsplit('/').next().unwrap().to_owned();
+    assert_eq!(session.foreground(), Some(shell));
+
+    session.write(&b"sleep 5\n"[..]);
+    std::thread::sleep(Duration::from_secs(1));
+    assert_eq!(session.foreground(), Some("sleep".into()));
+}

@@ -35,6 +35,8 @@ fn main() {
                     traffic_light_position: Some(point(px(14.), px(14.))),
                 }),
                 window_background: WindowBackgroundAppearance::Opaque,
+                // On macOS the title bar moves the window itself; see `titlebar::window_drag`.
+                is_movable: !cfg!(target_os = "macos"),
                 ..Default::default()
             },
             |_, cx| cx.new(Silentium::new),
