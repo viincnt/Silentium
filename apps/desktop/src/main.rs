@@ -1,39 +1,27 @@
 mod app;
-mod assets;
-mod i18n;
-mod popup;
-mod settings;
-mod terminal;
-mod theme;
+mod menubar;
+mod shortcuts;
 mod titlebar;
-mod ui;
 
 use gpui::{
-    App, AppContext, Application, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions,
-    point, px, size,
+    App, AppContext, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions, point, px,
+    size,
 };
 
-use app::{CloseTab, NewTab, NextTab, PrevTab, Silentium};
+use app::Silentium;
 use assets::Assets;
 use settings::Settings;
-use theme::{Look, set_look};
+use theme::set_look;
 
 fn main() {
     Application::new().with_assets(Assets).run(|cx: &mut App| {
         theme::load_fonts(cx);
-        cx.bind_keys([
-            KeyBinding::new("cmd-t", NewTab, None),
-            KeyBinding::new("cmd-w", CloseTab, None),
-            KeyBinding::new("ctrl-tab", NextTab, None),
-            KeyBinding::new("ctrl-shift-tab", PrevTab, None),
-            KeyBinding::new("cmd-shift-]", NextTab, None),
-            KeyBinding::new("cmd-shift-[", PrevTab, None),
-        ]);
         let settings = Settings::load();
-        let system_dark = app::is_dark_appearance(cx.window_appearance());
-        let look = Look::new(&settings.appearance, system_dark);
-        let background = look.window_background();
         i18n::set_language(&settings.appearance.language);
+        menubar::install(&settings.keybindings, cx);
+        let system_dark = app::is_dark_appearance(cx.window_appearance());
+        let look = settings.appearance.look(system_dark);
+        let background = look.window_background();
         set_look(look);
         let bounds = Bounds::centered(None, size(px(1100.), px(700.)), cx);
         cx.open_window(

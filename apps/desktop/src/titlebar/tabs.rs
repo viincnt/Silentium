@@ -7,11 +7,9 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use crate::{
-    app::{Content, Silentium, Tab},
-    theme::{TAB_H, TAB_MAX_W, TAB_MIN_W, ui},
-    ui::icon_button,
-};
+use crate::app::{Content, Silentium, Tab};
+use theme::{TAB_H, TAB_MAX_W, TAB_MIN_W, ui};
+use ui::icon_button;
 
 /// What leads a tab: a green dot for a shell, an icon for a screen.
 pub(super) fn marker(tab: &Tab) -> AnyElement {
@@ -22,7 +20,7 @@ pub(super) fn marker(tab: &Tab) -> AnyElement {
             .rounded_full()
             .bg(rgb(ui().accent))
             .into_any_element(),
-        Content::Settings => crate::ui::icon(Icon::Settings)
+        Content::Settings => ui::icon(Icon::Settings)
             .size(px(14.))
             .flex_none()
             .into_any_element(),

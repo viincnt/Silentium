@@ -5,26 +5,38 @@ mod launch;
 mod screens;
 
 pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
-pub(crate) use screens::{ProfilesUi, SettingsPage};
+pub(crate) use screens::{ProfilesUi, SettingsPage, ShortcutsUi};
 
 use gpui::{
     Context, Entity, FocusHandle, MouseButton, MouseUpEvent, ScrollHandle, SharedString,
     Subscription, Window, actions, div, prelude::*, rgb,
 };
 
-use crate::{
-    i18n::{Msg, t},
-    popup::{self, Popup},
-    settings::Settings,
-    terminal::{TerminalEvent, TerminalView},
-    theme::{backdrop, ui},
-};
+use i18n::{Msg, t};
+use popup::{self, Popup};
+use settings::Settings;
+use terminal::{TerminalEvent, TerminalView};
+use theme::{backdrop, ui};
 
 /// Where the website lives: the docs and the changelog.
 pub(crate) const SITE_URL: &str = "https://usesilentium.vercel.app";
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-actions!(silentium, [NewTab, CloseTab, NextTab, PrevTab]);
+actions!(
+    silentium,
+    [
+        NewTab,
+        CloseTab,
+        NextTab,
+        PrevTab,
+        OpenSettings,
+        OpenAbout,
+        OpenDocs,
+        Quit,
+        Hide,
+        HideOthers
+    ]
+);
 
 /// The dropdowns of the title bar.
 #[derive(Clone, Copy)]
@@ -88,6 +100,7 @@ pub struct Silentium {
     pub(crate) appearance_ui: AppearanceUi,
     /// What the Profiles page keeps while it is open.
     pub(crate) profiles_ui: ProfilesUi,
+    pub(crate) shortcuts_ui: ShortcutsUi,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
     /// The tab being dragged to a new place, by id.
@@ -122,14 +135,16 @@ impl Silentium {
     pub fn new(
         settings: Settings,
         system_dark: bool,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        let screen_focus = cx.focus_handle();
         let mut this = Self {
             settings,
             system_dark,
-            appearance_ui: AppearanceUi::new(window, cx),
+            appearance_ui: AppearanceUi::new(window, screen_focus.clone(), cx),
             profiles_ui: ProfilesUi::new(window, cx),
+            shortcuts_ui: ShortcutsUi::new(window, cx),
             tabs: Vec::new(),
             active: 0,
             menu: Popup::Closed,
@@ -139,7 +154,7 @@ impl Silentium {
             dragging_tab: None,
             tab_ids: 0,
             focus_pending: true,
-            screen_focus: cx.focus_handle(),
+            screen_focus,
         };
         this.add_tab(cx);
         this
@@ -391,6 +406,10 @@ impl Render for Silentium {
             .on_action(cx.listener(|this, _: &CloseTab, _, cx| this.close_tab(this.active, cx)))
             .on_action(cx.listener(|this, _: &NextTab, _, cx| this.cycle(1, cx)))
             .on_action(cx.listener(|this, _: &PrevTab, _, cx| this.cycle(-1, cx)))
+            .on_action(cx.listener(|this, _: &OpenSettings, _, cx| this.open_settings(cx)))
+            .on_action(cx.listener(|this, _: &OpenAbout, _, cx| {
+                this.open_settings_page(SettingsPage::About, cx)
+            }))
             .child(self.titlebar(cx))
             .child(div().flex_1().flex().overflow_hidden().child(content))
             .children(menu)

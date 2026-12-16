@@ -1,6 +1,7 @@
 //! From what the user chose (a profile) to what the terminal asks for.
 
-use crate::{settings::Profile, terminal::Launch};
+use settings::Profile;
+use terminal::Launch;
 
 /// What an empty field means is decided here, once: no shell is `$SHELL`,
 /// no directory is where the app was opened.

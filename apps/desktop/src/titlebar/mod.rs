@@ -10,11 +10,9 @@ mod window_drag;
 use gpui::{Context, MouseButton, MouseDownEvent, WindowControlArea, div, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
-use crate::{
-    app::{Menu, Silentium},
-    theme::{TAB_H, TITLEBAR_H, ui},
-    ui::icon_button,
-};
+use crate::app::{Menu, Silentium};
+use theme::{TAB_H, TITLEBAR_H, ui};
+use ui::icon_button;
 
 impl Silentium {
     pub(crate) fn titlebar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {

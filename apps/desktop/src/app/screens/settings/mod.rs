@@ -8,8 +8,10 @@ mod about;
 mod appearance;
 mod form;
 mod profiles;
+mod shortcuts;
 
 pub(crate) use profiles::ProfilesUi;
+pub(crate) use shortcuts::ShortcutsUi;
 
 use gpui::{
     Context, FontWeight, IntoElement, MouseButton, MouseMoveEvent, MouseUpEvent, SharedString,
@@ -17,12 +19,10 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use crate::{
-    app::Silentium,
-    i18n::{Msg, t},
-    theme::ui,
-    ui::{close_dropdown, icon},
-};
+use crate::app::Silentium;
+use i18n::{Msg, t};
+use theme::ui;
+use ui::{close_dropdown, icon};
 
 const SIDEBAR_W: f32 = 220.;
 
@@ -31,16 +31,23 @@ pub(crate) enum SettingsPage {
     #[default]
     Appearance,
     Profiles,
+    Shortcuts,
     About,
 }
 
 impl SettingsPage {
-    const ALL: [Self; 3] = [Self::Appearance, Self::Profiles, Self::About];
+    const ALL: [Self; 4] = [
+        Self::Appearance,
+        Self::Profiles,
+        Self::Shortcuts,
+        Self::About,
+    ];
 
     fn label(self) -> &'static str {
         match self {
             Self::Appearance => t(Msg::Appearance),
             Self::Profiles => t(Msg::Profiles),
+            Self::Shortcuts => t(Msg::Shortcuts),
             Self::About => t(Msg::About),
         }
     }
@@ -49,6 +56,7 @@ impl SettingsPage {
         match self {
             Self::Appearance => Icon::Palette,
             Self::Profiles => Icon::SquareTerminal,
+            Self::Shortcuts => Icon::Keyboard,
             Self::About => Icon::Info,
         }
     }
@@ -57,6 +65,7 @@ impl SettingsPage {
         match self {
             Self::Appearance => t(Msg::AppearanceBlurb),
             Self::Profiles => t(Msg::ProfilesBlurb),
+            Self::Shortcuts => t(Msg::ShortcutsBlurb),
             Self::About => t(Msg::AboutBlurb),
         }
     }
@@ -73,6 +82,7 @@ impl Silentium {
         let body = match page {
             SettingsPage::Appearance => self.appearance_page(window, cx),
             SettingsPage::Profiles => self.profiles_page(window, cx),
+            SettingsPage::Shortcuts => self.shortcuts_page(cx),
             SettingsPage::About => about::about(),
         };
 

@@ -1,0 +1,11 @@
+[package]
+name = "silentium-theme"
+version = "0.11.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+gpui = "0.2.2"
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.3"
+storage = { package = "silentium-storage", path = "../storage" }

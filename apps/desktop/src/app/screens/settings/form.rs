@@ -6,11 +6,25 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use crate::{
-    app::Silentium,
-    theme::ui,
-    ui::{Handler, icon},
-};
+use crate::app::Silentium;
+use theme::ui;
+use ui::{self, icon};
+
+/// The widgets of [`ui`], bound to the root view.
+pub type Handler = ui::Handler<Silentium>;
+pub type PickHandler = ui::PickHandler<Silentium>;
+
+pub fn handler(
+    f: impl Fn(&mut Silentium, &mut gpui::Window, &mut Context<Silentium>) + 'static,
+) -> Handler {
+    ui::handler(f)
+}
+
+pub fn pick_handler(
+    f: impl Fn(&mut Silentium, usize, &mut gpui::Window, &mut Context<Silentium>) + 'static,
+) -> PickHandler {
+    ui::pick_handler(f)
+}
 
 /// Space around the content of a row.
 const ROW_PAD_X: f32 = 16.;

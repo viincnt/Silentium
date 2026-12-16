@@ -3,16 +3,14 @@
 use gpui::{AnyElement, Context, Entity, SharedString, Window, div, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
-use super::super::form::{button, note};
-use crate::{
-    app::{Notice, Silentium},
-    i18n::{Msg, t},
-    theme::{
-        scheme::{ANSI_NAMES, Slot},
-        ui,
-    },
-    ui::{TextField, handler, icon},
+use super::super::form::{button, handler, note};
+use crate::app::{Notice, Silentium};
+use i18n::{Msg, t};
+use theme::{
+    scheme::{ANSI_NAMES, Slot},
+    ui,
 };
+use ui::{TextField, icon};
 
 fn slot_label(slot: Slot) -> &'static str {
     match slot {

@@ -4,14 +4,12 @@ use gpui::{AnyElement, Context, SharedString};
 use lucide_static_svg::Icon;
 
 use super::{
-    super::form::{button_with, section, setting_inline},
+    super::form::{button_with, handler, pick_handler, section, setting_inline},
     dropdown_state,
 };
-use crate::{
-    app::Silentium,
-    i18n::{LANGUAGES, Msg, t},
-    ui::{Dropdown, dropdown, handler, pick_handler},
-};
+use crate::app::Silentium;
+use i18n::{LANGUAGES, Msg, t};
+use ui::{Dropdown, dropdown};
 
 impl Silentium {
     pub(super) fn language_section(&mut self, cx: &mut Context<Self>) -> AnyElement {

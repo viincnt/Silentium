@@ -5,12 +5,10 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use crate::{
-    app::{Menu, SITE_URL, Silentium, VERSION},
-    i18n::{Msg, t},
-    popup::motion,
-    theme::{TITLEBAR_H, ui},
-};
+use crate::app::{Menu, SITE_URL, Silentium, VERSION};
+use i18n::{Msg, t};
+use popup::motion;
+use theme::{TITLEBAR_H, ui};
 
 /// What an entry does when clicked.
 #[derive(Clone, Copy)]
@@ -53,7 +51,7 @@ impl Silentium {
                 cx.notify();
             }))
             .child(
-                crate::ui::icon(icon)
+                ui::icon(icon)
                     .size(px(15.))
                     .group_hover(id, |s| s.text_color(rgb(ui().text))),
             )

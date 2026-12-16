@@ -4,22 +4,20 @@
 use std::{cell::Cell, rc::Rc};
 
 use gpui::{
-    AppContext, Bounds, Context, Entity, Pixels, SharedString, Subscription, Window,
+    AppContext, Bounds, Context, Entity, FocusHandle, Pixels, SharedString, Subscription, Window,
     WindowAppearance,
 };
 
 use super::{Content, Silentium};
-use crate::{
-    i18n::{self, Msg, t},
-    settings::{Appearance, appearance::Mode},
-    theme::{
-        Look, Scheme, builtin,
-        library::{self, SaveError},
-        scheme::{Hex, Kind, Slot},
-        set_look,
-    },
-    ui::{DropdownState, FieldEvent, TextField},
+use i18n::{self, Msg, t};
+use settings::{Appearance, appearance::Mode};
+use theme::{
+    Scheme, builtin,
+    library::{self, SaveError},
+    scheme::{Hex, Kind, Slot},
+    set_look,
 };
+use ui::{DropdownState, FieldEvent, TextField};
 
 /// What the last use of "Save as theme" came to.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -49,7 +47,7 @@ pub(crate) struct AppearanceUi {
 }
 
 impl AppearanceUi {
-    pub fn new(window: &Window, cx: &mut Context<Silentium>) -> Self {
+    pub fn new(window: &Window, focus: FocusHandle, cx: &mut Context<Silentium>) -> Self {
         let mut subscriptions = Vec::new();
         let fields = Slot::all()
             .map(|slot| {
@@ -82,7 +80,7 @@ impl AppearanceUi {
             }
         }));
         Self {
-            dropdown: DropdownState::new(search),
+            dropdown: DropdownState::new(search, focus),
             fields,
             name,
             themes: library::all(),
@@ -149,10 +147,11 @@ impl Silentium {
     /// Makes every view draw with the settings as they are now.
     pub(crate) fn refresh_look(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let appearance = &self.settings.appearance;
-        let look = Look::new(appearance, self.system_dark);
+        let look = appearance.look(self.system_dark);
         window.set_background_appearance(look.window_background());
         set_look(look);
         i18n::set_language(&appearance.language);
+        crate::menubar::set_menus(cx);
         for tab in &self.tabs {
             if let Content::Terminal(terminal) = &tab.content {
                 terminal.update(cx, |_, cx| cx.notify());

@@ -2,13 +2,11 @@
 
 use gpui::{AnyElement, Context, Pixels, Point, SharedString, Window, div, prelude::*};
 
-use super::super::form::{section, setting_inline};
-use crate::{
-    app::Silentium,
-    i18n::{Msg, t},
-    settings::appearance::{OPACITY, PADDING},
-    ui::{handler, slider, slider_fraction, stepper, switch},
-};
+use super::super::form::{handler, section, setting_inline};
+use crate::app::Silentium;
+use i18n::{Msg, t};
+use settings::appearance::{OPACITY, PADDING};
+use ui::{slider, slider_fraction, stepper, switch};
 
 /// The opacity at `fraction` along the slider, in whole percents.
 fn opacity_at(fraction: f32) -> f32 {
@@ -61,7 +59,7 @@ impl Silentium {
                     .flex()
                     .justify_end()
                     .text_sm()
-                    .text_color(gpui::rgb(crate::theme::ui().muted))
+                    .text_color(gpui::rgb(theme::ui().muted))
                     .child(format!("{:.0}%", w.opacity * 100.)),
             );
 

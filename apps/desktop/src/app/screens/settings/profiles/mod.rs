@@ -15,17 +15,17 @@ pub(crate) use state::ProfilesUi;
 use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::*, px, rgb, rgba};
 use lucide_static_svg::Icon;
 
-use super::form::{block, button_with, cards, header_action, note, section, setting_inline};
-use crate::{
-    app::Silentium,
-    i18n::{Msg, t},
-    theme::ui,
-    ui::{
-        AUTO, GROUPS, Glyph, MONO, PALETTE, glyph, handler, icon, icon_button, profile_color,
-        profile_icon, stepper, switch,
-    },
+use super::form::{
+    block, button_with, cards, handler, header_action, note, section, setting_inline,
 };
+use crate::app::Silentium;
+use i18n::{Msg, t};
 use state::Field;
+use theme::ui;
+use ui::{
+    AUTO, GROUPS, Glyph, MONO, PALETTE, glyph, icon, icon_button, profile_color, profile_icon,
+    stepper, switch,
+};
 
 /// What a card shows of a profile.
 struct Card {
@@ -62,7 +62,7 @@ impl Silentium {
                 ix,
                 name: p.name.clone().into(),
                 path: if p.shell.is_empty() {
-                    crate::terminal::Launch::default().program().into()
+                    terminal::Launch::default().program().into()
                 } else {
                     p.shell.clone().into()
                 },

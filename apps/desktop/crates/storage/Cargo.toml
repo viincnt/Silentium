@@ -1,0 +1,8 @@
+[package]
+name = "silentium-storage"
+version = "0.11.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+

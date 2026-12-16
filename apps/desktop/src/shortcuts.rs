@@ -1,0 +1,198 @@
+//! The keyboard shortcuts of the app: what there is, the key each starts
+//! with, and putting the keys in use (the defaults, or what the user chose
+//! in the settings) in place.
+//!
+//! Each shortcut has an id, kept in `settings.toml` when its key is changed,
+//! and the action it runs. A changed key replaces all of the defaults.
+
+use gpui::{App, KeyBinding, Keystroke};
+use i18n::Msg;
+use settings::Keybindings;
+
+use crate::{
+    app::{
+        CloseTab, Hide, HideOthers, NewTab, NextTab, OpenAbout, OpenDocs, OpenSettings, PrevTab,
+        Quit,
+    },
+    menubar,
+};
+
+pub struct Shortcut {
+    pub id: &'static str,
+    pub label: Msg,
+    /// Keystrokes, in GPUI's spelling (`cmd-shift-]`).
+    pub defaults: &'static [&'static str],
+    bind: fn(&str) -> KeyBinding,
+}
+
+macro_rules! shortcut {
+    ($id:literal, $label:expr, [$($key:literal),*], $action:expr) => {
+        Shortcut {
+            id: $id,
+            label: $label,
+            defaults: &[$($key),*],
+            bind: |keys| KeyBinding::new(keys, $action, None),
+        }
+    };
+}
+
+pub static ALL: [Shortcut; 10] = [
+    shortcut!("new_tab", Msg::KeyNewTab, ["cmd-t"], NewTab),
+    shortcut!("close_tab", Msg::KeyCloseTab, ["cmd-w"], CloseTab),
+    shortcut!(
+        "next_tab",
+        Msg::KeyNextTab,
+        ["ctrl-tab", "cmd-shift-]"],
+        NextTab
+    ),
+    shortcut!(
+        "prev_tab",
+        Msg::KeyPrevTab,
+        ["ctrl-shift-tab", "cmd-shift-["],
+        PrevTab
+    ),
+    shortcut!("settings", Msg::KeyOpenSettings, ["cmd-,"], OpenSettings),
+    shortcut!("about", Msg::KeyOpenAbout, [], OpenAbout),
+    shortcut!("docs", Msg::KeyOpenDocs, [], OpenDocs),
+    shortcut!("hide", Msg::KeyHide, ["cmd-h"], Hide),
+    shortcut!("hide_others", Msg::KeyHideOthers, ["cmd-alt-h"], HideOthers),
+    shortcut!("quit", Msg::KeyQuit, ["cmd-q"], Quit),
+];
+
+impl Shortcut {
+    /// The keystrokes in use: the one the user chose, else the defaults.
+    pub fn keys(&self, changed: &Keybindings) -> Vec<String> {
+        match changed.get(self.id) {
+            Some(key) => vec![key.to_owned()],
+            None => self.defaults.iter().map(|k| (*k).to_owned()).collect(),
+        }
+    }
+
+    pub fn is_changed(&self, changed: &Keybindings) -> bool {
+        changed.get(self.id).is_some()
+    }
+}
+
+/// Puts the keys in place, and the menus that show them.
+pub fn apply(changed: &Keybindings, cx: &mut App) {
+    cx.clear_key_bindings();
+    let bindings: Vec<KeyBinding> = ALL
+        .iter()
+        .flat_map(|shortcut| {
+            shortcut
+                .keys(changed)
+                .into_iter()
+                .filter(|keys| Keystroke::parse(keys).is_ok())
+                .map(|keys| (shortcut.bind)(&keys))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    cx.bind_keys(bindings);
+    menubar::set_menus(cx);
+}
+
+/// Takes every key away, so a press reaches the screen instead of running its
+/// action: while the settings wait for the keys of a new shortcut.
+pub fn suspend(cx: &mut App) {
+    cx.clear_key_bindings();
+    menubar::set_menus(cx);
+}
+
+/// The keystroke a key press makes, in the spelling the settings keep, or
+/// `None` when it is not one a shortcut can have: it needs ⌘, ⌃ or ⌥ (or be
+/// a function key), so typing never runs one.
+pub fn record(keystroke: &Keystroke) -> Option<String> {
+    let m = &keystroke.modifiers;
+    let function = keystroke
+        .key
+        .strip_prefix('f')
+        .is_some_and(|n| n.parse::<u8>().is_ok());
+    (m.platform || m.control || m.alt || function).then(|| keystroke.unparse())
+}
+
+/// The shortcut that already has `keystroke`, other than `except`.
+pub fn taken_by(keystroke: &str, except: &str, changed: &Keybindings) -> Option<&'static Shortcut> {
+    let wanted = Keystroke::parse(keystroke).ok()?.unparse();
+    ALL.iter().filter(|s| s.id != except).find(|s| {
+        s.keys(changed)
+            .iter()
+            .any(|k| Keystroke::parse(k).is_ok_and(|k| k.unparse() == wanted))
+    })
+}
+
+/// A keystroke the way a Mac writes it: `⇧⌘T`.
+pub fn display(keystroke: &str) -> String {
+    let Ok(k) = Keystroke::parse(keystroke) else {
+        return keystroke.to_owned();
+    };
+    let m = &k.modifiers;
+    let mut out = String::new();
+    for (on, mark) in [
+        (m.control, '⌃'),
+        (m.alt, '⌥'),
+        (m.shift, '⇧'),
+        (m.platform, '⌘'),
+    ] {
+        if on {
+            out.push(mark);
+        }
+    }
+    out.push_str(&match k.key.as_str() {
+        "tab" => "⇥".into(),
+        "enter" => "↩".into(),
+        "escape" => "⎋".into(),
+        "backspace" => "⌫".into(),
+        "delete" => "⌦".into(),
+        "space" => "Space".into(),
+        "left" => "←".into(),
+        "right" => "→".into(),
+        "up" => "↑".into(),
+        "down" => "↓".into(),
+        key => key.to_uppercase(),
+    });
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_default_is_a_valid_keystroke_and_no_two_shortcuts_share_one() {
+        let none = Keybindings::default();
+        let mut seen = std::collections::HashSet::new();
+        for shortcut in &ALL {
+            for key in shortcut.keys(&none) {
+                let parsed = Keystroke::parse(&key).unwrap_or_else(|_| panic!("{key}"));
+                assert!(seen.insert(parsed.unparse()), "{key} is used twice");
+            }
+        }
+    }
+
+    #[test]
+    fn a_changed_key_replaces_the_defaults_and_is_found_when_taken() {
+        let mut changed = Keybindings::default();
+        changed.set("next_tab", "cmd-j");
+        let next = ALL.iter().find(|s| s.id == "next_tab").unwrap();
+        assert_eq!(next.keys(&changed), ["cmd-j"]);
+        assert_eq!(
+            taken_by("cmd-j", "new_tab", &changed).unwrap().id,
+            "next_tab"
+        );
+        assert!(taken_by("cmd-j", "next_tab", &changed).is_none());
+        assert_eq!(taken_by("cmd-t", "quit", &changed).unwrap().id, "new_tab");
+    }
+
+    #[test]
+    fn a_shortcut_needs_a_modifier_and_shows_as_a_mac_writes_it() {
+        assert!(record(&Keystroke::parse("t").unwrap()).is_none());
+        assert!(record(&Keystroke::parse("shift-t").unwrap()).is_none());
+        assert!(record(&Keystroke::parse("f5").unwrap()).is_some());
+        assert_eq!(
+            record(&Keystroke::parse("cmd-t").unwrap()).unwrap(),
+            "cmd-t"
+        );
+        assert_eq!(display("cmd-shift-t"), "⇧⌘T");
+        assert_eq!(display("ctrl-tab"), "⌃⇥");
+    }
+}

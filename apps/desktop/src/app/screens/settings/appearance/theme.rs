@@ -7,13 +7,11 @@ use gpui::{
 use lucide_static_svg::Icon;
 
 use super::super::form::{section, setting};
-use crate::{
-    app::Silentium,
-    i18n::{Msg, t},
-    settings::appearance::Mode,
-    theme::{Scheme, builtin, look, scheme::Kind, scheme::mix, ui},
-    ui::icon,
-};
+use crate::app::Silentium;
+use i18n::{Msg, t};
+use settings::appearance::Mode;
+use theme::{Scheme, builtin, look, scheme::Kind, scheme::mix, ui};
+use ui::icon;
 
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
 

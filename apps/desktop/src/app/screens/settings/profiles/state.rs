@@ -3,12 +3,10 @@
 
 use gpui::{AppContext, Context, Entity, Subscription, Window};
 
-use crate::{
-    app::Silentium,
-    i18n::{Msg, t},
-    settings::EnvVar,
-    ui::{FieldEvent, TextField},
-};
+use crate::app::Silentium;
+use i18n::{Msg, t};
+use settings::EnvVar;
+use ui::{FieldEvent, TextField};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Field {

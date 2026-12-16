@@ -4914,19 +4914,90 @@ dependencies = [
 
 [[package]]
 name = "silentium"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
- "alacritty_terminal",
- "async-channel 2.5.0",
  "cocoa 0.26.0",
  "gpui",
- "libc",
  "lucide-static-svg",
  "objc",
  "raw-window-handle",
+ "silentium-assets",
+ "silentium-i18n",
+ "silentium-popup",
+ "silentium-settings",
+ "silentium-storage",
+ "silentium-terminal",
+ "silentium-theme",
+ "silentium-ui",
+]
+
+[[package]]
+name = "silentium-assets"
+version = "0.11.0"
+dependencies = [
+ "gpui",
+ "lucide-static-svg",
  "resvg",
+ "usvg",
+]
+
+[[package]]
+name = "silentium-i18n"
+version = "0.11.0"
+
+[[package]]
+name = "silentium-popup"
+version = "0.11.0"
+dependencies = [
+ "gpui",
+]
+
+[[package]]
+name = "silentium-settings"
+version = "0.11.0"
+dependencies = [
  "serde",
+ "silentium-storage",
+ "silentium-theme",
  "toml 1.2.3+spec-1.1.0",
+]
+
+[[package]]
+name = "silentium-storage"
+version = "0.11.0"
+
+[[package]]
+name = "silentium-terminal"
+version = "0.11.0"
+dependencies = [
+ "alacritty_terminal",
+ "async-channel 2.5.0",
+ "gpui",
+ "libc",
+ "silentium-theme",
+]
+
+[[package]]
+name = "silentium-theme"
+version = "0.11.0"
+dependencies = [
+ "gpui",
+ "serde",
+ "silentium-storage",
+ "toml 1.2.3+spec-1.1.0",
+]
+
+[[package]]
+name = "silentium-ui"
+version = "0.11.0"
+dependencies = [
+ "gpui",
+ "lucide-static-svg",
+ "resvg",
+ "silentium-assets",
+ "silentium-i18n",
+ "silentium-popup",
+ "silentium-theme",
  "usvg",
 ]
 

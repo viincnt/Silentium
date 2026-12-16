@@ -6,13 +6,11 @@ use gpui::{AnyElement, FontWeight, div, img, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
 use super::form::{row, section};
-use crate::{
-    app::{SITE_URL, VERSION},
-    assets::APP_ICON,
-    i18n::{Msg, t},
-    theme::ui,
-    ui::icon,
-};
+use crate::app::{SITE_URL, VERSION};
+use assets::APP_ICON;
+use i18n::{Msg, t};
+use theme::ui;
+use ui::icon;
 
 fn link_row(
     id: &'static str,

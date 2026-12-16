@@ -5,16 +5,14 @@ use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
 use super::{
-    super::form::{block, header_action, section_with, setting_inline},
+    super::form::{block, handler, header_action, pick_handler, section_with, setting_inline},
     dropdown_state,
 };
-use crate::{
-    app::{FontList, Silentium},
-    i18n::{Msg, t},
-    settings::appearance::{FONT_SIZE, Font, LINE_HEIGHT},
-    theme::{look, ui},
-    ui::{Dropdown, dropdown, handler, pick_handler, stepper},
-};
+use crate::app::{FontList, Silentium};
+use i18n::{Msg, t};
+use settings::appearance::{FONT_SIZE, Font, LINE_HEIGHT};
+use theme::{look, ui};
+use ui::{Dropdown, dropdown, stepper};
 
 impl Silentium {
     pub(super) fn font_section(&mut self, cx: &mut Context<Self>) -> AnyElement {

@@ -7,13 +7,11 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use crate::{
-    app::{Menu, SettingsPage, Silentium},
-    i18n::{Msg, t},
-    popup::motion,
-    theme::{TAB_H, ui},
-    ui::{Glyph, glyph, icon, profile_color, profile_icon},
-};
+use crate::app::{Menu, SettingsPage, Silentium};
+use i18n::{Msg, t};
+use popup::motion;
+use theme::{TAB_H, ui};
+use ui::{Glyph, glyph, icon, profile_color, profile_icon};
 
 /// The height of the chevron button. The buttons are centered in a box as
 /// tall as a tab, which ends at the bottom of the title bar.

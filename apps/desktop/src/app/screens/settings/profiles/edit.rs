@@ -3,13 +3,11 @@
 use gpui::{Context, Entity, Window};
 
 use super::state::Field;
-use crate::{
-    app::Silentium,
-    i18n::{Msg, t},
-    settings::{EnvVar, Profile},
-    theme::scheme::Hex,
-    ui::{AUTO, TextField},
-};
+use crate::app::Silentium;
+use i18n::{Msg, t};
+use settings::{EnvVar, Profile};
+use theme::scheme::Hex;
+use ui::{AUTO, TextField};
 
 impl Silentium {
     /// The place of the profile being edited, kept inside the list.

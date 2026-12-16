@@ -17,7 +17,8 @@ mod window;
 
 use gpui::{AnyElement, Context, Window, div, prelude::*};
 
-use crate::{app::Silentium, ui::DropdownState};
+use crate::app::Silentium;
+use ui::DropdownState;
 
 /// Where a dropdown finds its state.
 pub(super) fn dropdown_state(this: &mut Silentium) -> &mut DropdownState {
