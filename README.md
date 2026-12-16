@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.10.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-0.11.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,13 +20,13 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.10.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **0.11.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
 | App     | Path             | What it is                                                                                                                                        |
 | ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop | `apps/desktop`   | The terminal itself (Rust crate)                                                                                                                  |
+| Desktop | `apps/desktop`   | The terminal itself (a Cargo workspace: the app and eight crates)                                                                                 |
 | Website | `apps/website`   | The project site: landing page, docs placeholder, privacy and terms                                                                               |
 | Brand   | `packages/brand` | What the two share: the app icon, and the sync script that feeds the site the version (from `Cargo.toml`) and the changelog (from `CHANGELOG.md`) |
 
@@ -45,9 +45,11 @@ The repository is a pnpm workspace with two apps and one shared package:
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab for each profile and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
-- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language. It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
+- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles, Shortcuts and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language. It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
 - Profiles: besides the built-in one (your `$SHELL` as a login shell), add your own, each with the program it starts, its arguments, the directory it starts in (`~` works) and environment variables. Give each an icon (a Lucide glyph, or the [Devicon](https://devicon.dev) logo of a shell, system, language or tool) and a color: the brand's, the text's, one of 18 or any hex. One is the default for `Cmd+T`; the others open from the chevron menu. A program that cannot start falls back to your shell instead of failing.
 - On macOS the window is dragged by an empty part of the title bar, handed to the system like a native one: it keeps up with a fast mouse and moves between displays of any scale.
+- The macOS menu bar: Silentium (About, Settings…, Services, Hide, Quit), File (new and close tab), Window (next and previous tab) and Help (docs).
+- Keyboard shortcuts you can change: Settings → Shortcuts lists them all (new, close and switch tabs, settings, about, docs, hide, quit). Click one, press the new keys and it is saved, in `[keybindings]` of `settings.toml`; a shortcut needs `Cmd`, `Ctrl` or `Option`, and one key cannot serve two shortcuts.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
@@ -71,6 +73,8 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Mouse reporting and focus states (hollow cursor)
 - [x] Settings screen, with an editable Appearance page and a config file (themes, colors, font, transparency)
 - [x] Profiles: program, arguments, directory, environment variables, icon and color
+- [x] The macOS menu bar, and shortcuts you can rebind
+- [x] The app split into crates (storage, i18n, popup, assets, theme, settings, terminal, ui), so nothing depends on what sits above it
 - [ ] A theme per profile
 - [ ] Classic themes that come with the app
 - [ ] Linux and Windows builds
@@ -112,58 +116,32 @@ Checks, from `apps/desktop`:
 
 ```sh
 cargo fmt --check
-cargo clippy --all-targets
-cargo test
+cargo clippy --workspace --all-targets
+cargo test --workspace
 ```
 
 ### Layout
 
+`apps/desktop` is a Cargo workspace. Each crate has one job and depends only
+on the ones above it in this list; nothing depends on the app.
+
 ```
-apps/desktop/src/
-├── main.rs              window setup, key bindings
-├── app.rs               root view: the tabs (shell or screen) and window actions
-│   ├── launch.rs          a profile → what the terminal starts
-│   └── screens/           the app's own screens, shown in a tab (settings)
-├── titlebar/            title bar
-│   ├── tabs.rs            the tab strip: overflow, drag to reorder
-│   ├── window_drag.rs     dragging the window from an empty part of the bar (macOS, native)
-│   └── menus/             the dropdowns
-│       ├── profile_menu.rs  new tab and profile settings, opened by the chevron
-│       └── app_menu.rs      the menu at the right (settings, docs, update)
-├── i18n.rs              the names of every string the UI shows
-│   └── en.rs              their English text (one file per language)
-├── settings/            what the user chose (`settings.toml`), and where it is kept
-├── ui.rs                shared widgets: icons, switch, slider, dropdown, text field...
-│   └── profile_look.rs    the icons and colors a profile can have
-├── assets.rs            serves the Lucide SVGs (from the `lucide-static-svg` crate) to GPUI
-│   └── devicons.rs        the Devicon logos, embedded
-├── theme/               schemes (colors), the built-in and saved themes, the look in use
-└── terminal/
-    ├── view.rs          the terminal view: state, events and element tree
-    ├── backend/         the PTY and the emulator (no UI code)
-    │   ├── session.rs     owns the alacritty_terminal grid and the PTY
-    │   ├── process.rs     which program is in the foreground (names the tab)
-    │   └── shell.rs       which shell starts, and where
-    │       └── terminfo.rs  terminfo entry whose `clear` also wipes the scrollback
-    ├── input/           how the user drives the terminal
-    │   ├── bind.rs        connects window events to the handlers
-    │   ├── focus.rs       window focus: hollow cursor, focus reports
-    │   ├── keyboard.rs    key handling
-    │   │   ├── keys.rs      key press → bytes for the shell
-    │   │   ├── ime.rs       input method: dead keys, accents, CJK
-    │   │   ├── clipboard.rs copy and paste
-    │   │   └── send.rs      sends what was typed to the shell
-    │   └── mouse.rs       routes the mouse to the program or to selection; the wheel
-    │       ├── link.rs      the link under the mouse, for Cmd+click
-    │       ├── report.rs    the bytes of a mouse report
-    │       └── selection.rs selecting text with the mouse
-    └── display/         what the terminal looks like
-        ├── colors.rs      ANSI palette and how terminal colors resolve
-        ├── cursor.rs      the cursor blink
-        ├── grid.rs        the custom element that paints the cells
-        │   ├── fit.rs       measuring a cell, fitting the grid and the PTY to the window
-        │   └── snapshot.rs  the emulator's visible cells, grouped into styled runs
-        └── scrollbar.rs   draggable scrollbar
+apps/desktop/
+├── src/                 `silentium`, the app: window setup, the root view, the title bar
+│   ├── main.rs            window setup, key bindings
+│   ├── app.rs             root view: the tabs (shell or screen) and window actions
+│   ├── menubar.rs         the macOS menu bar
+│   ├── shortcuts.rs       every keyboard shortcut, its default key, and applying the user's keys
+│   └── titlebar/          title bar: tab strip, window drag, menus
+└── crates/
+    ├── storage/         where config files live, atomic writes
+    ├── i18n/            the names of every string the UI shows (en.rs: English text)
+    ├── popup/           the motion of menus and lists
+    ├── assets/          serves Lucide SVGs, Devicon logos and the icon to GPUI
+    ├── theme/           schemes, built-in and saved themes, the look in use  (storage)
+    ├── settings/        what the user chose (`settings.toml`), keybindings included  (theme, storage)
+    ├── terminal/        PTY, emulator, input and display of a terminal  (theme)
+    └── ui/              shared widgets, generic over their view  (assets, theme, popup, i18n)
 ```
 
 Tests live next to the code they cover, in a `tests.rs` inside a folder named after the file (for example `keys.rs` and `keys/tests.rs`), so they can reach private items without crowding the source file. Tests that open a real shell are marked `#[ignore]`; run them with `cargo test -- --ignored`.

@@ -1,4 +1,4 @@
-// Mirrors apps/desktop/src/theme.rs so the page shows the app's real colours.
+// Mirrors apps/desktop/crates/theme so the page shows the app's real colours.
 
 export const APP = {
   bg: "#1e2024",

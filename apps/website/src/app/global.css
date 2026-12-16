@@ -18,7 +18,7 @@
   --color-iris: #3f4fe0;
   --color-ok: #4caf6a;
 
-  /* The app's own window palette (apps/desktop/src/theme.rs). */
+  /* The app's own window palette (apps/desktop/crates/theme). */
   --color-term: #1e2024;
   --color-term-raised: #2b2e33;
   --color-term-line: #33363c;

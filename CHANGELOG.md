@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
+### Added
+
+- The macOS menu bar, next to the apple: **Silentium** (About Silentium,
+  Settings… with `Cmd+,`, Services, Hide with `Cmd+H`, Hide Others with
+  `Opt+Cmd+H`, Quit with `Cmd+Q`), **File** (New Tab, Close Tab), **Window**
+  (Next Tab, Previous Tab) and **Help** (Documentation). Each item shows its
+  key, and the menus are rebuilt when the language changes.
+- A **Shortcuts** page in the settings lists every shortcut with its keys.
+  Click one, press the new keys and it is changed and saved; `Esc` cancels, a
+  button next to it puts the default back, and *Reset all* does it for every
+  one. A shortcut needs `Cmd`, `Ctrl` or `Option` (or an F key), and keys
+  another shortcut uses are refused. They are kept under `[keybindings]` in
+  `settings.toml`, by the shortcut's id (`new_tab`, `close_tab`, `next_tab`,
+  `prev_tab`, `settings`, `about`, `docs`, `hide`, `hide_others`, `quit`). A
+  changed key replaces all the defaults of that shortcut (Next tab has two).
+- Shortcuts for Settings, Hide, Hide Others and Quit, which had none. About
+  and Documentation can be given one.
+
+### Changed
+
+- The desktop app is a Cargo workspace of eight crates in
+  `apps/desktop/crates`: `storage`, `i18n`, `popup`, `assets`, `theme`,
+  `settings`, `terminal` and `ui`, with the app (the root view, the title bar
+  and the menu bar) on top. A crate only reaches the ones below it, so the
+  compiler now refuses a widget that depends on the window, or a theme that
+  depends on the settings. No behavior changes.
+- The widgets of `ui` (switch, slider, stepper, dropdown) no longer know the
+  root view: they work for any view that owns them.
+- `theme` builds the look from a scheme and a few numbers (`Look::new(scheme,
+  metrics)`) and no longer reads the settings; the settings turn their
+  appearance into a look (`Appearance::look`). The config directory and safe
+  writes moved to their own crate, `storage`.
+- All the keys are bound in one file, `shortcuts.rs`, instead of `main.rs`.
+- The website names this release and lists the menu bar and the shortcuts
+  among what works; the README, its layout and the docs page are brought up
+  to date. Run the checks of every crate with `cargo test --workspace`.
+
 ## [0.10.0] - 2026-12-06
 
 ### Added
@@ -260,7 +299,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/viincnt/Silentium/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/viincnt/Silentium/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/viincnt/Silentium/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/viincnt/Silentium/compare/v0.7.0...v0.8.0

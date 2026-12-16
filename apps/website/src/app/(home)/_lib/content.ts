@@ -1,10 +1,12 @@
 // Copy and links for the landing page, kept apart from the markup.
 import {
+  AppWindowIcon,
   CursorTextIcon,
   EyeSlashIcon,
   FloppyDiskIcon,
   GearSixIcon,
   GitBranchIcon,
+  KeyboardIcon,
   ScalesIcon,
   ScrollIcon,
   TextAaIcon,
@@ -16,7 +18,7 @@ export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 /** The changelog page on this site; its source is `CHANGELOG.md`. */
 export const changelog = "/changelog";
 /** What the release in the hero badge brought, in a few words. */
-export const releaseHeadline = "A scrollback you size, a window that keeps up";
+export const releaseHeadline = "A menu bar, and shortcuts you can change";
 
 export const works = [
   "Runs your default shell in a PTY",
@@ -27,6 +29,8 @@ export const works = [
   "Custom GPU grid for heavy output",
   "Opens in the directory you launched it from",
   "Drag the window by the title bar, across displays",
+  "The macOS menu bar: About, Settings, Hide, Quit and more",
+  "Keyboard shortcuts you can rebind in Settings → Shortcuts",
   "Profiles: their own program, arguments, directory and variables",
   "A logo for each profile, in its brand's color or your own",
   "Light, dark or follow the system, with a theme for each",
@@ -87,6 +91,16 @@ export const extras = [
     body: "OpenMono Nerd ships inside the app, so there is nothing to install.",
   },
   {
+    icon: AppWindowIcon,
+    title: "A real menu bar",
+    body: "About, Settings, Hide and Quit sit next to the apple, with their keys, like any Mac app.",
+  },
+  {
+    icon: KeyboardIcon,
+    title: "Shortcuts that are yours",
+    body: "Settings → Shortcuts lists every key. Click one, press the new keys, and it is saved. Reset one or all.",
+  },
+  {
     icon: FloppyDiskIcon,
     title: "Kept between runs",
     body: "Every change is saved as you make it, in settings.toml. Your own themes sit next to it, one file each.",
@@ -105,6 +119,10 @@ export const faqs: [question: string, answer: string][] = [
   [
     "Can I start something other than my shell?",
     "Yes. Settings → Profiles adds a profile for any program (fish, an ssh session, a REPL) with its own arguments, directory and environment variables, and a logo to tell it apart. The default one opens with ⌘T; the others are in the chevron menu next to +.",
+  ],
+  [
+    "Can I change the keyboard shortcuts?",
+    "Yes. Settings → Shortcuts lists them: click one, press the new keys and it is saved. A shortcut needs ⌘, ⌃ or ⌥, and keys another shortcut uses are refused. Reset puts the default back.",
   ],
   [
     "Which platforms does it run on?",
@@ -145,6 +163,7 @@ export const shortcuts: { label: string; keys: string[] }[] = [
   { label: "New tab", keys: ["⌘", "T"] },
   { label: "Close tab", keys: ["⌘", "W"] },
   { label: "Next tab", keys: ["⌃", "Tab"] },
+  { label: "Settings", keys: ["⌘", ","] },
   { label: "Copy and paste", keys: ["⌘", "C", "/", "V"] },
 ];
 
