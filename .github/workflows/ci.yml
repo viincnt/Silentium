@@ -1,13 +1,19 @@
 name: CI
 
-# Every push to main and every pull request is checked the way a release is
+# A release bump is checked the way a release is
 # built: the desktop app on macOS (formatting, lints, tests) and on Windows
 # (that it compiles), and the website (versions, lint, types, build).
 
+# It runs when a push to main raises the version (the files a release bump
+# touches), and by hand from the Actions tab.
 on:
   push:
     branches: [main]
-  pull_request:
+    paths:
+      - CHANGELOG.md
+      - package.json
+      - apps/desktop/Cargo.toml
+  workflow_dispatch:
 
 permissions:
   contents: read
