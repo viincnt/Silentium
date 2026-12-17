@@ -160,7 +160,6 @@ export function TerminalWindow({
           if ("cmd" in l) {
             const text = partial ? l.cmd.slice(0, pos.ch) : l.cmd;
             return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static script, never reordered
               <span key={i}>
                 {PROMPT}
                 {text}
@@ -171,7 +170,6 @@ export function TerminalWindow({
           }
           if (partial) return null;
           return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static script, never reordered
             <span key={i}>
               {l.out}
               {"\n"}

@@ -168,7 +168,7 @@ export function Chip({ children, ok }: { children: ReactNode; ok?: boolean }) {
 /** The app icon. Its artwork sits inside a margin, so it is drawn oversized. */
 export function Logo() {
   return (
-    // biome-ignore lint/performance/noImgElement: a 2 KB static SVG, nothing to optimize
+    // eslint-disable-next-line @next/next/no-img-element -- a 2 KB static SVG, nothing to optimize
     <img
       src="/icon.svg"
       alt=""

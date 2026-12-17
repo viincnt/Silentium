@@ -29,7 +29,6 @@ export default function Layout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static bootstrap, no input */}
         <script dangerouslySetInnerHTML={{ __html: motionBootstrap }} />
       </head>
       <body className="flex min-h-screen flex-col">
