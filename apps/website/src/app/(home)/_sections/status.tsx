@@ -59,8 +59,8 @@ export function Status() {
           <div className="relative">
             <h2 className={`${h2} text-white`}>Honest about where it is.</h2>
             <p className="mt-5 max-w-xl leading-7 text-white/60">
-              Version {version} is a stable release, run on macOS and on Windows.
-              Here is exactly what works and what does not.
+              Version {version} is a stable release, run on macOS and on
+              Windows. Here is exactly what works and what does not.
             </p>
 
             <div className="mt-10 grid gap-10 md:grid-cols-[1.5fr_1fr]">
