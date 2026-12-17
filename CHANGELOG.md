@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
+The first run on Windows, and what it turned up.
+
+### Added
+
+- On Windows, the first time, the profiles of Windows Terminal are brought in:
+  Windows PowerShell, Command Prompt, PowerShell 7, the WSL distros and any
+  other with a command line, with its default as the default here. They are
+  read from its `settings.json` (comments and all) and brought in once, so the
+  ones you delete stay deleted. Hidden profiles and Azure Cloud Shell are left out.
+- The app has an icon on Windows: in the file, the taskbar and the window.
+
+### Changed
+
+- On Windows there is one title bar, not two: the tabs sit in it with the
+  minimize, maximize and close buttons at the right, as in Windows Terminal.
+  The buttons are native to the window, so Windows still shows its snap layouts
+  over the maximize button.
+- The default shell on Windows is PowerShell, and a new profile has no
+  arguments there (`-l` is for macOS and Linux shells).
+- The website and README say Windows has now been run by a person.
+
+### Fixed
+
+- On Windows the app opened a console window behind it.
+- On Windows a profile's program was ignored and PowerShell always started.
+
 ## [1.0.0] - 2026-12-17
 
 The first stable release. macOS is what has been tested; Windows builds are
@@ -356,7 +384,8 @@ published too, but have not been run by a person yet.
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/viincnt/Silentium/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/viincnt/Silentium/compare/v0.11.0...v1.0.0
 [0.11.0]: https://github.com/viincnt/Silentium/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/viincnt/Silentium/compare/v0.9.0...v0.10.0

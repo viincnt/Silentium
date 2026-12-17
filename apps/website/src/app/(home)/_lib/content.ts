@@ -34,7 +34,7 @@ export const works = [
 export const notYet = [
   "New tabs do not start in the directory of the current one yet",
   "Option is always Meta; making it a setting is still to come",
-  "Windows builds are published but have not been run by a person yet",
+  "Windows has had one first test; expect rough edges there",
   "Linux has no build",
   "The app is not notarized, so the first launch needs a right-click → Open",
 ];
@@ -77,7 +77,7 @@ export const faqs: [question: string, answer: string][] = [
   ],
   [
     "Which platforms does it run on?",
-    "macOS is what has been tested. Windows builds are published with every release, but nobody has run them yet, so expect rough edges there. There is no Linux build.",
+    "macOS and Windows both run it. macOS is the one used every day; Windows had its first test with 1.0.1, so expect some rough edges there. There is no Linux build.",
   ],
   [
     "Does it collect telemetry, and what is the license?",

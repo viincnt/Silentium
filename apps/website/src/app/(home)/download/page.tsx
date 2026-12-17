@@ -30,7 +30,7 @@ const platforms = [
     name: "Windows",
     Icon: WindowsLogoIcon,
     needs:
-      "64-bit Windows 10 or later. Published, but not yet run by a person.",
+      "64-bit Windows 10 or later.",
     window: "PowerShell — Windows",
     install: installCommands.windows,
     uninstall: installCommands.windowsUninstall,

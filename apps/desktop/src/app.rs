@@ -427,7 +427,7 @@ impl Render for Silentium {
             .on_action(cx.listener(|this, _: &OpenAbout, _, cx| {
                 this.open_settings_page(SettingsPage::About, cx)
             }))
-            .child(self.titlebar(cx))
+            .child(self.titlebar(window, cx))
             .child(
                 div()
                     .flex_1()

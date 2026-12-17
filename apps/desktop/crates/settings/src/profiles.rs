@@ -37,13 +37,23 @@ pub struct Profile {
     pub color: String,
 }
 
+/// A login shell where there is such a thing; nothing on Windows, where
+/// `-l` means something else to every shell.
+pub fn default_args() -> Vec<String> {
+    if cfg!(windows) {
+        Vec::new()
+    } else {
+        vec!["-l".into()]
+    }
+}
+
 impl Default for Profile {
     fn default() -> Self {
         Self {
             name: "Default".into(),
             shell: String::new(),
             // A login shell, so it sees what the user set up for one.
-            args: vec!["-l".into()],
+            args: default_args(),
             dir: String::new(),
             env: Vec::new(),
             // A profile read from the file without the key is the user's: only
@@ -89,6 +99,9 @@ pub struct Profiles {
     /// The name of the profile a new tab uses.
     pub default: String,
     pub list: Vec<Profile>,
+    /// The profiles of Windows Terminal have been brought in once; they are
+    /// not brought in again, so the ones deleted here stay deleted.
+    pub imported: bool,
 }
 
 impl Default for Profiles {
@@ -97,6 +110,7 @@ impl Default for Profiles {
         Self {
             default: profile.name.clone(),
             list: vec![profile],
+            imported: false,
         }
     }
 }
@@ -124,6 +138,25 @@ impl Profiles {
         if self.index_of(&self.default).is_none() {
             self.default = self.list[0].name.clone();
         }
+    }
+
+    /// Adds the profiles read from Windows Terminal that are not here yet
+    /// (by name), and makes its default the default. Returns how many came in.
+    pub fn import(&mut self, imported: crate::wt::Imported) -> usize {
+        let before = self.list.len();
+        for profile in imported.profiles {
+            if self.index_of(&profile.name).is_none() {
+                self.list.push(profile);
+            }
+        }
+        if let Some(name) = imported
+            .default
+            .filter(|name| self.index_of(name).is_some())
+        {
+            self.default = name;
+        }
+        self.imported = true;
+        self.list.len() - before
     }
 
     pub fn index_of(&self, name: &str) -> Option<usize> {

@@ -1,3 +1,6 @@
+// No console window behind the app on Windows.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod app;
 mod menubar;
 mod shortcuts;
@@ -30,10 +33,9 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
                     title: Some("Silentium".into()),
-                    // Only macOS lets the app draw under its title bar (and
-                    // keeps its traffic lights there); elsewhere the system's
-                    // bar stays, with the window's own buttons.
-                    appears_transparent: cfg!(target_os = "macos"),
+                    // The app draws its own title bar: the tabs sit in it, with
+                    // the traffic lights on macOS and drawn buttons on Windows.
+                    appears_transparent: cfg!(any(target_os = "macos", target_os = "windows")),
                     traffic_light_position: cfg!(target_os = "macos")
                         .then(|| point(px(14.), px(14.))),
                 }),

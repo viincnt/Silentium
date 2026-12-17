@@ -17,8 +17,12 @@ pub(super) fn start_dir(cwd: Option<PathBuf>, home: Option<PathBuf>) -> Option<P
         .or(home)
 }
 
-/// The shell that starts in every tab: `$SHELL`, or zsh when it is not set.
+/// The shell that starts in every tab: `$SHELL`, or zsh when it is not set;
+/// on Windows, PowerShell.
 pub fn program() -> String {
+    if cfg!(windows) {
+        return "powershell.exe".into();
+    }
     std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into())
 }
 
@@ -40,7 +44,12 @@ impl Default for Launch {
     fn default() -> Self {
         Self {
             program: None,
-            args: vec!["-l".into()],
+            // A login shell where there is such a thing.
+            args: if cfg!(windows) {
+                Vec::new()
+            } else {
+                vec!["-l".into()]
+            },
             dir: None,
             env: Vec::new(),
         }
@@ -56,7 +65,7 @@ impl Launch {
     /// The name of the program, without its directory.
     pub fn program_name(&self) -> String {
         self.program()
-            .rsplit('/')
+            .rsplit(['/', '\\'])
             .next()
             .filter(|name| !name.is_empty())
             .unwrap_or("shell")
@@ -101,6 +110,12 @@ pub(super) fn options(launch: &Launch) -> tty::Options {
                 .insert("TERMINFO".into(), dir.display().to_string());
         }
         options.shell = Some(tty::Shell::new(launch.program(), launch.args.clone()));
+    }
+    // Elsewhere the library starts the system's own shell, unless a profile
+    // names a program.
+    #[cfg(not(unix))]
+    if let Some(program) = launch.program.clone() {
+        options.shell = Some(tty::Shell::new(program, launch.args.clone()));
     }
     options
 }

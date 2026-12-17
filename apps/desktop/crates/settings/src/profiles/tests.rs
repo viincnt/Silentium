@@ -9,6 +9,7 @@ fn a_hand_edited_list_is_made_usable() {
     let mut profiles = Profiles {
         default: "gone".into(),
         list: vec![Profile::new("a"), Profile::new("a"), Profile::new("  ")],
+        ..Profiles::default()
     };
     profiles.clamp();
     assert_eq!(names(&profiles), ["a", "a 2", "Profile"]);
@@ -17,6 +18,7 @@ fn a_hand_edited_list_is_made_usable() {
     let mut empty = Profiles {
         default: String::new(),
         list: Vec::new(),
+        ..Profiles::default()
     };
     empty.clamp();
     assert_eq!(empty, Profiles::default());
@@ -75,6 +77,7 @@ fn a_list_with_no_builtin_profile_gets_one() {
     let mut profiles = Profiles {
         default: "a".into(),
         list: vec![Profile::new("a"), Profile::new("b")],
+        ..Profiles::default()
     };
     profiles.clamp();
     assert!(profiles.list[0].builtin);
@@ -107,4 +110,17 @@ fn a_new_install_has_only_the_shell_of_the_user() {
     assert!(only.builtin);
     assert!(only.shell.is_empty(), "empty means $SHELL");
     assert_eq!(profiles.default, only.name);
+}
+
+#[test]
+fn importing_adds_what_is_new_and_takes_the_default() {
+    let mut profiles = Profiles::default();
+    let imported = crate::wt::Imported {
+        profiles: vec![Profile::new("Default"), Profile::new("Ubuntu")],
+        default: Some("Ubuntu".into()),
+    };
+    assert_eq!(profiles.import(imported), 1);
+    assert_eq!(names(&profiles), ["Default", "Ubuntu"]);
+    assert_eq!(profiles.default, "Ubuntu");
+    assert!(profiles.imported);
 }

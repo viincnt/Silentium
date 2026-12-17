@@ -1,11 +1,12 @@
 [package]
 name = "silentium-settings"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.2.3"
+serde_json = "1"
 theme = { package = "silentium-theme", path = "../theme" }
 storage = { package = "silentium-storage", path = "../storage" }

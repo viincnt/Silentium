@@ -4983,7 +4983,7 @@ dependencies = [
 
 [[package]]
 name = "silentium"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "cocoa 0.26.0",
  "gpui",
@@ -4999,11 +4999,12 @@ dependencies = [
  "silentium-theme",
  "silentium-ui",
  "silentium-updater",
+ "winresource",
 ]
 
 [[package]]
 name = "silentium-assets"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "gpui",
  "lucide-static-svg",
@@ -5013,20 +5014,21 @@ dependencies = [
 
 [[package]]
 name = "silentium-i18n"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "silentium-popup"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "gpui",
 ]
 
 [[package]]
 name = "silentium-settings"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
+ "serde_json",
  "silentium-storage",
  "silentium-theme",
  "toml 1.2.3+spec-1.1.0",
@@ -5034,11 +5036,11 @@ dependencies = [
 
 [[package]]
 name = "silentium-storage"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "silentium-terminal"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alacritty_terminal",
  "async-channel 2.5.0",
@@ -5049,7 +5051,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-theme"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "gpui",
  "serde",
@@ -5059,7 +5061,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-ui"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "gpui",
  "lucide-static-svg",
@@ -5073,7 +5075,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-updater"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -6985,6 +6987,16 @@ checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
 dependencies = [
  "cfg-if",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "winresource"
+version = "0.1.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2bc6d36480b829272a5bdabf08e6dca8004761c1da7e35efef800540c66221b"
+dependencies = [
+ "toml 1.2.3+spec-1.1.0",
+ "version_check",
 ]
 
 [[package]]

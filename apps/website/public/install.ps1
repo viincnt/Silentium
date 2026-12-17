@@ -20,7 +20,6 @@
 #
 # It talks only to github.com. For testing, SILENTIUM_BASE (a URL that holds
 # the two files) and SILENTIUM_DIR (where the app goes) override the defaults.
-# The Windows build is published but has not been run by a person yet.
 
 & {
   $ErrorActionPreference = 'Stop'

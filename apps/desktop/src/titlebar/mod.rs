@@ -5,9 +5,13 @@
 
 mod menus;
 mod tabs;
+#[cfg(target_os = "windows")]
+mod window_controls;
 mod window_drag;
 
-use gpui::{Context, MouseButton, MouseDownEvent, WindowControlArea, div, prelude::*, px, rgb};
+use gpui::{
+    Context, MouseButton, MouseDownEvent, Window, WindowControlArea, div, prelude::*, px, rgb,
+};
 use lucide_static_svg::Icon;
 
 use crate::app::{Menu, Silentium};
@@ -15,7 +19,11 @@ use theme::{TAB_H, TITLEBAR_H, ui};
 use ui::icon_button;
 
 impl Silentium {
-    pub(crate) fn titlebar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    pub(crate) fn titlebar(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         div()
             .window_control_area(WindowControlArea::Drag)
             .on_mouse_down(
@@ -31,7 +39,8 @@ impl Silentium {
             .gap_2()
             // Room for the macOS traffic lights.
             .pl(px(if cfg!(target_os = "macos") { 96. } else { 8. }))
-            .pr_3()
+            // On Windows the window buttons end the bar, flush with its edge.
+            .pr(px(if cfg!(target_os = "windows") { 0. } else { 12. }))
             .border_b_1()
             .border_color(rgb(ui().border))
             .child(self.tab_strip(cx))
@@ -69,5 +78,17 @@ impl Silentium {
                         .on_click(cx.listener(|this, _, _, cx| this.toggle_menu(Menu::App, cx))),
                 ),
             )
+            .children(window_controls(window))
     }
+}
+
+/// The window buttons Windows needs; the other systems draw their own.
+#[cfg(target_os = "windows")]
+fn window_controls(window: &Window) -> Option<impl IntoElement + use<>> {
+    Some(window_controls::window_controls(window))
+}
+
+#[cfg(not(target_os = "windows"))]
+fn window_controls(_: &Window) -> Option<gpui::Empty> {
+    None
 }

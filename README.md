@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-1.0.0%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-1.0.1%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **1.0.0 and the first stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. macOS is what has been tested; Windows builds come with every release but have not been run by a person yet, and there is no Linux build.
+This is **1.0.1 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -60,7 +60,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - No new-tab-in-the-same-directory yet.
 - Option is always Meta on macOS, so it no longer composes characters like `å` (a constant for now; it becomes a setting with the config file). Dead keys still work.
 - A profile cannot have its own theme yet.
-- Windows has been built and its code checked by CI, never run by a person: expect rough edges (it uses the system title bar). There is no Linux build.
+- Windows has been run by a person once (one title bar, the profiles of Windows Terminal), so expect some rough edges. There is no Linux build.
 - The macOS app is signed ad hoc, not notarized: the first launch of a downloaded copy needs a right-click → Open.
 
 ---
@@ -82,7 +82,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Classic themes that come with the app
 - [x] CI, releases for macOS and Windows, and updates from inside the app
 - [ ] Notarized macOS builds
-- [ ] Run and fix Windows
+- [x] Run and fix Windows (first pass)
 - [ ] A Linux build
 - [ ] Extract the emulator layer into a standalone public crate
 - [x] Website (landing page, privacy and terms; docs still to write)
@@ -127,7 +127,7 @@ pnpm dev:desktop      # cargo run
 pnpm build:desktop    # cargo build --release
 ```
 
-Or take a release: every one on GitHub has `Silentium-<version>-macos-aarch64.zip`, `-macos-x86_64.zip` and `-windows-x86_64.zip`, with `SHA256SUMS.txt`. Unzip the macOS one into `/Applications` and right-click → Open the first time (it is not notarized); from then on the app updates itself.
+Or take a release: every one on GitHub has `Silentium-<version>-macos-aarch64.zip` and `-windows-x86_64.zip`, with `SHA256SUMS.txt`. Unzip the macOS one into `/Applications` and right-click → Open the first time (it is not notarized); from then on the app updates itself.
 
 Make an app you can keep in the Dock (macOS). It is signed ad hoc, so it runs on the machine that built it:
 
