@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-1.0.1%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-1.0.2%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **1.0.1 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
+This is **1.0.2 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -51,7 +51,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - The macOS menu bar: Silentium (About, Settings…, Services, Hide, Quit), File (new and close tab), Window (next and previous tab) and Help (docs).
 - Keyboard shortcuts you can change: Settings → Shortcuts lists them all (new, close and switch tabs, settings, about, docs, hide, quit). Click one, press the new keys and it is saved, in `[keybindings]` of `settings.toml`; a shortcut needs `Cmd`, `Ctrl` or `Option`, and one key cannot serve two shortcuts.
 - Thirteen classic themes besides the two of its own: Dracula, One Dark and One Light, Catppuccin (Mocha, Macchiato, Frappé, Latte), Nord, Solarized (Dark, Light), Gruvbox (Dark, Light) and Tokyo Night, with their authors credited in Settings → About and in [`THIRD_PARTY.md`](apps/desktop/crates/theme/THIRD_PARTY.md).
-- Updates from inside the app: Settings → About looks for a newer release (when the app starts, unless you turn that off, or when you press the button), and *Download and install* fetches the zip of your system, checks it against the release's `SHA256SUMS.txt`, replaces the app and restarts it. The one request the app makes is that check, to GitHub, and it sends only the version.
+- Updates from inside the app: Settings → About looks for a newer release (when the app starts, unless you turn that off, or when you press the button), and *Download and install* fetches the zip of your system, checks that the release's `SHA256SUMS.txt` is signed with the key built into the app, checks the download against it, replaces the app and restarts it. The one request the app makes is that check, to GitHub, and it sends only the version.
 - Settings that follow the window: the sidebar always runs the full height, the page is centered, and in a narrow window the sidebar shrinks to icons.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 

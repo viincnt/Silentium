@@ -24,7 +24,8 @@ impl Silentium {
         action: Action,
         icon: Icon,
         label: &'static str,
-        hint: Option<&'static str>,
+        // The hint, and whether it is news (an update is waiting).
+        hint: Option<(String, bool)>,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let id = SharedString::from(format!("app-menu-{label}"));
@@ -48,7 +49,10 @@ impl Silentium {
                     Action::Docs => cx.open_url(&format!("{SITE_URL}/docs")),
                     Action::Update => {
                         this.open_settings_page(SettingsPage::About, cx);
-                        this.check_for_updates(true, cx);
+                        // One already found is shown as it is.
+                        if this.update_on_offer().is_none() {
+                            this.check_for_updates(true, cx);
+                        }
                     }
                 }
                 cx.notify();
@@ -59,7 +63,12 @@ impl Silentium {
                     .group_hover(id, |s| s.text_color(rgb(ui().text))),
             )
             .child(div().flex_1().child(label))
-            .children(hint.map(|h| div().text_xs().text_color(rgb(ui().muted)).child(h)))
+            .children(hint.map(|(h, news)| {
+                div()
+                    .text_xs()
+                    .text_color(rgb(if news { ui().accent } else { ui().muted }))
+                    .child(h)
+            }))
     }
 
     /// A transparent backdrop covers the window so a click anywhere else closes it.
@@ -111,7 +120,10 @@ impl Silentium {
                             Action::Update,
                             Icon::CircleArrowUp,
                             t(Msg::Update),
-                            Some(VERSION),
+                            Some(match self.update_on_offer() {
+                                Some(version) => (format!("{version} \u{2191}"), true),
+                                None => (VERSION.to_owned(), false),
+                            }),
                             cx,
                         )),
                     self.app_menu,

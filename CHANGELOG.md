@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
+### Added
+
+- Releases are signed. `SHA256SUMS.txt` comes with `SHA256SUMS.txt.sig`, an
+  Ed25519 signature made by the release workflow with a key kept as a secret
+  on GitHub; the public half is built into the app. An update is installed
+  only if that signature is valid, and then only if the zip matches its
+  checksum. Before this, the checksum came from the same place as the file, so
+  it showed the download was whole but not who published it. The workflow
+  stops if it cannot sign. Versions before 1.0.2 do not check it.
+- A dot on the menu button of the title bar, and the new version beside
+  *Update* in the menu, when the check at start finds an update. Before, it was
+  only shown in Settings → About.
+
+### Changed
+
+- The notes of an update are shown as text (headings, bullets, paragraphs)
+  and not as raw Markdown.
+- The website is linted with ESLint instead of Biome.
+
+### Fixed
+
+- On Windows the window could not be dragged and its minimize, maximize and
+  close buttons did nothing: the focusable window around the title bar took
+  every press for itself, so Windows never received it. The focus now sits on
+  the content below the title bar.
+
 ## [1.0.1] - 2026-12-17
 
 The first run on Windows, and what it turned up.
@@ -384,7 +412,8 @@ published too, but have not been run by a person yet.
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/viincnt/Silentium/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/viincnt/Silentium/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/viincnt/Silentium/compare/v0.11.0...v1.0.0
 [0.11.0]: https://github.com/viincnt/Silentium/compare/v0.10.0...v0.11.0

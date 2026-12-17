@@ -7,6 +7,7 @@
 mod about;
 mod appearance;
 mod form;
+mod notes;
 mod profiles;
 mod shortcuts;
 mod updates;

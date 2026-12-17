@@ -2,6 +2,7 @@ use crate::{
     download::checksum_for,
     install::bundle_of,
     release::{self, asset_name},
+    signature,
     version::{Version, is_newer},
 };
 use std::path::Path;
@@ -50,6 +51,7 @@ fn a_newer_release_names_the_file_for_this_system_and_its_checksums() {
             &mine,
             "Silentium-1.0.0-windows-x86_64.zip",
             release::CHECKSUMS,
+            signature::SIGNATURE,
         ],
     );
     let found = release::parse(&json, "0.11.0", "macos", "aarch64")
@@ -58,6 +60,7 @@ fn a_newer_release_names_the_file_for_this_system_and_its_checksums() {
     assert_eq!(found.version, v);
     assert_eq!(found.asset.name, mine);
     assert_eq!(found.checksums.unwrap().name, "SHA256SUMS.txt");
+    assert_eq!(found.signature.unwrap().name, "SHA256SUMS.txt.sig");
     assert_eq!(found.notes, "Notes");
 }
 

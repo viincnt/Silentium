@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 use crate::{
     Error,
     release::{Asset, Release, agent},
+    signature,
 };
 
 /// The checksum `name` has in a `SHA256SUMS.txt` (`<hex>  <name>` per line).
@@ -48,22 +49,21 @@ fn io(e: impl std::fmt::Display) -> Error {
 }
 
 /// Downloads the file of `release` into `dir`, counting the bytes received in
-/// `received` as they come, and returns its path. A release that publishes
-/// checksums must match them; one that does not is refused, since there would
-/// be nothing to tell a damaged file from a good one.
+/// `received` as they come, and returns its path. The file of checksums must
+/// be signed by the key of the app, and the download must match the checksum
+/// in it; a release that is not signed, or has no checksums, is refused.
 pub fn fetch(release: &Release, dir: &Path, received: &AtomicU64) -> Result<PathBuf, Error> {
     let sums = release.checksums.as_ref().ok_or(Error::Checksum)?;
-    let expected = {
-        let mut response = agent()
-            .get(&sums.url)
-            .call()
-            .map_err(|e| Error::Network(e.to_string()))?;
-        let text = response
-            .body_mut()
-            .read_to_string()
-            .map_err(|e| Error::Network(e.to_string()))?;
-        checksum_for(&text, &release.asset.name).ok_or(Error::Checksum)?
-    };
+    let signature = release.signature.as_ref().ok_or(Error::Signature)?;
+    let text = read(&sums.url)?;
+    if !signature::verify(
+        text.as_bytes(),
+        &read(&signature.url)?,
+        signature::PUBLIC_KEY,
+    ) {
+        return Err(Error::Signature);
+    }
+    let expected = checksum_for(&text, &release.asset.name).ok_or(Error::Checksum)?;
 
     fs::create_dir_all(dir).map_err(io)?;
     let path = dir.join(&release.asset.name);
@@ -73,6 +73,18 @@ pub fn fetch(release: &Release, dir: &Path, received: &AtomicU64) -> Result<Path
         return Err(Error::Checksum);
     }
     Ok(path)
+}
+
+/// A small text file of a release.
+fn read(url: &str) -> Result<String, Error> {
+    let mut response = agent()
+        .get(url)
+        .call()
+        .map_err(|e| Error::Network(e.to_string()))?;
+    response
+        .body_mut()
+        .read_to_string()
+        .map_err(|e| Error::Network(e.to_string()))
 }
 
 fn save(asset: &Asset, path: &Path, received: &AtomicU64) -> Result<(), Error> {

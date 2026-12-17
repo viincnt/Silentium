@@ -16,6 +16,7 @@
 pub mod download;
 pub mod install;
 pub mod release;
+pub mod signature;
 pub mod version;
 
 use std::fmt;
@@ -37,6 +38,8 @@ pub enum Error {
     NoBuild,
     /// The download does not match its checksum.
     Checksum,
+    /// The checksums are not signed by the key of the app, or not signed.
+    Signature,
     /// The app is not installed in a place it can replace itself.
     NotInstalled,
     /// Unpacking or replacing failed.
@@ -50,6 +53,10 @@ impl fmt::Display for Error {
             Self::Unreadable(e) => write!(f, "GitHub answered something unexpected ({e})"),
             Self::NoBuild => write!(f, "this release has no build for this system"),
             Self::Checksum => write!(f, "the download is damaged (its checksum does not match)"),
+            Self::Signature => write!(
+                f,
+                "this release is not signed by Silentium, so it was not installed"
+            ),
             Self::NotInstalled => write!(
                 f,
                 "this copy is not an installed app, so it cannot replace itself"

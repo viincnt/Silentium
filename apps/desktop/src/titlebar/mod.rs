@@ -73,10 +73,28 @@ impl Silentium {
             // Pushes the menu button to the far right (and still drags the window).
             .child(div().flex_1().min_w(px(0.)).h_full())
             .child(
-                div().h(px(TAB_H)).flex_none().flex().items_center().child(
-                    icon_button("app-menu", Icon::Menu, 28., 16.)
-                        .on_click(cx.listener(|this, _, _, cx| this.toggle_menu(Menu::App, cx))),
-                ),
+                div()
+                    .h(px(TAB_H))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .relative()
+                    .child(
+                        icon_button("app-menu", Icon::Menu, 28., 16.).on_click(
+                            cx.listener(|this, _, _, cx| this.toggle_menu(Menu::App, cx)),
+                        ),
+                    )
+                    // A dot says an update is waiting, so it is seen without
+                    // opening the settings.
+                    .children(self.update_on_offer().map(|_| {
+                        div()
+                            .absolute()
+                            .top(px(5.))
+                            .right(px(5.))
+                            .size(px(8.))
+                            .rounded_full()
+                            .bg(rgb(ui().accent))
+                    })),
             )
             .children(window_controls(window))
     }

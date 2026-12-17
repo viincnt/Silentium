@@ -389,7 +389,6 @@ impl Render for Silentium {
         };
 
         div()
-            .track_focus(&self.screen_focus)
             .size_full()
             .flex()
             .flex_col()
@@ -430,6 +429,11 @@ impl Render for Silentium {
             .child(self.titlebar(window, cx))
             .child(
                 div()
+                    // The focus lives here and not on the whole window: a
+                    // focusable ancestor of the title bar takes every press
+                    // for itself, and Windows then never sees the press on
+                    // its buttons or its drag area.
+                    .track_focus(&self.screen_focus)
                     .flex_1()
                     .min_h_0()
                     .flex()

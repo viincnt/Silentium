@@ -15,6 +15,7 @@ use lucide_static_svg::Icon;
 use updater::Release;
 
 use super::form::{button_with, handler, section, setting_inline};
+use super::notes::notes_view;
 use crate::app::{Silentium, VERSION};
 use i18n::{Msg, t};
 use theme::ui;
@@ -44,6 +45,14 @@ fn percent(received: u64, total: u64) -> u64 {
 }
 
 impl Silentium {
+    /// The version a newer release has, when a check found one.
+    pub(crate) fn update_on_offer(&self) -> Option<String> {
+        match &self.update.state {
+            UpdateState::Available(release) => Some(release.version.to_string()),
+            _ => None,
+        }
+    }
+
     /// Asks GitHub for the latest release. A check the user did not ask for
     /// says nothing when there is nothing new, or when it fails.
     pub(crate) fn check_for_updates(&mut self, manual: bool, cx: &mut Context<Self>) {
@@ -213,33 +222,25 @@ impl Silentium {
             .into_any_element();
 
         let mut rows = vec![main];
-        if let UpdateState::Available(release) | UpdateState::Installing(release) = &state {
-            let notes: String = release
-                .notes
-                .lines()
-                .map(str::trim)
-                .filter(|l| !l.is_empty())
-                .take(8)
-                .collect::<Vec<_>>()
-                .join("\n");
-            if !notes.is_empty() {
-                rows.push(
-                    div()
-                        .px_4()
-                        .py_3()
-                        .flex()
-                        .flex_col()
-                        .gap_1()
-                        .child(
-                            div()
-                                .text_xs()
-                                .font_weight(FontWeight::MEDIUM)
-                                .child(t(Msg::UpdateNotes)),
-                        )
-                        .child(div().text_xs().text_color(rgb(colors.muted)).child(notes))
-                        .into_any_element(),
-                );
-            }
+        if let UpdateState::Available(release) | UpdateState::Installing(release) = &state
+            && !release.notes.trim().is_empty()
+        {
+            rows.push(
+                div()
+                    .px_4()
+                    .py_3()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_xs()
+                            .font_weight(FontWeight::MEDIUM)
+                            .child(t(Msg::UpdateNotes)),
+                    )
+                    .child(notes_view(&release.notes))
+                    .into_any_element(),
+            );
         }
         rows.push(setting_inline(
             t(Msg::CheckAutomatically),

@@ -26,6 +26,8 @@ pub struct Release {
     pub asset: Asset,
     /// The file of checksums published with it, when there is one.
     pub checksums: Option<Asset>,
+    /// The signature of the file of checksums, when there is one.
+    pub signature: Option<Asset>,
 }
 
 #[derive(Deserialize)]
@@ -91,6 +93,7 @@ pub fn parse(json: &str, current: &str, os: &str, arch: &str) -> Result<Option<R
         page: api.html_url.clone(),
         asset,
         checksums: find(CHECKSUMS),
+        signature: find(crate::signature::SIGNATURE),
     }))
 }
 

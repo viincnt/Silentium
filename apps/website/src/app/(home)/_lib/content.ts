@@ -73,7 +73,7 @@ export const faqs: [question: string, answer: string][] = [
   ],
   [
     "How do I install it, and how does it update?",
-    "Run the one-line command on the download page (macOS or Windows), or take the zip of a release from GitHub: each has a zip per system and a checksum file. The macOS app is not notarized, so the first time, right-click it and choose Open. After that, Settings → About looks for a newer release (when the app starts, unless you turn that off), fetches the zip, checks it against the release's SHA-256 and replaces the app. You can also build it from source.",
+    "Run the one-line command on the download page (macOS or Windows), or take the zip of a release from GitHub: each has a zip per system and a checksum file. The macOS app is not notarized, so the first time, right-click it and choose Open. After that, Settings → About looks for a newer release (when the app starts, unless you turn that off), fetches the zip, checks that the release is signed with the key built into the app, checks the zip against its SHA-256 and replaces the app. You can also build it from source.",
   ],
   [
     "Which platforms does it run on?",

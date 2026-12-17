@@ -1,6 +1,6 @@
 [package]
 name = "silentium-updater"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -8,4 +8,5 @@ license = "MIT OR Apache-2.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+ed25519-dalek = "2"
 ureq = { version = "3", features = ["json"] }

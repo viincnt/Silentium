@@ -6,6 +6,7 @@ name: Release
 #   Silentium-<version>-macos-aarch64.zip
 #   Silentium-<version>-windows-x86_64.zip
 #   SHA256SUMS.txt
+#   SHA256SUMS.txt.sig (its signature, by the key whose public half is in the app)
 #
 # Run by hand ("Run workflow") it does everything except publishing, so the
 # whole thing can be tried on any branch without a tag.
@@ -47,6 +48,15 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; fi
           node packages/brand/scripts/release-notes.mjs $tag > notes.md
           echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' apps/desktop/Cargo.toml | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      # Signs a throwaway file, so a missing or wrong key shows now, before
+      # the long builds, and also in a run by hand.
+      - name: The signing key works
+        env:
+          UPDATER_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY }}
+        run: |
+          echo check > "$RUNNER_TEMP/check.txt"
+          node packages/brand/scripts/sign.mjs "$RUNNER_TEMP/check.txt"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -123,6 +133,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -138,11 +150,19 @@ jobs:
           sha256sum Silentium-*.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # The app only installs what this signature vouches for. The script
+      # also checks it against the public key inside the app, so a wrong
+      # secret stops the release here.
+      - name: Sign the checksums
+        env:
+          UPDATER_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY }}
+        run: node packages/brand/scripts/sign.mjs dist/SHA256SUMS.txt
+
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/Silentium-*.zip dist/SHA256SUMS.txt \
+          gh release create "${GITHUB_REF_NAME}" dist/Silentium-*.zip dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sig \
             --repo "${GITHUB_REPOSITORY}" \
             --title "${{ needs.verify.outputs.version }}" \
             --notes-file dist/notes.md \
