@@ -148,7 +148,25 @@ impl Silentium {
     pub(crate) fn refresh_look(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let appearance = &self.settings.appearance;
         let look = appearance.look(self.system_dark);
-        window.set_background_appearance(look.window_background());
+        // The window's material changes AppKit state that calls back into
+        // GPUI; inside this update the callbacks would be dropped (and the
+        // blur never applied), so it is set on the next turn of the loop.
+        let background = look.window_background();
+        let handle = window.window_handle();
+        let forced = match appearance.mode {
+            Mode::System => None,
+            Mode::Light => Some(false),
+            Mode::Dark => Some(true),
+        };
+        cx.spawn(async move |_, cx| {
+            cx.update_window(handle, |_, window, _| {
+                super::material::force_appearance(window, forced);
+                window.set_background_appearance(background);
+                super::material::strengthen_blur(window);
+            })
+            .ok();
+        })
+        .detach();
         set_look(look);
         i18n::set_language(&appearance.language);
         crate::menubar::set_menus(cx);

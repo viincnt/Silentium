@@ -5,7 +5,7 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use crate::app::{Menu, SITE_URL, Silentium, VERSION};
+use crate::app::{Menu, SITE_URL, SettingsPage, Silentium, VERSION};
 use i18n::{Msg, t};
 use popup::motion;
 use theme::{TITLEBAR_H, ui};
@@ -46,7 +46,10 @@ impl Silentium {
                 match action {
                     Action::Settings => this.open_settings(cx),
                     Action::Docs => cx.open_url(&format!("{SITE_URL}/docs")),
-                    Action::Update => cx.open_url(&format!("{SITE_URL}/changelog")),
+                    Action::Update => {
+                        this.open_settings_page(SettingsPage::About, cx);
+                        this.check_for_updates(true, cx);
+                    }
                 }
                 cx.notify();
             }))

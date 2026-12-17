@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-0.11.0%20early-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-1.0.0%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **0.11.0 and still incomplete**. It is usable for basic work (`vim` and `fastfetch` draw correctly), but it is a foundation, not a daily driver yet.
+This is **1.0.0 and the first stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. macOS is what has been tested; Windows builds come with every release but have not been run by a person yet, and there is no Linux build.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -50,15 +50,18 @@ The repository is a pnpm workspace with two apps and one shared package:
 - On macOS the window is dragged by an empty part of the title bar, handed to the system like a native one: it keeps up with a fast mouse and moves between displays of any scale.
 - The macOS menu bar: Silentium (About, Settings…, Services, Hide, Quit), File (new and close tab), Window (next and previous tab) and Help (docs).
 - Keyboard shortcuts you can change: Settings → Shortcuts lists them all (new, close and switch tabs, settings, about, docs, hide, quit). Click one, press the new keys and it is saved, in `[keybindings]` of `settings.toml`; a shortcut needs `Cmd`, `Ctrl` or `Option`, and one key cannot serve two shortcuts.
+- Thirteen classic themes besides the two of its own: Dracula, One Dark and One Light, Catppuccin (Mocha, Macchiato, Frappé, Latte), Nord, Solarized (Dark, Light), Gruvbox (Dark, Light) and Tokyo Night, with their authors credited in Settings → About and in [`THIRD_PARTY.md`](apps/desktop/crates/theme/THIRD_PARTY.md).
+- Updates from inside the app: Settings → About looks for a newer release (when the app starts, unless you turn that off, or when you press the button), and *Download and install* fetches the zip of your system, checks it against the release's `SHA256SUMS.txt`, replaces the app and restarts it. The one request the app makes is that check, to GitHub, and it sends only the version.
+- Settings that follow the window: the sidebar always runs the full height, the page is centered, and in a narrow window the sidebar shrinks to icons.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
 ## 🚧 What does not work yet
 
 - No new-tab-in-the-same-directory yet.
 - Option is always Meta on macOS, so it no longer composes characters like `å` (a constant for now; it becomes a setting with the config file). Dead keys still work.
-- Classic themes (Dracula, One Dark, Catppuccin and the like) are not bundled yet; save your own for now.
 - A profile cannot have its own theme yet.
-- Linux and Windows builds are untested. Only macOS has been run.
+- Windows has been built and its code checked by CI, never run by a person: expect rough edges (it uses the system title bar). There is no Linux build.
+- The macOS app is signed ad hoc, not notarized: the first launch of a downloaded copy needs a right-click → Open.
 
 ---
 
@@ -76,13 +79,32 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] The macOS menu bar, and shortcuts you can rebind
 - [x] The app split into crates (storage, i18n, popup, assets, theme, settings, terminal, ui), so nothing depends on what sits above it
 - [ ] A theme per profile
-- [ ] Classic themes that come with the app
-- [ ] Linux and Windows builds
+- [x] Classic themes that come with the app
+- [x] CI, releases for macOS and Windows, and updates from inside the app
+- [ ] Notarized macOS builds
+- [ ] Run and fix Windows
+- [ ] A Linux build
 - [ ] Extract the emulator layer into a standalone public crate
 - [x] Website (landing page, privacy and terms; docs still to write)
 - [ ] Write the docs
 
 ---
+
+## 📥 Install
+
+macOS:
+
+```sh
+curl -fsSL https://usesilentium.vercel.app/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://usesilentium.vercel.app/install.ps1 | iex
+```
+
+Each one downloads the latest release, checks it against its `SHA256SUMS.txt` and installs it; nothing is installed if the check fails. The scripts are in [`apps/website/public`](apps/website/public). You can also take the zip from the [latest release](https://github.com/viincnt/Silentium/releases/latest).
 
 ## 🧪 Development environment
 
@@ -104,6 +126,8 @@ Run and build the terminal:
 pnpm dev:desktop      # cargo run
 pnpm build:desktop    # cargo build --release
 ```
+
+Or take a release: every one on GitHub has `Silentium-<version>-macos-aarch64.zip`, `-macos-x86_64.zip` and `-windows-x86_64.zip`, with `SHA256SUMS.txt`. Unzip the macOS one into `/Applications` and right-click → Open the first time (it is not notarized); from then on the app updates itself.
 
 Make an app you can keep in the Dock (macOS). It is signed ad hoc, so it runs on the machine that built it:
 
@@ -141,8 +165,21 @@ apps/desktop/
     ├── theme/           schemes, built-in and saved themes, the look in use  (storage)
     ├── settings/        what the user chose (`settings.toml`), keybindings included  (theme, storage)
     ├── terminal/        PTY, emulator, input and display of a terminal  (theme)
-    └── ui/              shared widgets, generic over their view  (assets, theme, popup, i18n)
+    ├── ui/              shared widgets, generic over their view  (assets, theme, popup, i18n)
+    └── updater/         looks for a release, downloads it, checks it, replaces the app; no UI
 ```
+
+### CI and releases
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+- **macOS**: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test --workspace`, and building the app bundle.
+- **Windows**: `cargo check --workspace --all-targets` must pass; the tests run too, but do not block yet.
+- **Website**: versions in sync, Biome, types and the build.
+
+`.github/workflows/release.yml` runs when a tag like `v1.0.0` is pushed (or by hand, which builds everything and publishes nothing). It first checks that the tag, `Cargo.toml`, the package files and `CHANGELOG.md` name the same version, then builds the Apple silicon, Intel and Windows zips, writes `SHA256SUMS.txt` and creates the GitHub release with the changelog section as its notes. The Apple silicon build is required; the Intel and Windows builds may fail without stopping the release. The updater looks for exactly those file names, so renaming them breaks updates.
+
+To cut a release: bring the version up in `apps/desktop/Cargo.toml`, the three `package.json` files and the README, write the changelog section, run `pnpm check:versions`, merge, and push the tag.
 
 Tests live next to the code they cover, in a `tests.rs` inside a folder named after the file (for example `keys.rs` and `keys/tests.rs`), so they can reach private items without crowding the source file. Tests that open a real shell are marked `#[ignore]`; run them with `cargo test -- --ignored`.
 

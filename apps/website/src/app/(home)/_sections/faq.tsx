@@ -4,7 +4,7 @@ import { faqs } from "../_lib/content";
 
 export function Faq() {
   return (
-    <section className="py-24">
+    <section className="pt-4 pb-28">
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
         <div>
           <Eyebrow>FAQ</Eyebrow>

@@ -1,0 +1,113 @@
+name: CI
+
+# Every push to main and every pull request is checked the way a release is
+# built: the desktop app on macOS (formatting, lints, tests) and on Windows
+# (that it compiles), and the website (versions, lint, types, build).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  desktop-macos:
+    name: Desktop (macOS)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop
+
+      # GPUI compiles Metal shaders. Newer Xcode versions ship the Metal
+      # toolchain as a separate download; fetch it only when it is missing.
+      - name: Metal toolchain
+        run: |
+          if ! xcrun metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun metal --version
+
+      - name: Formatting
+        run: cargo fmt --all --check
+
+      - name: Lints
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --workspace
+
+      - name: App bundle
+        run: sh scripts/bundle-macos.sh --zip
+
+  desktop-windows:
+    name: Desktop (Windows, compiles)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop
+
+      # Windows has only been built, never run by a person yet, so what is
+      # asked of it is that everything, tests included, compiles.
+      - name: Compile
+        run: cargo check --workspace --all-targets
+
+      # Some tests assume Unix paths and shells. They run, and show up as a
+      # warning, until someone has gone through them on a Windows machine.
+      - name: Tests (not blocking yet)
+        continue-on-error: true
+        run: cargo test --workspace
+
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Versions agree
+        run: pnpm check:versions
+
+      - name: Lint
+        run: pnpm --filter website lint
+
+      - name: Types
+        run: pnpm --filter website types:check
+
+      - name: Build
+        run: pnpm build:website

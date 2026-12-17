@@ -1,8 +1,14 @@
 import { CheckIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Container, delay, H2, Kbd, MiniTabs } from "../_components/ui";
-import { extras } from "../_lib/content";
+import {
+  Container,
+  delay,
+  H2,
+  Kbd,
+  MiniTabs,
+  TextLink,
+} from "../_components/ui";
 
 function Feature({
   title,
@@ -26,8 +32,8 @@ function Feature({
     >
       <div
         className={cn(
-          "relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-panel p-[26px] transition-colors duration-300 group-hover:bg-panel-hover",
-          wide && "md:aspect-[8/3]",
+          "relative grid aspect-[16/10] place-items-center overflow-hidden rounded-2xl bg-panel p-[26px] transition-colors duration-300 group-hover:bg-panel-hover",
+          wide && "md:aspect-[16/5]",
         )}
       >
         {children}
@@ -312,7 +318,7 @@ function ProfilesMock() {
 
 export function Features() {
   return (
-    <section id="features" className="scroll-mt-16 py-28">
+    <section id="features" className="scroll-mt-16 py-20">
       <Container>
         <H2>The basics, done properly.</H2>
         <p
@@ -324,7 +330,11 @@ export function Features() {
           made to feel right. The look and the shells are yours to choose.
         </p>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2">
+        <div className="mt-6" data-reveal style={delay(3)}>
+          <TextLink href="/docs">How it is built</TextLink>
+        </div>
+
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
           <Feature
             d={2}
             title="Tabs that keep up"
@@ -362,30 +372,6 @@ export function Features() {
             <ProfilesMock />
           </Feature>
         </div>
-
-        <dl className="mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {extras.map((x, i) => (
-            <div
-              key={x.title}
-              className="border-t border-line-strong pt-5 transition-colors duration-300 hover:border-rust"
-              data-reveal
-              style={delay(i + 2)}
-            >
-              <dt className="flex items-center gap-2 text-[15px] font-medium">
-                <x.icon
-                  size={16}
-                  weight="bold"
-                  className="text-rust"
-                  aria-hidden
-                />
-                {x.title}
-              </dt>
-              <dd className="mt-2 text-[14.5px] leading-6 text-mute">
-                {x.body}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </Container>
     </section>
   );

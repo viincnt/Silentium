@@ -129,6 +129,10 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::ShortcutTaken => "Another shortcut already uses those keys.",
         Msg::ShortcutNeedsModifier => "Use \u{2318}, \u{2303} or \u{2325} with the key.",
         Msg::ResetShortcut => "Reset",
+        Msg::GroupTabs => "Tabs",
+        Msg::GroupApp => "App",
+        Msg::GroupSystem => "System",
+        Msg::Or => "or",
         Msg::ResetAllShortcuts => "Reset all",
         Msg::KeyNewTab => "New tab",
         Msg::KeyCloseTab => "Close tab",
@@ -141,6 +145,22 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::KeyHide => "Hide Silentium",
         Msg::KeyHideOthers => "Hide other apps",
 
+        // Settings: updates.
+        Msg::Updates => "Updates",
+        Msg::CheckForUpdates => "Check for updates",
+        Msg::CheckAutomatically => "Check on start",
+        Msg::CheckAutomaticallyBlurb => {
+            "Asks GitHub for the latest release when the app opens. Only the version is sent."
+        }
+        Msg::UpdateChecking => "Looking for updates\u{2026}",
+        Msg::UpdateUpToDate => "You have the latest version.",
+        Msg::UpdateAvailable => "is available",
+        Msg::UpdateInstall => "Download and install",
+        Msg::UpdateDownloading => "Downloading",
+        Msg::UpdateInstalling => "Installing, the app restarts when it is done\u{2026}",
+        Msg::UpdateFailed => "The update did not work",
+        Msg::UpdateNotes => "What is new",
+
         // Settings: about.
         Msg::Tagline => "A terminal emulator written in Rust",
         Msg::Version => "Version",
@@ -148,6 +168,12 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::OperatingSystem => "Operating system",
         Msg::Architecture => "Architecture",
         Msg::Links => "Links",
+        Msg::Credits => "Credits",
+        Msg::CreditsBlurb => {
+            "The classic themes use the colors their authors published, all under the MIT license."
+        }
+        Msg::ColorsBy => "Colors by",
+        Msg::Flavor => "Flavor",
         Msg::DocsDetail => "Read how Silentium works",
         Msg::Changelog => "Changelog",
         Msg::ChangelogDetail => "See what's new in this version",

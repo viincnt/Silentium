@@ -9,6 +9,8 @@
 //! How terminal colors map onto it lives in `terminal::display::colors`.
 
 pub mod builtin;
+pub mod classic;
+pub mod family;
 pub mod library;
 mod look;
 pub mod scheme;

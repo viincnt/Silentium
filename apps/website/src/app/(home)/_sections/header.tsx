@@ -36,8 +36,8 @@ export function Header() {
             <GithubLogoIcon size={16} aria-hidden />
             GitHub
           </SmartLink>
-          <Button href="/#install" primary small>
-            Build it
+          <Button href="/download" primary small>
+            Download
           </Button>
         </div>
       </Container>

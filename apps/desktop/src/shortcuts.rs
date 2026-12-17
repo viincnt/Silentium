@@ -17,8 +17,29 @@ use crate::{
     menubar,
 };
 
+/// Where the settings list a shortcut.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Group {
+    Tabs,
+    App,
+    System,
+}
+
+impl Group {
+    pub const ALL: [Self; 3] = [Self::Tabs, Self::App, Self::System];
+
+    pub fn title(self) -> Msg {
+        match self {
+            Self::Tabs => Msg::GroupTabs,
+            Self::App => Msg::GroupApp,
+            Self::System => Msg::GroupSystem,
+        }
+    }
+}
+
 pub struct Shortcut {
     pub id: &'static str,
+    pub group: Group,
     pub label: Msg,
     /// Keystrokes, in GPUI's spelling (`cmd-shift-]`).
     pub defaults: &'static [&'static str],
@@ -26,9 +47,10 @@ pub struct Shortcut {
 }
 
 macro_rules! shortcut {
-    ($id:literal, $label:expr, [$($key:literal),*], $action:expr) => {
+    ($id:literal, $group:expr, $label:expr, [$($key:literal),*], $action:expr) => {
         Shortcut {
             id: $id,
+            group: $group,
             label: $label,
             defaults: &[$($key),*],
             bind: |keys| KeyBinding::new(keys, $action, None),
@@ -37,26 +59,46 @@ macro_rules! shortcut {
 }
 
 pub static ALL: [Shortcut; 10] = [
-    shortcut!("new_tab", Msg::KeyNewTab, ["cmd-t"], NewTab),
-    shortcut!("close_tab", Msg::KeyCloseTab, ["cmd-w"], CloseTab),
+    shortcut!("new_tab", Group::Tabs, Msg::KeyNewTab, ["cmd-t"], NewTab),
+    shortcut!(
+        "close_tab",
+        Group::Tabs,
+        Msg::KeyCloseTab,
+        ["cmd-w"],
+        CloseTab
+    ),
     shortcut!(
         "next_tab",
+        Group::Tabs,
         Msg::KeyNextTab,
         ["ctrl-tab", "cmd-shift-]"],
         NextTab
     ),
     shortcut!(
         "prev_tab",
+        Group::Tabs,
         Msg::KeyPrevTab,
         ["ctrl-shift-tab", "cmd-shift-["],
         PrevTab
     ),
-    shortcut!("settings", Msg::KeyOpenSettings, ["cmd-,"], OpenSettings),
-    shortcut!("about", Msg::KeyOpenAbout, [], OpenAbout),
-    shortcut!("docs", Msg::KeyOpenDocs, [], OpenDocs),
-    shortcut!("hide", Msg::KeyHide, ["cmd-h"], Hide),
-    shortcut!("hide_others", Msg::KeyHideOthers, ["cmd-alt-h"], HideOthers),
-    shortcut!("quit", Msg::KeyQuit, ["cmd-q"], Quit),
+    shortcut!(
+        "settings",
+        Group::App,
+        Msg::KeyOpenSettings,
+        ["cmd-,"],
+        OpenSettings
+    ),
+    shortcut!("about", Group::App, Msg::KeyOpenAbout, [], OpenAbout),
+    shortcut!("docs", Group::App, Msg::KeyOpenDocs, [], OpenDocs),
+    shortcut!("hide", Group::System, Msg::KeyHide, ["cmd-h"], Hide),
+    shortcut!(
+        "hide_others",
+        Group::System,
+        Msg::KeyHideOthers,
+        ["cmd-alt-h"],
+        HideOthers
+    ),
+    shortcut!("quit", Group::System, Msg::KeyQuit, ["cmd-q"], Quit),
 ];
 
 impl Shortcut {
@@ -120,7 +162,40 @@ pub fn taken_by(keystroke: &str, except: &str, changed: &Keybindings) -> Option<
     })
 }
 
+/// The keys of a keystroke, one for each cap: `["⇧", "⌘", "T"]`.
+pub fn caps(keystroke: &str) -> Vec<String> {
+    let Ok(k) = Keystroke::parse(keystroke) else {
+        return vec![keystroke.to_owned()];
+    };
+    let m = &k.modifiers;
+    let mut out: Vec<String> = [
+        (m.control, "⌃"),
+        (m.alt, "⌥"),
+        (m.shift, "⇧"),
+        (m.platform, "⌘"),
+    ]
+    .into_iter()
+    .filter(|(on, _)| *on)
+    .map(|(_, mark)| mark.to_owned())
+    .collect();
+    out.push(match k.key.as_str() {
+        "tab" => "⇥".into(),
+        "enter" => "↩".into(),
+        "escape" => "⎋".into(),
+        "backspace" => "⌫".into(),
+        "delete" => "⌦".into(),
+        "space" => "Space".into(),
+        "left" => "←".into(),
+        "right" => "→".into(),
+        "up" => "↑".into(),
+        "down" => "↓".into(),
+        key => key.to_uppercase(),
+    });
+    out
+}
+
 /// A keystroke the way a Mac writes it: `⇧⌘T`.
+#[cfg(test)]
 pub fn display(keystroke: &str) -> String {
     let Ok(k) = Keystroke::parse(keystroke) else {
         return keystroke.to_owned();

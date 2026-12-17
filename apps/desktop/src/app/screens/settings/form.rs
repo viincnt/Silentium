@@ -64,10 +64,9 @@ pub fn section_with(
                 .justify_between()
                 .child(
                     div()
-                        .text_xs()
+                        .text_sm()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(colors.muted))
-                        .child(title.to_uppercase()),
+                        .child(title),
                 )
                 .children(action),
         )
@@ -106,10 +105,9 @@ pub fn cards(
                 .justify_between()
                 .child(
                     div()
-                        .text_xs()
+                        .text_sm()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(colors.muted))
-                        .child(title.to_uppercase()),
+                        .child(title),
                 )
                 .children(action),
         )
@@ -156,6 +154,49 @@ pub fn setting(title: &'static str, blurb: &'static str, control: impl IntoEleme
         .gap_3()
         .child(heading(title, blurb))
         .child(control)
+        .into_any_element()
+}
+
+/// A small rounded tile with an icon, to lead a row.
+pub fn icon_tile(glyph: Icon) -> Div {
+    let colors = ui();
+    div()
+        .size(px(34.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_lg()
+        .bg(rgb(colors.bg))
+        .border_1()
+        .border_color(rgb(colors.border))
+        .child(icon(glyph).size(px(16.)).text_color(rgb(colors.text)))
+}
+
+/// A [`setting_inline`] led by an icon.
+pub fn setting_icon(
+    glyph: Icon,
+    title: &'static str,
+    blurb: &'static str,
+    control: impl IntoElement,
+) -> AnyElement {
+    padded()
+        .min_h(px(64.))
+        .flex()
+        .items_center()
+        .justify_between()
+        .gap_4()
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(icon_tile(glyph))
+                .child(heading(title, blurb).flex_1().min_w_0()),
+        )
+        .child(div().flex_none().flex().items_center().child(control))
         .into_any_element()
 }
 

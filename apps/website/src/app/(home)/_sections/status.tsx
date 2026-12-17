@@ -24,7 +24,7 @@ function StatusList({
         />
         {title}
       </h3>
-      <ul className="mt-5 space-y-3 text-[15px] text-white/70">
+      <ul className="mt-5 space-y-2.5 text-[14.5px] leading-6 text-white/70">
         {items.map((w) => (
           <li key={w} className="flex gap-3">
             <Glyph
@@ -47,7 +47,7 @@ export function Status() {
     <section id="status" className="scroll-mt-16 pb-28">
       <Container>
         <div
-          className="relative overflow-hidden rounded-3xl bg-[#151514] px-7 py-14 text-white md:px-16 md:py-[72px]"
+          className="relative overflow-hidden rounded-3xl bg-[#151514] px-7 py-12 text-white md:px-14 md:py-14"
           data-reveal
         >
           {/* Faint grid fading out from the top right, plus a rust glow. */}
@@ -59,11 +59,11 @@ export function Status() {
           <div className="relative">
             <h2 className={`${h2} text-white`}>Honest about where it is.</h2>
             <p className="mt-5 max-w-xl leading-7 text-white/60">
-              Version {version} is a foundation, not a daily driver. Here is
-              exactly what works and what does not.
+              Version {version} is the first stable release, tested on macOS.
+              Here is exactly what works and what does not.
             </p>
 
-            <div className="mt-12 grid gap-10 md:grid-cols-2">
+            <div className="mt-10 grid gap-10 md:grid-cols-[1.5fr_1fr]">
               <StatusList
                 title="Works today"
                 items={works}
@@ -78,7 +78,7 @@ export function Status() {
               />
             </div>
 
-            <div className="mt-14 grid gap-8 border-t border-white/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-12 grid gap-8 border-t border-white/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
               {principles.map((p) => (
                 <div key={p.title}>
                   <span

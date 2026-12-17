@@ -2,14 +2,18 @@
 //! `lucide-static-svg` crate) and the buttons built from them.
 
 mod dropdown;
+mod keycap;
 mod profile_look;
+mod segmented;
 mod slider;
 mod stepper;
 mod switch;
 mod text_field;
 
 pub use dropdown::{Dropdown, DropdownState, close_dropdown, dropdown};
+pub use keycap::keycaps;
 pub use profile_look::{AUTO, GROUPS, Glyph, MONO, PALETTE, profile_color, profile_icon};
+pub use segmented::segmented;
 pub use slider::{slider, slider_fraction};
 pub use stepper::stepper;
 pub use switch::switch;

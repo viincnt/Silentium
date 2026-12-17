@@ -127,8 +127,8 @@ export function Hero() {
           quiet by design.
         </p>
         <div className="hero-in mt-8 flex flex-wrap gap-2.5" style={delay(5)}>
-          <Button href="#install" primary>
-            Build from source
+          <Button href="/download" primary>
+            Get Silentium
           </Button>
           <Button href="/docs">Read the docs</Button>
         </div>

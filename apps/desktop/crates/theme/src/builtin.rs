@@ -1,6 +1,10 @@
-//! The two schemes that come with the app, one per kind of window.
+//! The schemes that come with the app: the two of its own, one per kind of
+//! window, and the classic ones (see [`classic`]).
 
-use super::scheme::{Hex, Kind, Scheme};
+use super::{
+    classic::{self, Credit},
+    scheme::{Hex, Kind, Scheme},
+};
 
 fn hex<const N: usize>(colors: [u32; N]) -> [Hex; N] {
     colors.map(Hex)
@@ -42,7 +46,17 @@ pub fn light() -> Scheme {
 }
 
 pub fn all() -> Vec<Scheme> {
-    vec![dark(), light()]
+    let mut all = vec![dark(), light()];
+    all.extend(classic::all().into_iter().map(|c| c.scheme));
+    all
+}
+
+/// Who made the scheme called `name`, when it is a classic one.
+pub fn credit(name: &str) -> Option<Credit> {
+    classic::all()
+        .into_iter()
+        .find(|c| c.scheme.name == name)
+        .map(|c| c.credit)
 }
 
 /// Whether `name` belongs to a scheme that cannot be replaced.

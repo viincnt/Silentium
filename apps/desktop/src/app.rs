@@ -2,10 +2,11 @@
 
 mod appearance;
 mod launch;
+mod material;
 mod screens;
 
 pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
-pub(crate) use screens::{ProfilesUi, SettingsPage, ShortcutsUi};
+pub(crate) use screens::{ProfilesUi, SettingsPage, ShortcutsUi, UpdateUi};
 
 use gpui::{
     Context, Entity, FocusHandle, MouseButton, MouseUpEvent, ScrollHandle, SharedString,
@@ -32,6 +33,7 @@ actions!(
         OpenSettings,
         OpenAbout,
         OpenDocs,
+        CheckUpdates,
         Quit,
         Hide,
         HideOthers
@@ -101,6 +103,7 @@ pub struct Silentium {
     /// What the Profiles page keeps while it is open.
     pub(crate) profiles_ui: ProfilesUi,
     pub(crate) shortcuts_ui: ShortcutsUi,
+    pub(crate) update: UpdateUi,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
     /// The tab being dragged to a new place, by id.
@@ -145,6 +148,7 @@ impl Silentium {
             appearance_ui: AppearanceUi::new(window, screen_focus.clone(), cx),
             profiles_ui: ProfilesUi::new(window, cx),
             shortcuts_ui: ShortcutsUi::new(window, cx),
+            update: UpdateUi::default(),
             tabs: Vec::new(),
             active: 0,
             menu: Popup::Closed,
@@ -157,6 +161,11 @@ impl Silentium {
             screen_focus,
         };
         this.add_tab(cx);
+        // The window's material, as the settings have it.
+        this.refresh_look(window, cx);
+        if this.settings.updates.check {
+            this.check_for_updates(false, cx);
+        }
         this
     }
 
@@ -384,7 +393,11 @@ impl Render for Silentium {
             .size_full()
             .flex()
             .flex_col()
-            .bg(backdrop())
+            // The settings are drawn solid: only the terminal is see-through.
+            .bg(match &self.tabs[self.active].content {
+                Content::Settings => rgb(ui().bg).into(),
+                Content::Terminal(_) => backdrop(),
+            })
             .text_color(rgb(ui().text))
             .on_mouse_up(
                 MouseButton::Left,
@@ -407,11 +420,22 @@ impl Render for Silentium {
             .on_action(cx.listener(|this, _: &NextTab, _, cx| this.cycle(1, cx)))
             .on_action(cx.listener(|this, _: &PrevTab, _, cx| this.cycle(-1, cx)))
             .on_action(cx.listener(|this, _: &OpenSettings, _, cx| this.open_settings(cx)))
+            .on_action(cx.listener(|this, _: &CheckUpdates, _, cx| {
+                this.open_settings_page(SettingsPage::About, cx);
+                this.check_for_updates(true, cx);
+            }))
             .on_action(cx.listener(|this, _: &OpenAbout, _, cx| {
                 this.open_settings_page(SettingsPage::About, cx)
             }))
             .child(self.titlebar(cx))
-            .child(div().flex_1().flex().overflow_hidden().child(content))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .overflow_hidden()
+                    .child(content),
+            )
             .children(menu)
             .children(app_menu)
     }

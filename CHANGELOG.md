@@ -7,6 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+The first stable release. macOS is what has been tested; Windows builds are
+published too, but have not been run by a person yet.
+
+### Added
+
+- One-line installers served by the site: `install.sh` for macOS and `install.ps1` for Windows. They fetch the latest release, check it against `SHA256SUMS.txt` and install it, and can uninstall.
+- A download page on the site, with the commands, the zips and the build steps.
+- Thirteen classic themes next to the two of the app: **Dracula**, **One Dark**,
+  **One Light**, **Catppuccin** (Mocha, Macchiato, Frappé, Latte), **Nord**,
+  **Solarized** (Dark, Light), **Gruvbox** (Dark, Light) and **Tokyo Night**.
+  They show in the gallery of Settings → Appearance by kind, light or dark,
+  and can be edited and saved under your own name like any other. All of them
+  are MIT licensed; the author of the one in use is named under the gallery,
+  every project is credited in Settings → About, and the license notices are in
+  `apps/desktop/crates/theme/THIRD_PARTY.md`. Where a published color would
+  vanish into the scheme's own background (an ANSI black equal to it), a near
+  one is used.
+- Updates from inside the app. Settings → About has an Updates section: *Check
+  for updates* (also in the Silentium menu and the menu of the title bar) asks
+  GitHub for the latest release, and *Download and install* fetches the zip for
+  your system, checks it against the release's `SHA256SUMS.txt`, replaces the
+  app and restarts it, with the percent shown while it downloads. On macOS the
+  old bundle is kept aside until the new one is in place and is put back if
+  anything fails; on Windows the running `silentium.exe` is renamed and
+  replaced, and the old one removed at the next start. A copy that is not an
+  installed app (a `cargo run`) says it cannot replace itself.
+- The app looks for an update when it starts. That is the only request it
+  makes, to `api.github.com`, with nothing but the version in the user agent.
+  *Check on start* in the same section turns it off (`check` under
+  `[updates]` in `settings.toml`); a check you ask for still works.
+- CI and releases on GitHub Actions. Every push and pull request checks the
+  desktop app on macOS (formatting, Clippy without warnings, tests, building
+  the bundle), that it compiles on Windows, and the website (versions, lint,
+  types, build). Pushing a tag like `v1.0.0` builds the Apple silicon, Intel
+  and Windows zips, writes `SHA256SUMS.txt` and publishes the release with
+  these notes, after checking the tag, `Cargo.toml`, the package files and the
+  changelog agree on the version. Run by hand it builds and publishes nothing.
+- `bundle-macos.sh --zip` and `package-windows.sh` make the zips the updater
+  looks for (`Silentium-<version>-<os>-<arch>.zip`).
+- A new crate, `updater`, with the version comparison, the reading of the
+  release, the download with its checksum and the installation, tested without
+  the UI (and the macOS replacement against a real archive).
+
+### Changed
+
+- The settings screens follow the window. The sidebar runs the full height of
+  the window at any size, the page is centered with a readable width instead of
+  hugging the left, and in a window under 720 px the sidebar shrinks to icons
+  and the page takes less padding.
+- On Windows the window keeps the system's title bar (and its buttons) instead
+  of drawing under it; macOS is unchanged.
+- The privacy page, the website and the README say what is true now: there is
+  one optional request, the update check, and releases are downloadable.
+- Versions are 1.0.0 across the app, its crates, the packages and the site.
+
 ## [0.11.0] - 2026-12-16
 
 ### Added
@@ -299,7 +356,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/viincnt/Silentium/compare/v0.11.0...v1.0.0
 [0.11.0]: https://github.com/viincnt/Silentium/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/viincnt/Silentium/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/viincnt/Silentium/compare/v0.8.0...v0.9.0

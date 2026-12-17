@@ -1,0 +1,158 @@
+name: Release
+
+# Pushing a tag like v1.0.0 builds Silentium for macOS and Windows and
+# publishes a GitHub release with the files the app's updater looks for:
+#
+#   Silentium-<version>-macos-aarch64.zip
+#   Silentium-<version>-macos-x86_64.zip
+#   Silentium-<version>-windows-x86_64.zip
+#   SHA256SUMS.txt
+#
+# Run by hand ("Run workflow") it does everything except publishing, so the
+# whole thing can be tried on any branch without a tag.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Nothing is built from files that disagree: the tag, Cargo.toml, the
+  # package files and the changelog must all name the same version.
+  verify:
+    name: Verify the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.notes.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Version and changelog
+        id: notes
+        run: |
+          tag=""
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; fi
+          node packages/brand/scripts/release-notes.mjs $tag > notes.md
+          echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' apps/desktop/Cargo.toml | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: notes.md
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    # A build that has not been proven yet may fail without stopping the
+    # release; the publish step says which files it found.
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            experimental: false
+            test: true
+            command: sh scripts/bundle-macos.sh --zip
+            files: apps/desktop/target/release/bundle/*.zip
+          - name: macOS (Intel)
+            os: macos-latest
+            experimental: true
+            test: false
+            target: x86_64-apple-darwin
+            command: TARGET=x86_64-apple-darwin sh scripts/bundle-macos.sh --zip
+            files: apps/desktop/target/x86_64-apple-darwin/release/bundle/*.zip
+          - name: Windows
+            os: windows-latest
+            experimental: true
+            test: false
+            command: sh scripts/package-windows.sh
+            files: apps/desktop/target/release/bundle/*.zip
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop
+          key: release-${{ matrix.name }}
+
+      - name: Metal toolchain
+        if: runner.os == 'macOS'
+        run: |
+          if ! xcrun metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun metal --version
+
+      - name: Test
+        # The Intel build is the same code as the Apple silicon one, and the
+        # Windows tests are run (and not blocking) by CI.
+        if: matrix.test
+        run: cargo test --workspace
+
+      - name: Package
+        run: ${{ matrix.command }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ strategy.job-index }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [verify, build]
+    # The builds may be partly experimental, but the verify step is not.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          version="${{ needs.verify.outputs.version }}"
+          ls -l
+          # The Apple silicon build is what a release cannot go without.
+          test -f "Silentium-${version}-macos-aarch64.zip"
+          sha256sum Silentium-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/Silentium-*.zip dist/SHA256SUMS.txt \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${{ needs.verify.outputs.version }}" \
+            --notes-file dist/notes.md \
+            --verify-tag

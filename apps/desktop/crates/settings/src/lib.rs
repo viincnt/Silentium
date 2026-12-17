@@ -3,6 +3,7 @@
 //! - `appearance`: the look of the window: theme, font, language, transparency
 //! - `profiles`: how a tab starts its shell
 //! - `terminal`: how the terminal behaves in every tab: its scrollback
+//! - `updates`: whether to look for a newer release
 //! - `keybindings`: the keyboard shortcuts the user changed
 //!
 //! The settings are one TOML file, `settings.toml`, in the config directory.
@@ -14,6 +15,7 @@ pub mod appearance;
 pub mod keybindings;
 pub mod profiles;
 pub mod terminal;
+pub mod updates;
 
 use std::{fs, path::Path};
 
@@ -23,6 +25,7 @@ pub use appearance::Appearance;
 pub use keybindings::Keybindings;
 pub use profiles::{EnvVar, Profile, Profiles};
 pub use terminal::Terminal;
+pub use updates::Updates;
 
 #[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -31,6 +34,7 @@ pub struct Settings {
     pub profiles: Profiles,
     pub terminal: Terminal,
     pub keybindings: Keybindings,
+    pub updates: Updates,
 }
 
 impl Settings {

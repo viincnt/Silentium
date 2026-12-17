@@ -10,14 +10,14 @@ use gpui::{
 };
 use lucide_static_svg::Icon;
 
-use super::form::{button_with, handler, note, section_with};
+use super::form::{button_with, handler, note, section};
 use crate::{
     app::Silentium,
-    shortcuts::{self, ALL, Shortcut},
+    shortcuts::{self, ALL, Group, Shortcut},
 };
 use i18n::{Msg, t};
 use theme::ui;
-use ui::icon_button;
+use ui::{icon_button, keycaps};
 
 pub(crate) struct ShortcutsUi {
     /// The shortcut waiting for its new keys.
@@ -123,7 +123,17 @@ impl Silentium {
                 cx,
             )
         });
-        let rows = ALL.iter().map(|s| self.shortcut_row(s, cx)).collect();
+        let groups: Vec<AnyElement> = Group::ALL
+            .into_iter()
+            .map(|group| {
+                let rows = ALL
+                    .iter()
+                    .filter(|s| s.group == group)
+                    .map(|s| self.shortcut_row(s, cx))
+                    .collect();
+                section(t(group.title()), rows)
+            })
+            .collect();
         let problem = self.shortcuts_ui.problem;
         let colors = ui();
         div()
@@ -134,8 +144,9 @@ impl Silentium {
             }))
             .flex()
             .flex_col()
-            .gap_3()
-            .child(section_with(t(Msg::Shortcuts), reset_all, rows))
+            .gap_6()
+            .children(reset_all.map(|b| div().flex().justify_end().child(b)))
+            .children(groups)
             .child(match problem {
                 Some(msg) => div()
                     .px_1()
@@ -154,24 +165,40 @@ impl Silentium {
         let recording = self.shortcuts_ui.recording == Some(id);
         let changed = shortcut.is_changed(&self.settings.keybindings);
         let keys = shortcut.keys(&self.settings.keybindings);
-        let label = if recording {
-            t(Msg::PressKeys).to_owned()
+        let faint = |text: &'static str| {
+            div()
+                .text_sm()
+                .text_color(rgb(if recording {
+                    colors.accent
+                } else {
+                    colors.muted
+                }))
+                .child(text)
+                .into_any_element()
+        };
+        let shown = if recording {
+            faint(t(Msg::PressKeys))
         } else if keys.is_empty() {
-            t(Msg::NoShortcut).to_owned()
+            faint(t(Msg::NoShortcut))
         } else {
-            keys.iter()
-                .map(|k| shortcuts::display(k))
-                .collect::<Vec<_>>()
-                .join("  ")
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .children(keys.iter().enumerate().flat_map(|(ix, k)| {
+                    let or = (ix > 0).then(|| faint(t(Msg::Or)));
+                    or.into_iter().chain([keycaps(shortcuts::caps(k))])
+                }))
+                .into_any_element()
         };
         let chip = div()
             .id(SharedString::from(format!("shortcut-{id}")))
-            .min_w(px(96.))
-            .h(px(28.))
+            .min_w(px(120.))
+            .h(px(34.))
             .px_3()
             .flex()
             .items_center()
-            .justify_center()
+            .justify_end()
             .rounded_lg()
             .border_1()
             .border_color(rgb(if recording {
@@ -180,16 +207,10 @@ impl Silentium {
                 colors.border
             }))
             .bg(rgb(colors.bg))
-            .text_sm()
             .cursor_pointer()
-            .text_color(rgb(if recording || !keys.is_empty() {
-                colors.text
-            } else {
-                colors.muted
-            }))
             .hover(|s| s.bg(rgb(colors.hover)))
             .on_click(cx.listener(move |this, _, window, cx| this.start_recording(id, window, cx)))
-            .child(label);
+            .child(shown);
         let reset = changed.then(|| {
             icon_button(format!("shortcut-reset-{id}"), Icon::RotateCcw, 26., 14.).on_click(
                 cx.listener(move |this, _, _, cx| {
@@ -199,7 +220,7 @@ impl Silentium {
         });
         div()
             .px_4()
-            .py(px(10.))
+            .min_h(px(52.))
             .flex()
             .items_center()
             .justify_between()

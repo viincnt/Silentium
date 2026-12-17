@@ -15,6 +15,7 @@ use theme::set_look;
 
 fn main() {
     Application::new().with_assets(Assets).run(|cx: &mut App| {
+        updater::install::cleanup();
         theme::load_fonts(cx);
         let settings = Settings::load();
         i18n::set_language(&settings.appearance.language);
@@ -29,8 +30,12 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
                     title: Some("Silentium".into()),
-                    appears_transparent: true,
-                    traffic_light_position: Some(point(px(14.), px(14.))),
+                    // Only macOS lets the app draw under its title bar (and
+                    // keeps its traffic lights there); elsewhere the system's
+                    // bar stays, with the window's own buttons.
+                    appears_transparent: cfg!(target_os = "macos"),
+                    traffic_light_position: cfg!(target_os = "macos")
+                        .then(|| point(px(14.), px(14.))),
                 }),
                 window_background: background,
                 // On macOS the title bar moves the window itself; see `titlebar::window_drag`.

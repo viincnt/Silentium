@@ -29,7 +29,8 @@ impl Silentium {
             .flex()
             .items_end()
             .gap_2()
-            .pl(px(96.)) // room for the macOS traffic lights
+            // Room for the macOS traffic lights.
+            .pl(px(if cfg!(target_os = "macos") { 96. } else { 8. }))
             .pr_3()
             .border_b_1()
             .border_color(rgb(ui().border))

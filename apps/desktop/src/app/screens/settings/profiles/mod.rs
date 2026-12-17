@@ -16,7 +16,7 @@ use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::
 use lucide_static_svg::Icon;
 
 use super::form::{
-    block, button_with, cards, handler, header_action, note, section, setting_inline,
+    block, button_with, cards, handler, header_action, note, section, setting_icon, setting_inline,
 };
 use crate::app::Silentium;
 use i18n::{Msg, t};
@@ -126,7 +126,8 @@ impl Silentium {
         );
         section(
             t(Msg::Terminal),
-            vec![setting_inline(
+            vec![setting_icon(
+                Icon::ListOrdered,
                 t(Msg::Scrollback),
                 t(Msg::ScrollbackBlurb),
                 lines,

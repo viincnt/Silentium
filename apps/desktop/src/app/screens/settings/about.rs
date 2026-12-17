@@ -5,12 +5,37 @@ use std::{process::Command, sync::OnceLock};
 use gpui::{AnyElement, FontWeight, div, img, prelude::*, px, rgb};
 use lucide_static_svg::Icon;
 
-use super::form::{row, section};
+use super::form::{note, row, section, setting_icon};
 use crate::app::{SITE_URL, VERSION};
 use assets::APP_ICON;
 use i18n::{Msg, t};
 use theme::ui;
 use ui::icon;
+
+fn open_button(id: &'static str, url: String) -> AnyElement {
+    div()
+        .id(id)
+        .h(px(30.))
+        .px_3()
+        .gap_2()
+        .flex()
+        .items_center()
+        .rounded_lg()
+        .border_1()
+        .border_color(rgb(ui().border))
+        .bg(rgb(ui().bg))
+        .text_sm()
+        .cursor_pointer()
+        .hover(|s| s.bg(rgb(ui().hover)))
+        .on_click(move |_, _, cx| cx.open_url(&url))
+        .child(
+            icon(Icon::ExternalLink)
+                .size(px(14.))
+                .text_color(rgb(ui().text)),
+        )
+        .child(t(Msg::Open))
+        .into_any_element()
+}
 
 fn link_row(
     id: &'static str,
@@ -19,41 +44,7 @@ fn link_row(
     glyph: Icon,
     url: String,
 ) -> AnyElement {
-    div()
-        .px_4()
-        .py_3()
-        .flex()
-        .items_center()
-        .justify_between()
-        .gap_4()
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(3.))
-                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(title))
-                .child(div().text_xs().text_color(rgb(ui().muted)).child(detail)),
-        )
-        .child(
-            div()
-                .id(id)
-                .h(px(30.))
-                .px_3()
-                .gap_2()
-                .flex()
-                .items_center()
-                .rounded_lg()
-                .border_1()
-                .border_color(rgb(ui().border))
-                .bg(rgb(ui().bg))
-                .text_sm()
-                .cursor_pointer()
-                .hover(|s| s.bg(rgb(ui().hover)))
-                .on_click(move |_, _, cx| cx.open_url(&url))
-                .child(icon(glyph).size(px(15.)).text_color(rgb(ui().text)))
-                .child(t(Msg::Open)),
-        )
-        .into_any_element()
+    setting_icon(glyph, title, detail, open_button(id, url))
 }
 
 /// The macOS version, asked once: it is a process spawn.
@@ -73,7 +64,7 @@ fn os_name() -> &'static str {
     })
 }
 
-pub fn about() -> AnyElement {
+pub fn about(updates: AnyElement) -> AnyElement {
     div()
         .flex()
         .flex_col()
@@ -81,10 +72,15 @@ pub fn about() -> AnyElement {
         // Identity.
         .child(
             div()
+                .p_5()
                 .flex()
                 .items_center()
-                .gap_4()
-                .child(img(APP_ICON).size(px(72.)).flex_none().rounded_xl())
+                .gap_5()
+                .rounded_xl()
+                .border_1()
+                .border_color(rgb(ui().border))
+                .bg(rgb(ui().card))
+                .child(img(APP_ICON).size(px(80.)).flex_none().rounded_xl())
                 .child(
                     div()
                         .flex()
@@ -92,24 +88,31 @@ pub fn about() -> AnyElement {
                         .gap_1()
                         .child(
                             div()
-                                .text_xl()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .child("Silentium"),
+                                .flex()
+                                .items_baseline()
+                                .gap_2()
+                                .child(
+                                    div()
+                                        .text_xl()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .child("Silentium"),
+                                )
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .text_color(rgb(ui().muted))
+                                        .child(format!("{} {VERSION}", t(Msg::Version))),
+                                ),
                         )
                         .child(
                             div()
                                 .text_sm()
                                 .text_color(rgb(ui().muted))
                                 .child(t(Msg::Tagline)),
-                        )
-                        .child(
-                            div()
-                                .text_xs()
-                                .text_color(rgb(ui().muted))
-                                .child(format!("{} {VERSION}", t(Msg::Version))),
                         ),
                 ),
         )
+        .child(updates)
         .child(section(
             t(Msg::SystemInformation),
             vec![
@@ -135,6 +138,20 @@ pub fn about() -> AnyElement {
                     format!("{SITE_URL}/changelog"),
                 ),
             ],
+        ))
+        .child(section(
+            t(Msg::Credits),
+            std::iter::once(note(t(Msg::CreditsBlurb)))
+                .chain(theme::classic::CREDITS.iter().map(|c| {
+                    link_row(
+                        c.project,
+                        c.project,
+                        c.author,
+                        Icon::Palette,
+                        c.url.to_owned(),
+                    )
+                }))
+                .collect(),
         ))
         .child(
             div()

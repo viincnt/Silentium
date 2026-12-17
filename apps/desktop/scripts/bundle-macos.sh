@@ -3,6 +3,11 @@
 #
 #   scripts/bundle-macos.sh            builds target/release/bundle/Silentium.app
 #   scripts/bundle-macos.sh --install  ...and copies it to /Applications
+#   scripts/bundle-macos.sh --zip      ...and zips it as the updater expects:
+#                                      Silentium-<version>-macos-<arch>.zip
+#
+# TARGET=x86_64-apple-darwin builds for that target instead of this machine's
+# (the app and the zip then come out of target/<target>/release).
 #
 # Everything the app draws (fonts, icons) is embedded in the binary, so the
 # bundle is the binary, its Info.plist and the icon. It is signed ad hoc: it
@@ -13,13 +18,23 @@ set -eu
 cd "$(dirname "$0")/.."
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
-app=target/release/bundle/Silentium.app
 
-cargo build --release
+target="${TARGET:-}"
+if [ -n "$target" ]; then
+  out="target/$target/release"
+  cargo build --release --target "$target"
+  arch="${target%%-*}"
+else
+  out="target/release"
+  cargo build --release
+  arch=$(uname -m)
+  [ "$arch" = "arm64" ] && arch=aarch64
+fi
+app="$out/bundle/Silentium.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp target/release/silentium "$app/Contents/MacOS/silentium"
+cp "$out/silentium" "$app/Contents/MacOS/silentium"
 cp ../../packages/brand/icon/Silentium.icns "$app/Contents/Resources/Silentium.icns"
 
 cat > "$app/Contents/Info.plist" <<EOF
@@ -32,7 +47,7 @@ cat > "$app/Contents/Info.plist" <<EOF
   <key>CFBundleDisplayName</key>
   <string>Silentium</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.viincnt.silentium</string>
+  <string>com.viincnt.silentium</string>
   <key>CFBundleExecutable</key>
   <string>silentium</string>
   <key>CFBundleIconFile</key>
@@ -59,6 +74,14 @@ EOF
 
 codesign --force --sign - "$app"
 echo "built $app ($version)"
+
+if [ "${1:-}" = "--zip" ]; then
+  zip="$out/bundle/Silentium-$version-macos-$arch.zip"
+  rm -f "$zip"
+  # ditto keeps the signature and the bundle's structure, which `zip` may not.
+  ditto -c -k --keepParent "$app" "$zip"
+  echo "zipped $zip"
+fi
 
 if [ "${1:-}" = "--install" ]; then
   rm -rf /Applications/Silentium.app

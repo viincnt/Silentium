@@ -5,7 +5,7 @@ import { repo } from "../_lib/content";
 export const metadata: Metadata = {
   title: "Privacy Policy · Silentium",
   description:
-    "Silentium collects nothing. No data, no telemetry, no tracking.",
+    "Silentium collects nothing. No data, no telemetry, no tracking. One optional update check.",
 };
 
 export default function PrivacyPage() {
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy Policy"
       lead="Silentium collects no data about you. None."
-      updated="December 4, 2026"
+      updated="December 17, 2026"
     >
       <Section title="What Silentium does not do">
         <List>
@@ -26,11 +26,23 @@ export default function PrivacyPage() {
             No advertising, and no sharing or selling of data, because there is
             no data.
           </li>
-          <li>
-            No network connections of its own. The app does not phone home and
-            does not check for updates by itself.
-          </li>
+          <li>No phoning home: the only request is the update check below.</li>
         </List>
+      </Section>
+      <Section title="The update check">
+        <p>
+          When it starts, Silentium asks GitHub for the latest release of its
+          repository (one request to <code>api.github.com</code>). The only
+          thing it sends is its version, in the user agent, and what GitHub sees
+          of any request, such as your IP address. Nothing about you or your
+          machine is added. You can turn this off in Settings → About; the check
+          you start yourself with the button still works.
+        </p>
+        <p>
+          Installing an update downloads a file from the same release on GitHub
+          and checks it against the checksums published with it. This only
+          happens when you press the button.
+        </p>
       </Section>
       <Section title="What it does on your machine">
         <p>

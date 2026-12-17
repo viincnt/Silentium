@@ -112,10 +112,25 @@ impl Look {
         }
     }
 
+    /// The share of what the slider takes away that a blurred window keeps.
+    const BLUR_TINT: f32 = 0.4;
+
     /// The color of the window's background, with the opacity applied.
     pub fn backdrop(&self) -> gpui::Hsla {
         let color: gpui::Hsla = gpui::rgb(self.ui.bg).into();
-        color.opacity(self.opacity)
+        color.opacity(self.alpha())
+    }
+
+    /// How much of the window's color covers what is behind it. The blur is
+    /// the system's plain blur, with none of the dark tint of an acrylic
+    /// material, so a bright wallpaper would shine through as pale grey:
+    /// when blurred, the color keeps part of what the slider takes away.
+    pub fn alpha(&self) -> f32 {
+        if self.translucent() && self.blur {
+            self.opacity + (1. - self.opacity) * Self::BLUR_TINT
+        } else {
+            self.opacity
+        }
     }
 
     /// What the window is made of: solid, or see-through (and blurred).

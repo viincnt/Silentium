@@ -10,8 +10,8 @@ use settings::Keybindings;
 
 use crate::{
     app::{
-        CloseTab, Hide, HideOthers, NewTab, NextTab, OpenAbout, OpenDocs, OpenSettings, PrevTab,
-        Quit, SITE_URL,
+        CheckUpdates, CloseTab, Hide, HideOthers, NewTab, NextTab, OpenAbout, OpenDocs,
+        OpenSettings, PrevTab, Quit, SITE_URL,
     },
     shortcuts,
 };
@@ -33,6 +33,7 @@ pub fn set_menus(cx: &mut App) {
             name: "Silentium".into(),
             items: vec![
                 MenuItem::action(t(Msg::KeyOpenAbout), OpenAbout),
+                MenuItem::action(format!("{}…", t(Msg::CheckForUpdates)), CheckUpdates),
                 MenuItem::separator(),
                 MenuItem::action(format!("{}…", t(Msg::Settings)), OpenSettings),
                 MenuItem::separator(),
