@@ -2,7 +2,7 @@ name: CI
 
 # A release bump is checked the way a release is
 # built: the desktop app on macOS (formatting, lints, tests) and on Windows
-# (that it compiles), and the website (versions, lint, types, build).
+# (that it compiles).
 
 # It runs when a push to main raises the version (the files a release bump
 # touches), and by hand from the Actions tab.
@@ -90,30 +90,3 @@ jobs:
       - name: Tests (not blocking yet)
         continue-on-error: true
         run: cargo test --workspace
-
-  website:
-    name: Website
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Versions agree
-        run: pnpm check:versions
-
-      - name: Lint
-        run: pnpm --filter website lint
-
-      - name: Types
-        run: pnpm --filter website types:check
-
-      - name: Build
-        run: pnpm build:website

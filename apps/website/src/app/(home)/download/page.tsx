@@ -17,8 +17,7 @@ const platforms = [
   {
     name: "macOS",
     Icon: AppleLogoIcon,
-    needs:
-      "macOS 13 or later, Apple silicon.",
+    needs: "macOS 13 or later, Apple silicon.",
     window: "zsh — macOS",
     install: installCommands.macos,
     uninstall: installCommands.macosUninstall,

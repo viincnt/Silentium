@@ -1,0 +1,59 @@
+name: Website
+
+# The site is checked when a change touches it (or the brand package it reads
+# its version and changelog from), on main and on pull requests.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/website/**
+      - packages/brand/**
+      - CHANGELOG.md
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/website.yml
+  pull_request:
+    paths:
+      - apps/website/**
+      - packages/brand/**
+      - CHANGELOG.md
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/website.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Versions agree
+        run: pnpm check:versions
+
+      - name: Lint
+        run: pnpm --filter website lint
+
+      - name: Types
+        run: pnpm --filter website types:check
+
+      - name: Build
+        run: pnpm build:website
