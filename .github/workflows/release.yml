@@ -75,7 +75,10 @@ jobs:
       matrix:
         include:
           - name: macOS (Apple silicon)
-            os: macos-latest
+            # GitHub's own runner, unless the repository variable MAC_RUNNER
+            # names another (a Mac of the owner's, registered with that
+            # label) for the days the hosted ones are not to be had.
+            os: ${{ vars.MAC_RUNNER || 'macos-latest' }}
             experimental: false
             test: true
             command: sh scripts/bundle-macos.sh --zip
