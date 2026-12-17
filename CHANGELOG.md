@@ -42,7 +42,7 @@ published too, but have not been run by a person yet.
 - CI and releases on GitHub Actions. Every push and pull request checks the
   desktop app on macOS (formatting, Clippy without warnings, tests, building
   the bundle), that it compiles on Windows, and the website (versions, lint,
-  types, build). Pushing a tag like `v1.0.0` builds the Apple silicon, Intel
+  types, build). Pushing a tag like `v1.0.0` builds the Apple silicon
   and Windows zips, writes `SHA256SUMS.txt` and publishes the release with
   these notes, after checking the tag, `Cargo.toml`, the package files and the
   changelog agree on the version. Run by hand it builds and publishes nothing.

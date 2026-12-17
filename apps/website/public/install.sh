@@ -99,8 +99,7 @@ fi
 
 case $(uname -m) in
   arm64 | aarch64) arch=aarch64 ;;
-  x86_64) arch=x86_64 ;;
-  *) die "Unsupported processor: $(uname -m)" ;;
+  *) die "Silentium for macOS needs an Apple silicon Mac (this one is $(uname -m))." ;;
 esac
 
 command -v curl >/dev/null 2>&1 || die "curl is required."

@@ -177,7 +177,7 @@ apps/desktop/
 - **Windows**: `cargo check --workspace --all-targets` must pass; the tests run too, but do not block yet.
 - **Website**: versions in sync, Biome, types and the build.
 
-`.github/workflows/release.yml` runs when a tag like `v1.0.0` is pushed (or by hand, which builds everything and publishes nothing). It first checks that the tag, `Cargo.toml`, the package files and `CHANGELOG.md` name the same version, then builds the Apple silicon, Intel and Windows zips, writes `SHA256SUMS.txt` and creates the GitHub release with the changelog section as its notes. The Apple silicon build is required; the Intel and Windows builds may fail without stopping the release. The updater looks for exactly those file names, so renaming them breaks updates.
+`.github/workflows/release.yml` runs when a tag like `v1.0.0` is pushed (or by hand, which builds everything and publishes nothing). It first checks that the tag, `Cargo.toml`, the package files and `CHANGELOG.md` name the same version, then builds the Apple silicon and Windows zips, writes `SHA256SUMS.txt` and creates the GitHub release with the changelog section as its notes. The Apple silicon build is required; the Windows build may fail without stopping the release. The updater looks for exactly those file names, so renaming them breaks updates.
 
 To cut a release: bring the version up in `apps/desktop/Cargo.toml`, the three `package.json` files and the README, write the changelog section, run `pnpm check:versions`, merge, and push the tag.
 

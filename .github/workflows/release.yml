@@ -4,7 +4,6 @@ name: Release
 # publishes a GitHub release with the files the app's updater looks for:
 #
 #   Silentium-<version>-macos-aarch64.zip
-#   Silentium-<version>-macos-x86_64.zip
 #   Silentium-<version>-windows-x86_64.zip
 #   SHA256SUMS.txt
 #
@@ -71,13 +70,6 @@ jobs:
             test: true
             command: sh scripts/bundle-macos.sh --zip
             files: apps/desktop/target/release/bundle/*.zip
-          - name: macOS (Intel)
-            os: macos-latest
-            experimental: true
-            test: false
-            target: x86_64-apple-darwin
-            command: TARGET=x86_64-apple-darwin sh scripts/bundle-macos.sh --zip
-            files: apps/desktop/target/x86_64-apple-darwin/release/bundle/*.zip
           - name: Windows
             os: windows-latest
             experimental: true
@@ -109,8 +101,7 @@ jobs:
           xcrun metal --version
 
       - name: Test
-        # The Intel build is the same code as the Apple silicon one, and the
-        # Windows tests are run (and not blocking) by CI.
+        # The Windows tests are run (and not blocking) by CI.
         if: matrix.test
         run: cargo test --workspace
 
