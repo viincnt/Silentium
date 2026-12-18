@@ -61,6 +61,10 @@ pub struct TerminalView {
     program_name: String,
     /// What normal mode keeps, when it is on.
     pub(super) normal: Option<Normal>,
+    /// Which keys run which command of normal mode.
+    pub(super) keymap: crate::input::Keymap,
+    /// How long the last snapshot of the grid took, for the frame counter.
+    pub(super) grid_time: std::cell::Cell<Duration>,
 }
 
 impl TerminalView {
@@ -117,6 +121,8 @@ impl TerminalView {
             link_hover: None,
             program_name: launch.program_name(),
             normal: None,
+            keymap: crate::input::Keymap::new(|_| None),
+            grid_time: std::cell::Cell::new(Duration::ZERO),
         }
     }
 
@@ -124,6 +130,11 @@ impl TerminalView {
     pub fn set_scrollback(&mut self, lines: usize, cx: &mut Context<Self>) {
         self.session.set_scrollback(lines);
         cx.notify();
+    }
+
+    /// What the last snapshot of the grid took.
+    pub fn grid_time(&self) -> Duration {
+        self.grid_time.get()
     }
 
     /// The name of the program that started in this terminal.
@@ -174,6 +185,7 @@ impl Render for TerminalView {
             .child(self.grid())
             .child(self.input_method(cx))
             .child(self.scrollbar(cx))
+            .children(self.help_view())
             .children(self.normal_bar())
     }
 }

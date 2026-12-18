@@ -1,17 +1,4 @@
-use alacritty_terminal::vi_mode::ViMotion;
-
-use super::keys::{labels, literal_pattern, motion_of};
-
-#[test]
-fn the_keys_of_vi_make_the_motions_of_vi() {
-    assert_eq!(motion_of('j'), Some(ViMotion::Down));
-    assert_eq!(motion_of('k'), Some(ViMotion::Up));
-    assert_eq!(motion_of('w'), Some(ViMotion::SemanticRight));
-    assert_eq!(motion_of('W'), Some(ViMotion::WordRight));
-    assert_eq!(motion_of('0'), Some(ViMotion::First));
-    assert_eq!(motion_of('$'), Some(ViMotion::Last));
-    assert_eq!(motion_of('x'), None);
-}
+use super::keys::{labels, literal_pattern};
 
 #[test]
 fn hint_names_are_as_short_as_they_can_be_and_none_starts_another() {
@@ -180,5 +167,120 @@ mod emulator {
         let text = term.selection_to_string().unwrap();
         assert!(text.starts_with("second line"), "{text:?}");
         let _ = Line(0);
+    }
+}
+
+mod keymap {
+    use super::super::{
+        commands::{Cmd, NORMAL_COMMANDS},
+        keymap::{Keymap, Lookup, parse_sequence, sequence_caps, sequences_clash, token},
+        keys::Press,
+    };
+
+    fn defaults() -> Keymap {
+        Keymap::new(|_| None)
+    }
+
+    fn typed(text: &str) -> Vec<String> {
+        parse_sequence(text)
+    }
+
+    #[test]
+    fn a_sequence_is_split_into_characters_and_named_keys() {
+        assert_eq!(parse_sequence("gg"), ["g", "g"]);
+        assert_eq!(parse_sequence("<c-d>"), ["<c-d>"]);
+        assert_eq!(parse_sequence("g<esc>x"), ["g", "<esc>", "x"]);
+        assert_eq!(parse_sequence("<"), ["<"]);
+        assert_eq!(parse_sequence("<>"), ["<", ">"]);
+        assert_eq!(parse_sequence("a<b"), ["a", "<", "b"]);
+    }
+
+    #[test]
+    fn keys_make_tokens_the_same_way_a_sequence_spells_them() {
+        assert_eq!(token(&Press::Char('G')).as_deref(), Some("G"));
+        assert_eq!(token(&Press::Char(' ')).as_deref(), Some("<space>"));
+        assert_eq!(token(&Press::Ctrl('d')).as_deref(), Some("<c-d>"));
+        assert_eq!(
+            token(&Press::Named("escape".into())).as_deref(),
+            Some("<esc>")
+        );
+        assert_eq!(token(&Press::Named("f1".into())).as_deref(), Some("<f1>"));
+        assert_eq!(
+            token(&Press::Named("pagedown".into())).as_deref(),
+            Some("<pagedown>")
+        );
+        assert_eq!(token(&Press::Named("shift".into())), None);
+    }
+
+    #[test]
+    fn the_defaults_run_what_they_say() {
+        let map = defaults();
+        assert_eq!(map.lookup(&typed("j"), false), Lookup::Run(Cmd::Down));
+        assert_eq!(map.lookup(&typed("<down>"), false), Lookup::Run(Cmd::Down));
+        assert_eq!(
+            map.lookup(&typed("<c-d>"), false),
+            Lookup::Run(Cmd::HalfDown)
+        );
+        assert_eq!(map.lookup(&typed("g"), false), Lookup::Pending);
+        assert_eq!(map.lookup(&typed("gg"), false), Lookup::Run(Cmd::Top));
+        assert_eq!(map.lookup(&typed("gx"), false), Lookup::Nothing);
+        assert_eq!(map.lookup(&typed("yf"), false), Lookup::Run(Cmd::HintsCopy));
+        assert_eq!(map.lookup(&typed("q"), false), Lookup::Nothing);
+    }
+
+    #[test]
+    fn y_copies_the_selection_while_selecting_and_starts_yy_otherwise() {
+        let map = defaults();
+        assert_eq!(map.lookup(&typed("y"), true), Lookup::Run(Cmd::Yank));
+        assert_eq!(map.lookup(&typed("y"), false), Lookup::Pending);
+        assert_eq!(map.lookup(&typed("yy"), false), Lookup::Run(Cmd::YankLine));
+    }
+
+    #[test]
+    fn what_the_user_changed_replaces_the_defaults_of_that_command_only() {
+        let map = Keymap::new(|id| (id == "down").then(|| vec!["x".to_owned()]));
+        assert_eq!(map.lookup(&typed("x"), false), Lookup::Run(Cmd::Down));
+        assert_eq!(map.lookup(&typed("j"), false), Lookup::Nothing);
+        assert_eq!(map.lookup(&typed("k"), false), Lookup::Run(Cmd::Up));
+        assert_eq!(map.sequences_of(Cmd::Down), ["x"]);
+        assert_eq!(map.sequences_of(Cmd::HalfDown), ["d", "<c-d>"]);
+    }
+
+    #[test]
+    fn no_default_hides_another_and_every_command_has_a_key() {
+        let mut seen: Vec<(&str, &str)> = Vec::new();
+        for command in &NORMAL_COMMANDS {
+            assert!(!command.defaults.is_empty(), "{} has no key", command.id);
+            for key in command.defaults {
+                for (other_id, other) in &seen {
+                    let other_command = NORMAL_COMMANDS.iter().find(|c| c.id == *other_id).unwrap();
+                    assert!(
+                        !command.clashes(key, other_command, other),
+                        "{} ({key}) clashes with {other_id} ({other})",
+                        command.id
+                    );
+                }
+                seen.push((command.id, key));
+            }
+        }
+        let mut ids: Vec<_> = NORMAL_COMMANDS.iter().map(|c| c.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), NORMAL_COMMANDS.len(), "ids are unique");
+    }
+
+    #[test]
+    fn two_sequences_clash_when_one_starts_the_other() {
+        assert!(sequences_clash("g", "gg"));
+        assert!(sequences_clash("gg", "gg"));
+        assert!(!sequences_clash("gg", "gh"));
+        assert!(!sequences_clash("<c-d>", "d"));
+    }
+
+    #[test]
+    fn caps_show_each_key_of_a_sequence() {
+        assert_eq!(sequence_caps("gg"), ["g", "g"]);
+        assert_eq!(sequence_caps("<c-d>"), ["\u{2303}", "D"]);
+        assert_eq!(sequence_caps("<esc>"), ["\u{238b}"]);
     }
 }

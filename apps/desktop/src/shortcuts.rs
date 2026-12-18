@@ -12,7 +12,7 @@ use settings::Keybindings;
 use crate::{
     app::{
         CloseTab, Hide, HideOthers, NewTab, NextTab, OpenAbout, OpenDocs, OpenSettings, PrevTab,
-        Quit, ToggleNormalMode,
+        Quit, ToggleDebugHud, ToggleNormalMode,
     },
     menubar,
 };
@@ -60,7 +60,7 @@ macro_rules! shortcut {
     };
 }
 
-pub static ALL: [Shortcut; 11] = [
+pub static ALL: [Shortcut; 12] = [
     shortcut!("new_tab", Group::Tabs, Msg::KeyNewTab, ["cmd-t"], NewTab),
     shortcut!(
         "close_tab",
@@ -89,6 +89,13 @@ pub static ALL: [Shortcut; 11] = [
         Msg::KeyNormalMode,
         ["ctrl-shift-space"],
         ToggleNormalMode
+    ),
+    shortcut!(
+        "debug_hud",
+        Group::Terminal,
+        Msg::KeyDebugHud,
+        ["ctrl-alt-f"],
+        ToggleDebugHud
     ),
     shortcut!(
         "settings",

@@ -1,9 +1,20 @@
 //! Searching what is on the screen and in its history: `/` forward, `?`
 //! backward, `n` and `N` for the next and the one before.
 
+use alacritty_terminal::{
+    grid::Dimensions,
+    index::{Boundary, Column, Line, Point},
+    term::search::{Match, RegexSearch},
+};
 use gpui::Context;
 
-use super::{keys::Press, ops};
+use super::{
+    keys::{Press, literal_pattern},
+    ops,
+};
+
+/// How many matches are marked at most; a screen cannot have more use of.
+const MAX_MARKED: usize = 500;
 use crate::view::TerminalView;
 
 /// What is being typed after `/` or `?`.
@@ -13,6 +24,37 @@ pub(crate) struct Prompt {
 }
 
 impl TerminalView {
+    /// The matches of the last search that are on screen, while they are
+    /// marked.
+    pub(crate) fn search_matches(&self) -> Vec<Match> {
+        let Some(normal) = self.normal.as_ref().filter(|n| n.highlight) else {
+            return Vec::new();
+        };
+        let Some((text, _)) = &normal.last_search else {
+            return Vec::new();
+        };
+        let Ok(mut regex) = RegexSearch::new(&literal_pattern(text)) else {
+            return Vec::new();
+        };
+        let term = self.session.term.lock();
+        let top = Line(-(term.grid().display_offset() as i32));
+        let end = Point::new(top + (term.screen_lines() as i32 - 1), term.last_column());
+        let mut found = Vec::new();
+        let mut from = Point::new(top, Column(0));
+        while found.len() < MAX_MARKED {
+            let Some(hit) = term.regex_search_right(&mut regex, from, end) else {
+                break;
+            };
+            let next = hit.end().add(&*term, Boundary::None, 1);
+            found.push(hit);
+            if next > end || next <= from {
+                break;
+            }
+            from = next;
+        }
+        found
+    }
+
     pub(super) fn open_prompt(&mut self, forward: bool) {
         if let Some(normal) = self.normal.as_mut() {
             normal.prompt = Some(Prompt {
@@ -68,11 +110,9 @@ impl TerminalView {
     fn find(&mut self, text: &str, forward: bool, _: &mut Context<Self>) {
         let visual = self.normal.as_ref().is_some_and(|n| n.visual.is_some());
         let found = ops::find(&mut self.session.term.lock(), text, forward, !visual);
-        if found
-            && !visual
-            && let Some(normal) = self.normal.as_mut()
-        {
-            normal.match_selected = true;
+        if let Some(normal) = self.normal.as_mut() {
+            normal.highlight |= found;
+            normal.match_selected |= found && !visual;
         }
     }
 }

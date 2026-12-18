@@ -14,3 +14,7 @@ mod normal;
 
 pub(super) use mouse::Link;
 pub(super) use normal::Normal;
+pub use normal::{
+    Cmd, Keymap, NORMAL_COMMANDS, NormalCommand, NormalGroup, normal_token, parse_sequence,
+    sequence_caps, sequences_clash,
+};

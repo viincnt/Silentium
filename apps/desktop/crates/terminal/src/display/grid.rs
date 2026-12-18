@@ -19,7 +19,9 @@ use theme::look;
 impl TerminalView {
     /// The whole grid as a single element.
     pub(crate) fn grid(&self) -> GridElement {
+        let started = std::time::Instant::now();
         let (rows, hollow_cursor) = self.snapshot();
+        self.grid_time.set(started.elapsed());
         GridElement {
             rows,
             hollow_cursor,

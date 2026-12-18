@@ -41,3 +41,11 @@ A number before a motion repeats it: `5j` is five lines down.
 ## Links
 
 `f` puts a short name of letters on every `http` and `https` address on screen. Type the name and the link opens in your browser. `F`, or `yf`, copies the address instead. `Esc` cancels.
+
+## Marks, pasting and help
+
+`m` and a letter remember where the cursor is; `'` and the letter goes back. `p` pastes the clipboard into the shell and leaves normal mode. `F1` or `g?` lists every key in use. After a search, every match on screen is marked until you press `Esc`.
+
+## Changing the keys
+
+Settings → Shortcuts has a *Normal mode* tab with every command. Click one, type its keys (up to three, like `gg` or `Ctrl+D`) and wait a moment. Keys that another command uses, or starts with, are refused. *Reset all* brings the defaults back. The changes are kept in `settings.toml` under `[normal_keys]`.

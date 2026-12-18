@@ -33,8 +33,7 @@ impl TerminalView {
             format!("{what} {}", hints.typed().to_uppercase())
         } else {
             let count = normal.count.map(|n| n.to_string()).unwrap_or_default();
-            let pending = normal.pending.map(String::from).unwrap_or_default();
-            format!("{count}{pending}")
+            format!("{count}{}", normal.typed.concat())
         };
         Some(
             div()

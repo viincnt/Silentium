@@ -12,4 +12,8 @@ mod input;
 mod view;
 
 pub use backend::Launch;
+pub use input::{
+    Cmd, Keymap, NORMAL_COMMANDS, NormalCommand, NormalGroup, normal_token, parse_sequence,
+    sequence_caps, sequences_clash,
+};
 pub use view::{TerminalEvent, TerminalView};

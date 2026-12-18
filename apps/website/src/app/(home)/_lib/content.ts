@@ -13,7 +13,7 @@ export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 export const changelog = "/changelog";
 /** What the release in the hero badge brought, in a few words. */
 export const releaseHeadline =
-  "Normal mode with vi and Vimium keys, and an update dialog";
+  "Editable normal-mode keys, a frame counter and marks";
 
 export const works = [
   "Your default shell in a PTY, started where you launched the app",

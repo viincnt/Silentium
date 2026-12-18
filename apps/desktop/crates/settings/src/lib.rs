@@ -5,6 +5,7 @@
 //! - `terminal`: how the terminal behaves in every tab: its scrollback
 //! - `updates`: whether to look for a newer release
 //! - `keybindings`: the keyboard shortcuts the user changed
+//! - `normal_keys`: the keys of normal mode the user changed
 //!
 //! The settings are one TOML file, `settings.toml`, in the config directory.
 //! A missing file, or a key missing from it, means the default; a file that
@@ -13,6 +14,7 @@
 
 pub mod appearance;
 pub mod keybindings;
+pub mod normal_keys;
 pub mod profiles;
 pub mod terminal;
 pub mod updates;
@@ -24,6 +26,7 @@ use serde::{Deserialize, Serialize};
 
 pub use appearance::Appearance;
 pub use keybindings::Keybindings;
+pub use normal_keys::NormalKeys;
 pub use profiles::{EnvVar, Profile, Profiles, default_args};
 pub use terminal::Terminal;
 pub use updates::Updates;
@@ -35,6 +38,7 @@ pub struct Settings {
     pub profiles: Profiles,
     pub terminal: Terminal,
     pub keybindings: Keybindings,
+    pub normal_keys: NormalKeys,
     pub updates: Updates,
 }
 

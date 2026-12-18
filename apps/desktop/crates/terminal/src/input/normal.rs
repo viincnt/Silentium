@@ -2,18 +2,29 @@
 //! history, search it, follow links and copy text, without the shell seeing a
 //! key. It is entered and left with a shortcut of the app, and with `i`.
 //!
-//! - `keys`: reading a key press, the motion each key makes, hint labels
+//! - `commands`: what there is to do, and the keys that do each thing at first
+//! - `keymap`: which key sequence runs which command, with the user's changes
+//! - `keys`: reading a key press, hint labels
+//! - `ops`: what the commands do to the emulator
 //! - `search`: the `/` and `?` prompt, and `n` and `N`
 //! - `hints`: `f`, links on screen named by letters
+//! - `marks`: `m` and `'`
+//! - `help`: the list of keys, shown on request
 //! - `bar`: what the mode says about itself, at the corner of the terminal
 //!
 //! The cursor, the motions and the selection are the emulator's own vi mode.
 
 mod bar;
+mod commands;
+mod help;
 mod hints;
+mod keymap;
 mod keys;
+mod marks;
 mod ops;
 mod search;
+
+use std::collections::HashMap;
 
 use alacritty_terminal::{
     grid::{Dimensions, Scroll},
@@ -24,33 +35,58 @@ use alacritty_terminal::{
 };
 use gpui::{Context, Keystroke};
 
+pub use commands::{Cmd, NORMAL_COMMANDS, NormalCommand, NormalGroup};
 pub(crate) use hints::Hints;
-use keys::{Press, motion_of, press};
+pub use keymap::{Keymap, normal_token, parse_sequence, sequence_caps, sequences_clash};
+use keymap::{Lookup, token};
+use keys::{Press, press};
 pub(crate) use search::Prompt;
 
 use crate::view::TerminalView;
 
+/// What the key after `m` or `'` is for.
+#[derive(Clone, Copy)]
+enum Awaiting {
+    SetMark,
+    JumpMark,
+}
+
 /// What normal mode keeps while it is on.
 #[derive(Default)]
 pub(crate) struct Normal {
-    /// A number typed before a motion: `5j`.
+    /// A number typed before a command: `5j`.
     count: Option<usize>,
-    /// The first key of a two-key command: the `g` of `gg`, the `y` of `yy`.
-    pending: Option<char>,
+    /// The keys of a sequence typed so far: the `g` of `gg`.
+    typed: Vec<String>,
+    /// A command waits for a letter.
+    awaiting: Option<Awaiting>,
     /// How text is being selected, when it is.
     pub(super) visual: Option<SelectionType>,
     /// The selection is a search match, and goes at the next key.
     match_selected: bool,
     /// The last thing searched for, and the way it went.
     last_search: Option<(String, bool)>,
+    /// Every match of it on screen is marked, until Esc.
+    pub(super) highlight: bool,
     pub(super) prompt: Option<Prompt>,
     pub(super) hints: Option<Hints>,
+    /// The list of keys is on screen.
+    pub(super) help: bool,
+    /// Places the user named: where they are counted from the top of the
+    /// history, and the column.
+    marks: HashMap<char, (i32, usize)>,
 }
 
 impl TerminalView {
     /// Whether normal mode is on.
     pub fn in_normal_mode(&self) -> bool {
         self.normal.is_some()
+    }
+
+    /// Puts `keymap` in use: which keys run which command.
+    pub fn set_normal_keymap(&mut self, keymap: Keymap, cx: &mut Context<Self>) {
+        self.keymap = keymap;
+        cx.notify();
     }
 
     /// Turns normal mode on, or off when it is on.
@@ -87,7 +123,10 @@ impl TerminalView {
         let Some(normal) = self.normal.as_mut() else {
             return;
         };
-        if normal.hints.is_some() {
+        if normal.help {
+            // Any key puts the list away.
+            normal.help = false;
+        } else if normal.hints.is_some() {
             self.hint_key(press, cx);
         } else if normal.prompt.is_some() {
             self.prompt_key(press, cx);
@@ -101,85 +140,134 @@ impl TerminalView {
         let Some(normal) = self.normal.as_mut() else {
             return;
         };
-        // A match found by a search is only shown until the next key.
+        // A match found by a search is only shown as selected until the next key.
         if std::mem::take(&mut normal.match_selected) && normal.visual.is_none() {
             self.session.term.lock().selection = None;
         }
         let Some(normal) = self.normal.as_mut() else {
             return;
         };
-        let count = normal.count.take();
-        let n = count.unwrap_or(1);
 
-        match press {
-            Press::Named(name) => match name.as_str() {
-                "escape" => self.cancel_or_leave(cx),
-                "left" => self.motion(ViMotion::Left, n),
-                "right" => self.motion(ViMotion::Right, n),
-                "up" => self.motion(ViMotion::Up, n),
-                "down" => self.motion(ViMotion::Down, n),
-                _ => {}
-            },
-            Press::Ctrl(c) => match c {
-                'd' => self.half_page(-1, n),
-                'u' => self.half_page(1, n),
-                'f' => self.page(-1, n),
-                'b' => self.page(1, n),
-                'v' => self.toggle_visual(SelectionType::Block),
-                _ => {}
-            },
-            Press::Char(c) => {
-                if let Some(first) = normal.pending.take() {
-                    return self.second_key(first, c, cx);
+        if let Some(waiting) = normal.awaiting.take() {
+            if let Press::Char(letter) = press
+                && letter.is_alphabetic()
+            {
+                match waiting {
+                    Awaiting::SetMark => self.set_mark(letter),
+                    Awaiting::JumpMark => self.jump_to_mark(letter),
                 }
-                match c {
-                    '1'..='9' => normal.count = Some(count.unwrap_or(0) * 10 + c as usize - 48),
-                    // `0` goes to the start of the line, unless it is part of a number.
-                    '0' if count.is_some() => normal.count = count.map(|n| n * 10),
-                    'g' | 'y' if c == 'y' && normal.visual.is_some() => self.yank(cx),
-                    'g' | 'y' => normal.pending = Some(c),
-                    'G' => self.go_to(false),
-                    'd' => self.half_page(-1, n),
-                    'u' => self.half_page(1, n),
-                    'v' => self.toggle_visual(SelectionType::Simple),
-                    'V' => self.toggle_visual(SelectionType::Lines),
-                    'f' => self.start_hints(false),
-                    'F' => self.start_hints(true),
-                    '/' => self.open_prompt(true),
-                    '?' => self.open_prompt(false),
-                    'n' => self.search_again(false, cx),
-                    'N' => self.search_again(true, cx),
-                    'i' => self.leave_normal(),
-                    _ => {
-                        if let Some(motion) = motion_of(c) {
-                            self.motion(motion, n);
-                        }
-                    }
-                }
+            }
+            return;
+        }
+
+        // Numbers are counts, and `0` too once one has started.
+        if let Press::Char(digit @ '0'..='9') = press
+            && (digit != '0' || normal.count.is_some())
+            && normal.typed.is_empty()
+        {
+            let value = digit as usize - '0' as usize;
+            normal.count = Some((normal.count.unwrap_or(0) * 10 + value).min(9999));
+            return;
+        }
+
+        let Some(token) = token(&press) else {
+            normal.typed.clear();
+            normal.count = None;
+            return;
+        };
+        // Esc drops a half-typed sequence before it is anything else.
+        if token == "<esc>" && (!normal.typed.is_empty() || normal.count.is_some()) {
+            normal.typed.clear();
+            normal.count = None;
+            return;
+        }
+        normal.typed.push(token);
+        match self.keymap.lookup(&normal.typed, normal.visual.is_some()) {
+            Lookup::Pending => {}
+            Lookup::Nothing => {
+                normal.typed.clear();
+                normal.count = None;
+            }
+            Lookup::Run(cmd) => {
+                normal.typed.clear();
+                let n = normal.count.take().unwrap_or(1);
+                self.run(cmd, n, cx);
             }
         }
     }
 
-    /// The second key of `gg`, `yy` and `yf`.
-    fn second_key(&mut self, first: char, second: char, cx: &mut Context<Self>) {
-        match (first, second) {
-            ('g', 'g') => self.go_to(true),
-            ('y', 'y') => self.yank_line(cx),
-            ('y', 'f') => self.start_hints(true),
-            _ => {}
+    fn run(&mut self, cmd: Cmd, n: usize, cx: &mut Context<Self>) {
+        let motion = |view: &mut Self, motion| view.motion(motion, n);
+        match cmd {
+            Cmd::Left => motion(self, ViMotion::Left),
+            Cmd::Down => motion(self, ViMotion::Down),
+            Cmd::Up => motion(self, ViMotion::Up),
+            Cmd::Right => motion(self, ViMotion::Right),
+            Cmd::WordNext => motion(self, ViMotion::SemanticRight),
+            Cmd::WordPrev => motion(self, ViMotion::SemanticLeft),
+            Cmd::WordEnd => motion(self, ViMotion::SemanticRightEnd),
+            Cmd::BigWordNext => motion(self, ViMotion::WordRight),
+            Cmd::BigWordPrev => motion(self, ViMotion::WordLeft),
+            Cmd::BigWordEnd => motion(self, ViMotion::WordRightEnd),
+            Cmd::LineStart => motion(self, ViMotion::First),
+            Cmd::LineFirst => motion(self, ViMotion::FirstOccupied),
+            Cmd::LineEnd => motion(self, ViMotion::Last),
+            Cmd::ScreenTop => motion(self, ViMotion::High),
+            Cmd::ScreenMiddle => motion(self, ViMotion::Middle),
+            Cmd::ScreenBottom => motion(self, ViMotion::Low),
+            Cmd::ParagraphUp => motion(self, ViMotion::ParagraphUp),
+            Cmd::ParagraphDown => motion(self, ViMotion::ParagraphDown),
+            Cmd::Bracket => motion(self, ViMotion::Bracket),
+            Cmd::Top => self.go_to(true),
+            Cmd::Bottom => self.go_to(false),
+            Cmd::HalfDown => self.half_page(-1, n),
+            Cmd::HalfUp => self.half_page(1, n),
+            Cmd::PageDown => self.page(-1, n),
+            Cmd::PageUp => self.page(1, n),
+            Cmd::SearchForward => self.open_prompt(true),
+            Cmd::SearchBackward => self.open_prompt(false),
+            Cmd::NextMatch => self.search_again(false, cx),
+            Cmd::PrevMatch => self.search_again(true, cx),
+            Cmd::Visual => self.toggle_visual(SelectionType::Simple),
+            Cmd::VisualLine => self.toggle_visual(SelectionType::Lines),
+            Cmd::VisualBlock => self.toggle_visual(SelectionType::Block),
+            Cmd::Yank => self.yank(cx),
+            Cmd::YankLine => self.yank_line(cx),
+            Cmd::Hints => self.start_hints(false),
+            Cmd::HintsCopy => self.start_hints(true),
+            Cmd::SetMark => self.await_letter(Awaiting::SetMark),
+            Cmd::JumpMark => self.await_letter(Awaiting::JumpMark),
+            Cmd::Paste => {
+                self.leave_normal();
+                self.paste(cx);
+            }
+            Cmd::Help => {
+                if let Some(normal) = self.normal.as_mut() {
+                    normal.help = true;
+                }
+            }
+            Cmd::Cancel => self.cancel_or_leave(),
+            Cmd::Leave => self.leave_normal(),
         }
     }
 
-    /// Escape lets go of what is going on, and leaves when nothing is.
-    fn cancel_or_leave(&mut self, cx: &mut Context<Self>) {
+    fn await_letter(&mut self, what: Awaiting) {
+        if let Some(normal) = self.normal.as_mut() {
+            normal.awaiting = Some(what);
+        }
+    }
+
+    /// Esc lets go of what is going on, and leaves when nothing is.
+    fn cancel_or_leave(&mut self) {
         let Some(normal) = self.normal.as_mut() else {
             return;
         };
         if normal.visual.take().is_some() {
             self.session.term.lock().selection = None;
-        } else if normal.pending.take().is_none() {
+        } else if std::mem::take(&mut normal.highlight) {
+            // The matches of a search stop being marked.
+        } else {
             self.leave_normal();
-            cx.notify();
         }
     }
 
@@ -188,7 +276,7 @@ impl TerminalView {
         ops::motion(&mut self.session.term.lock(), motion, n);
     }
 
-    /// The top of the history (`gg`) or the bottom of the screen (`G`).
+    /// The top of the history, or the bottom of the screen.
     fn go_to(&mut self, top: bool) {
         ops::go_to(&mut self.session.term.lock(), top);
     }
@@ -217,10 +305,12 @@ impl TerminalView {
 
     /// Copies what is selected, and stops selecting.
     fn yank(&mut self, cx: &mut Context<Self>) {
-        self.copy(cx);
-        self.session.term.lock().selection = None;
-        if let Some(normal) = self.normal.as_mut() {
-            normal.visual = None;
+        if self.normal.as_ref().is_some_and(|n| n.visual.is_some()) {
+            self.copy(cx);
+            self.session.term.lock().selection = None;
+            if let Some(normal) = self.normal.as_mut() {
+                normal.visual = None;
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 //! The root view: owns the tabs and the window-level actions.
 
 mod appearance;
+mod hud;
 mod launch;
 mod material;
 mod screens;
@@ -10,6 +11,8 @@ pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
 pub(crate) use screens::{
     ProfilesUi, SettingsPage, ShortcutsUi, UpdateState, UpdateUi, notes_view,
 };
+
+use std::time::Instant;
 
 use gpui::{
     Context, Entity, FocusHandle, KeyDownEvent, MouseButton, MouseUpEvent, ScrollHandle,
@@ -38,6 +41,7 @@ actions!(
         OpenDocs,
         CheckUpdates,
         ToggleNormalMode,
+        ToggleDebugHud,
         Quit,
         Hide,
         HideOthers
@@ -110,6 +114,8 @@ pub struct Silentium {
     pub(crate) update: UpdateUi,
     /// The dialog that tells a new release is out.
     pub(crate) update_modal: Popup,
+    /// The frame counter, when it is on.
+    pub(crate) hud: hud::Hud,
     /// Whether this window is the one the user is in, for how to tell them.
     pub(crate) window_active: bool,
     /// The page of the settings screen that is showing.
@@ -158,6 +164,7 @@ impl Silentium {
             shortcuts_ui: ShortcutsUi::new(window, cx),
             update: UpdateUi::default(),
             update_modal: Popup::Closed,
+            hud: hud::Hud::default(),
             window_active: window.is_window_active(),
             tabs: Vec::new(),
             active: 0,
@@ -193,6 +200,8 @@ impl Silentium {
         let launch = launch::launch_for(&profiles.list[profile.min(profiles.list.len() - 1)]);
         let scrollback = self.settings.terminal.scrollback;
         let terminal = cx.new(|cx| TerminalView::new(&launch, scrollback, cx));
+        let keymap = self.normal_keymap();
+        terminal.update(cx, |terminal, cx| terminal.set_normal_keymap(keymap, cx));
         let shell_title: SharedString = terminal.read(cx).program_name().to_owned().into();
         let subscription = cx.subscribe(&terminal, |this, terminal, event: &TerminalEvent, cx| {
             this.on_terminal_event(&terminal, event, cx);
@@ -208,6 +217,20 @@ impl Silentium {
             _subscription: Some(subscription),
         });
         self.select_tab(self.tabs.len() - 1, cx);
+    }
+
+    /// The keys of normal mode in use: the defaults, and what the user changed.
+    pub(crate) fn normal_keymap(&self) -> terminal::Keymap {
+        terminal::Keymap::new(|id| self.settings.normal_keys.get(id).map(<[String]>::to_vec))
+    }
+
+    /// Puts the keys of normal mode in use in every terminal.
+    pub(crate) fn apply_normal_keymap(&mut self, cx: &mut Context<Self>) {
+        let keymap = self.normal_keymap();
+        for terminal in self.tabs.iter().filter_map(Tab::terminal) {
+            let keymap = keymap.clone();
+            terminal.update(cx, |terminal, cx| terminal.set_normal_keymap(keymap, cx));
+        }
     }
 
     /// Keeps `lines` of history in every tab, open or to come, and saves it.
@@ -378,6 +401,7 @@ impl Silentium {
 
 impl Render for Silentium {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let started = Instant::now();
         if std::mem::take(&mut self.focus_pending) {
             let focus = match self.tabs[self.active].terminal() {
                 Some(terminal) => terminal.read(cx).focus.clone(),
@@ -396,12 +420,17 @@ impl Render for Silentium {
             .then(|| self.app_menu(cx).into_any_element());
 
         let update_modal = self.update_modal_view(cx);
+        let grid_time = self.tabs[self.active]
+            .terminal()
+            .map(|terminal| terminal.read(cx).grid_time())
+            .unwrap_or_default();
+        let hud = self.hud_view(grid_time);
         let content = match &self.tabs[self.active].content {
             Content::Terminal(terminal) => terminal.clone().into_any_element(),
             Content::Settings => self.settings_screen(window, cx).into_any_element(),
         };
 
-        div()
+        let root = div()
             .size_full()
             .flex()
             .flex_col()
@@ -445,6 +474,7 @@ impl Render for Silentium {
                     terminal.update(cx, |terminal, cx| terminal.toggle_normal_mode(cx));
                 }
             }))
+            .on_action(cx.listener(|this, _: &ToggleDebugHud, _, cx| this.toggle_hud(cx)))
             .on_action(cx.listener(|this, _: &OpenSettings, _, cx| this.open_settings(cx)))
             .on_action(cx.listener(|this, _: &CheckUpdates, _, cx| {
                 this.open_settings_page(SettingsPage::About, cx);
@@ -467,10 +497,13 @@ impl Render for Silentium {
                     .flex()
                     .overflow_hidden()
                     .child(content)
+                    .children(hud)
                     .children(update_modal),
             )
             .children(menu)
-            .children(app_menu)
+            .children(app_menu);
+        self.hud.frame(started, started.elapsed());
+        root
     }
 }
 

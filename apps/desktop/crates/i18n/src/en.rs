@@ -143,6 +143,16 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::KeyOpenAbout => "About Silentium",
         Msg::KeyOpenDocs => "Open the docs",
         Msg::KeyNormalMode => "Normal mode (vi and Vimium keys)",
+        Msg::KeyDebugHud => "Show the frame counter",
+        Msg::ShortcutsTabApp => "App",
+        Msg::ShortcutsTabNormal => "Normal mode",
+        Msg::NormalKeysNote => {
+            "Keys of normal mode, which has its own on and off shortcut under App. Click one, type the keys (one or two, like gg), and wait a moment. Inside normal mode, F1 lists them."
+        }
+        Msg::NormalKeyTaken => "Another command already uses those keys, or starts with them.",
+        Msg::NormalKeyDigit => "Numbers are for counts (5j), so a key cannot start with one.",
+        Msg::NormalKeyTooLong => "A sequence can have three keys at most.",
+        Msg::PressKeysThenWait => "Type the keys, then wait\u{2026}",
         Msg::KeyQuit => "Quit Silentium",
         Msg::KeyHide => "Hide Silentium",
         Msg::KeyHideOthers => "Hide other apps",

@@ -12,7 +12,7 @@ impl TerminalView {
         }
     }
 
-    pub(super) fn paste(&mut self, cx: &mut Context<Self>) {
+    pub(in crate::input) fn paste(&mut self, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
             return;
         };

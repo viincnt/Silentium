@@ -1,6 +1,5 @@
 //! Reading a key press for normal mode, and what each key stands for.
 
-use alacritty_terminal::vi_mode::ViMotion;
 use gpui::Keystroke;
 
 /// A key press, as normal mode takes it.
@@ -35,32 +34,6 @@ pub(super) fn press(key: &Keystroke) -> Press {
         Some(c) => Press::Char(c),
         None => Press::Named(key.key.clone()),
     }
-}
-
-/// The motion a key makes, in vi's terms.
-pub(super) fn motion_of(c: char) -> Option<ViMotion> {
-    Some(match c {
-        'h' => ViMotion::Left,
-        'j' => ViMotion::Down,
-        'k' => ViMotion::Up,
-        'l' => ViMotion::Right,
-        'w' => ViMotion::SemanticRight,
-        'b' => ViMotion::SemanticLeft,
-        'e' => ViMotion::SemanticRightEnd,
-        'W' => ViMotion::WordRight,
-        'B' => ViMotion::WordLeft,
-        'E' => ViMotion::WordRightEnd,
-        '0' => ViMotion::First,
-        '^' => ViMotion::FirstOccupied,
-        '$' => ViMotion::Last,
-        'H' => ViMotion::High,
-        'M' => ViMotion::Middle,
-        'L' => ViMotion::Low,
-        '{' => ViMotion::ParagraphUp,
-        '}' => ViMotion::ParagraphDown,
-        '%' => ViMotion::Bracket,
-        _ => return None,
-    })
 }
 
 /// The keys the hints are named with: the home row, easy to reach.

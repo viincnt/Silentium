@@ -4,7 +4,7 @@ use alacritty_terminal::{grid::Dimensions, term::cell::Flags, vte::ansi::CursorS
 
 use crate::display::colors::resolve;
 use crate::view::TerminalView;
-use theme::look;
+use theme::{look, scheme::mix};
 
 /// A run of cells in one row that share the same style.
 pub(super) struct Run {
@@ -30,6 +30,9 @@ impl TerminalView {
     /// focused: then it is a hollow box instead of an inverted cell.
     pub(super) fn snapshot(&self) -> (Vec<Vec<Run>>, Option<(usize, usize)>) {
         let look = look();
+        // Before the lock: finding them locks the terminal too.
+        let matches = self.search_matches();
+        let match_bg = mix(look.background, look.cursor, 0.4);
         let term = self.session.term.lock();
         let content = term.renderable_content();
         let offset = content.display_offset as i32;
@@ -57,6 +60,9 @@ impl TerminalView {
                 (fg, bg) = (bg, look.cursor);
             } else if on_cursor {
                 hollow_cursor = Some(((cell.point.line.0 + offset) as usize, cell.point.column.0));
+            }
+            if matches.iter().any(|m| m.contains(&cell.point)) {
+                bg = match_bg;
             }
             if content.selection.is_some_and(|s| s.contains(cell.point)) {
                 bg = look.selection;

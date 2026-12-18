@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-17
+
+### Added
+
+- The keys of normal mode can be seen and changed in Settings → Shortcuts,
+  in a new *Normal mode* tab next to *App*. Every command is listed in a
+  group (moving, scrolling, searching, selecting, links and the rest); click
+  one, type its keys (up to three, like `gg` or `Ctrl+D`) and wait a moment.
+  Keys another command already uses, or starts with, are refused. They are
+  saved in `settings.toml` under `[normal_keys]`.
+- `F1` or `g?` in normal mode lists the keys in use.
+- A search in normal mode marks every match on screen, not only the current
+  one, until `Esc`.
+- `p` pastes the clipboard into the shell and leaves normal mode.
+- Marks: `m` and a letter remember a place, `'` and the letter goes back to it.
+- A frame counter (`Ctrl+Alt+F`, or Window → Show the frame counter): frames
+  per second, what building the views and the terminal grid take, and the
+  longest wait between frames, to find out why something feels slow.
+
+### Changed
+
+- The Shortcuts page is split into two tabs, and *Reset all* acts on the one
+  shown.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
