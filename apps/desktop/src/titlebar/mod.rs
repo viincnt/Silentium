@@ -25,7 +25,6 @@ impl Silentium {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         div()
-            .window_control_area(WindowControlArea::Drag)
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|_, ev: &MouseDownEvent, window, cx| {
@@ -38,11 +37,21 @@ impl Silentium {
             .items_end()
             .gap_2()
             // Room for the macOS traffic lights.
-            .pl(px(if cfg!(target_os = "macos") { 96. } else { 8. }))
+            .pl(px(if cfg!(target_os = "macos") { 96. } else { 0. }))
             // On Windows the window buttons end the bar, flush with its edge.
             .pr(px(if cfg!(target_os = "windows") { 0. } else { 12. }))
             .border_b_1()
             .border_color(rgb(ui().border))
+            // The parts of the bar that move the window on Windows. The drag
+            // area is never the parent of the window buttons: Windows would
+            // find it first, under the pointer, and take them for the bar.
+            .child(
+                div()
+                    .w(px(if cfg!(target_os = "macos") { 0. } else { 8. }))
+                    .h_full()
+                    .flex_none()
+                    .window_control_area(WindowControlArea::Drag),
+            )
             .child(self.tab_strip(cx))
             .child(
                 // Same height as the tabs, so the buttons center on them.
@@ -71,7 +80,13 @@ impl Silentium {
                     ),
             )
             // Pushes the menu button to the far right (and still drags the window).
-            .child(div().flex_1().min_w(px(0.)).h_full())
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(px(0.))
+                    .h_full()
+                    .window_control_area(WindowControlArea::Drag),
+            )
             .child(
                 div()
                     .h(px(TAB_H))

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-17
+
+### Fixed
+
+- On Windows the minimize, maximize and close buttons all maximized the
+  window. The title bar as a whole was the drag area, and the buttons were
+  inside it, so Windows took a press on them for a press on the bar. The drag
+  area is now only the empty parts of the bar (beside the tabs), and the
+  buttons stand on their own.
+
 ## [1.0.2] - 2026-12-17
 
 ### Added
@@ -412,7 +422,8 @@ published too, but have not been run by a person yet.
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/viincnt/Silentium/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/viincnt/Silentium/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/viincnt/Silentium/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/viincnt/Silentium/compare/v0.11.0...v1.0.0
