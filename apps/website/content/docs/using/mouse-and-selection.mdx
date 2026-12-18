@@ -1,0 +1,33 @@
+---
+title: "Mouse and selection"
+description: "Selecting, copying and pasting text, bracketed paste, and how programs get the mouse."
+icon: MousePointer2
+---
+
+## Selecting
+
+- **Drag** to select.
+- **Double-click** selects a word.
+- **Triple-click** selects the line.
+
+## Copy and paste
+
+- `⌘C` (`Ctrl+Shift+C` on Windows, where `Ctrl+C` is the interrupt) copies the selection to the system clipboard.
+- `⌘V` (`Ctrl+Shift+V` on Windows) pastes. Where the program asks for *bracketed paste* (most modern shells do), the text is wrapped so the shell knows it is a paste and does not run it line by line. Without it, newlines are sent as `Enter`.
+- Pasting scrolls the view back to the bottom, where you type.
+
+[Normal mode](/docs/normal-mode/selecting) can select and copy with the keyboard, and `p` there pastes.
+
+## When a program takes the mouse
+
+Programs such as `vim` (with `mouse=a`), `tmux` and `htop` can ask for **mouse reporting**. Then clicks, drags, motion and the wheel go to them, in the SGR, UTF-8 or legacy encodings, with `Alt` and `Ctrl` reported too.
+
+**Hold `Shift` to select text instead**, even while a program has the mouse.
+
+`⌘+click` (`Ctrl+click` on Windows) on a link still opens it, even for programs that ask for the mouse. See [Links](/docs/using/links).
+
+## The wheel
+
+- In an ordinary shell, the wheel and the trackpad scroll the history. See [Scrollback](/docs/using/scrollback).
+- In a program that asks for the mouse, they are reported to it.
+- In a full-screen program on the alternate screen (`vim`, `less`), the wheel sends arrow keys.

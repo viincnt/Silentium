@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-1.1.1%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-1.1.2%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,14 +20,14 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **1.1.1 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
+This is **1.1.2 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
 | App     | Path             | What it is                                                                                                                                        |
 | ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop | `apps/desktop`   | The terminal itself (a Cargo workspace: the app and eight crates)                                                                                 |
-| Website | `apps/website`   | The project site: landing page, docs placeholder, privacy and terms                                                                               |
+| Website | `apps/website`   | The project site: landing page, the docs, privacy and terms                                                                               |
 | Brand   | `packages/brand` | What the two share: the app icon, and the sync script that feeds the site the version (from `Cargo.toml`) and the changelog (from `CHANGELOG.md`) |
 
 ---
@@ -46,7 +46,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab for each profile and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
-- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles, Shortcuts and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language. It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
+- A menu at the right of the title bar (settings, docs, update) and a settings screen with Appearance, Profiles, Shortcuts and About pages. Appearance is editable: light, dark or follow the system, every color (and your own saved themes), any installed font (searchable, monospace first), its size and line height, window opacity with blur, padding and language (English, French, Portuguese of Brazil and of Portugal, Spanish and Italian). It is kept in `~/.config/silentium/settings.toml` (themes in `themes/`).
 - Profiles: besides the built-in one (your `$SHELL` as a login shell), add your own, each with the program it starts, its arguments, the directory it starts in (`~` works) and environment variables. Give each an icon (a Lucide glyph, or the [Devicon](https://devicon.dev) logo of a shell, system, language or tool) and a color: the brand's, the text's, one of 18 or any hex. One is the default for `Cmd+T`; the others open from the chevron menu. A program that cannot start falls back to your shell instead of failing.
 - On macOS the window is dragged by an empty part of the title bar, handed to the system like a native one: it keeps up with a fast mouse and moves between displays of any scale.
 - The macOS menu bar: Silentium (About, Settings…, Services, Hide, Quit), File (new and close tab), Window (next and previous tab) and Help (docs).
@@ -161,7 +161,7 @@ apps/desktop/
 │   └── titlebar/          title bar: tab strip, window drag, menus
 └── crates/
     ├── storage/         where config files live, atomic writes
-    ├── i18n/            the names of every string the UI shows (en.rs: English text)
+    ├── i18n/            the names of every string the UI shows, and its text in each language (en.rs, fr.rs, pt_br.rs…)
     ├── popup/           the motion of menus and lists
     ├── assets/          serves Lucide SVGs, Devicon logos and the icon to GPUI
     ├── theme/           schemes, built-in and saved themes, the look in use  (storage)

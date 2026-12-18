@@ -61,8 +61,8 @@ impl TerminalView {
     }
 
     pub(crate) fn on_mouse_down(&mut self, ev: &MouseDownEvent, cx: &mut Context<Self>) {
-        // Cmd+click opens a link, even for programs that ask for the mouse.
-        if let Some(link) = (ev.button == MouseButton::Left && ev.modifiers.platform)
+        // Cmd+click (Ctrl+click elsewhere) opens a link, even for programs that ask for the mouse.
+        if let Some(link) = (ev.button == MouseButton::Left && ev.modifiers.secondary())
             .then(|| self.link_at(ev.position))
             .flatten()
         {
@@ -101,11 +101,11 @@ impl TerminalView {
         }
     }
 
-    /// Underlines the link under the mouse while Cmd is held, and only then.
+    /// Underlines the link under the mouse while Cmd (Ctrl elsewhere) is held, and only then.
     pub(crate) fn update_link_hover(&mut self, modifiers: Modifiers, cx: &mut Context<Self>) {
         let link = self
             .mouse_pos
-            .filter(|_| modifiers.platform)
+            .filter(|_| modifiers.secondary())
             .and_then(|pos| self.link_at(pos));
         if link != self.link_hover {
             self.link_hover = link;

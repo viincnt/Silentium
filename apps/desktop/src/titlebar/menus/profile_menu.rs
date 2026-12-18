@@ -1,6 +1,7 @@
 //! The menu behind the chevron: a new tab for each profile, and a way to
 //! the profile settings. It opens right under the chevron.
 
+use crate::shortcuts;
 use gpui::{
     Context, Corner, MouseButton, MouseDownEvent, SharedString, anchored, deferred, div, point,
     prelude::*, px, rgb,
@@ -54,7 +55,7 @@ impl Silentium {
         mark: Mark,
         tint: Option<u32>,
         label: SharedString,
-        hint: Option<&'static str>,
+        hint: Option<String>,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let action_id = match action {
@@ -117,7 +118,8 @@ impl Silentium {
         let profiles: Vec<_> = names
             .into_iter()
             .map(|(ix, name, (glyph, tint))| {
-                let hint = (ix == default).then_some("⌘T");
+                let hint =
+                    (ix == default).then(|| shortcuts::text_of(shortcuts::first_key("new_tab")));
                 self.profile_row(
                     Action::NewTab(ix),
                     Mark::Profile(glyph),

@@ -1,0 +1,20 @@
+---
+title: "Links"
+description: "Opening addresses with Cmd+click, and what counts as a link."
+icon: Link
+---
+
+Hold `⌘` (`Ctrl` on Windows) and the address under the mouse is **underlined**; click it and it opens in your default browser.
+
+## What is a link
+
+- A **hyperlink a program drew** with the OSC 8 escape sequence (`ls --hyperlink`, many modern tools). The text can say anything; the click opens its address.
+- A plain **`http://` or `https://` address** found in the text. An address that wraps onto the next line is still one link.
+
+## While a program has the mouse
+
+`⌘+click` (`Ctrl+click` on Windows) opens links even when a program such as `vim` or `tmux` asked for the mouse.
+
+## From the keyboard
+
+[Normal mode](/docs/normal-mode/links-and-marks) names every link on screen with letters: `f` opens one, `F` or `yf` copies it.

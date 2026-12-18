@@ -1,0 +1,13 @@
+{
+  "title": "Using Silentium",
+  "pages": [
+    "tabs",
+    "keyboard",
+    "mouse-and-selection",
+    "scrollback",
+    "links",
+    "clear-and-terminfo",
+    "settings-screen"
+  ],
+  "icon": "Compass"
+}

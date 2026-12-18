@@ -1,0 +1,27 @@
+---
+title: "Getting started"
+description: "What Silentium is and the shortest way to using it."
+icon: Rocket
+---
+
+Silentium is a cross-platform desktop terminal emulator written in Rust. Its window and its drawing use [GPUI](https://www.gpui.rs); the terminal underneath is [`alacritty_terminal`](https://crates.io/crates/alacritty_terminal), the same emulator core as Alacritty. Silentium itself is the app around them: tabs, profiles, themes, settings, shortcuts, normal mode and updates.
+
+## In short
+
+- It runs **your** shell: whatever `$SHELL` points to (PowerShell on Windows), with your own config. zsh, fish and bash start as they do anywhere else.
+- It draws the whole grid on the GPU, with true color, the 256-color palette, bold, italic, underline and wide characters.
+- It runs on **macOS** (Apple silicon) and **Windows** (x86-64). There is no Linux build.
+- It makes one network request: the update check, which you can turn off. There is no telemetry. See [Privacy](/docs/project/privacy).
+- It is free software, under MIT or Apache-2.0, at your option.
+
+## The way in
+
+1. [Install it](/docs/getting-started/installation): one command, or a zip from GitHub.
+2. [Take the first run](/docs/getting-started/first-steps): tabs, settings, normal mode.
+3. Make it yours in [Customizing](/docs/customizing/appearance).
+
+Prefer to compile it? See [Building from source](/docs/getting-started/building).
+
+## What it is not
+
+Silentium is just the terminal. It has no split panes, no built-in multiplexer and no plugins; use `tmux` inside it, and it draws that correctly. The [status page](/docs/project/status) lists what works and what is still missing.

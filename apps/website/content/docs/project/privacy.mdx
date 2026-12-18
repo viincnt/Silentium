@@ -1,0 +1,27 @@
+---
+title: "Privacy"
+description: "What Silentium sends over the network (one request), and what it never does."
+icon: ShieldCheck
+---
+
+## The short version
+
+- **No telemetry. No analytics. No tracking. No accounts.**
+- The app makes **one request** of its own: the [update check](/docs/project/updates), to GitHub. It sends the version of the app and nothing else about you. You can turn it off in Settings → About.
+- Downloading an update is a request to GitHub too, and only happens when you press *Download and install*.
+
+## What stays on your machine
+
+Everything you type, everything the shell prints, your settings, themes and profiles. They are in the [config directory](/docs/reference/files); nothing is uploaded.
+
+## Your shell
+
+Silentium runs the program you tell it to and shows what it prints. It does not read your history, your files or your environment for any purpose of its own.
+
+## This website
+
+The site uses no cookies, analytics or third-party trackers; like any web host, its provider may keep standard server logs. The [privacy policy](/privacy) and the [terms](/terms) cover it.
+
+## Checking
+
+The code is open: the update check is in the `updater` crate of the [repository](https://github.com/viincnt/Silentium).

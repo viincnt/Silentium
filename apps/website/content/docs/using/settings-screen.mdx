@@ -1,0 +1,26 @@
+---
+title: "The settings screen"
+description: "A tour of Settings: its pages, how changes apply and where they are saved."
+icon: Settings
+---
+
+Open it with `⌘,`, from the menu at the right of the title bar, or from the app menu on macOS (Silentium → Settings…). It opens as a tab.
+
+## Pages
+
+| Page | What is in it |
+| --- | --- |
+| **Appearance** | Mode, themes, colors, font, window, language, restore defaults. See [Customizing](/docs/customizing/appearance). |
+| **Profiles** | How a tab starts its shell, and the scrollback. See [Profiles](/docs/customizing/profiles). |
+| **Shortcuts** | Two tabs: the shortcuts of the app, and the keys of normal mode. See [Shortcuts](/docs/customizing/shortcuts). |
+| **About** | Version, updates, system information, links and credits. See [Updates](/docs/project/updates). |
+
+## How it behaves
+
+- **Changes apply as you make them** and are saved at once. There is no *Apply* button.
+- The sidebar always runs the full height, the page is centered, and in a narrow window the sidebar shrinks to icons.
+- Settings is saved to `settings.toml`; themes you make go in the `themes` folder. See [Files](/docs/reference/files).
+
+## Editing by hand
+
+`settings.toml` is plain TOML and you can edit it. A missing file or key means the default, values outside what the app allows are brought back inside, and a file that cannot be read is kept as `settings.toml.broken` while the defaults are used. See [`settings.toml`](/docs/reference/settings-file).

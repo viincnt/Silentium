@@ -1,0 +1,82 @@
+---
+title: "Profiles"
+description: "Make a tab start any program, with its own arguments, directory, variables, icon and color."
+icon: UserRound
+---
+
+A **profile** says how a tab starts. Besides your everyday shell, you can have one for `fish`, an `ssh` session, a REPL, a Python virtualenv, a container shell: anything you can run in a terminal.
+
+Open **Settings → Profiles**.
+
+## The built-in profile
+
+It runs the shell of your system (`$SHELL`; PowerShell on Windows), as a login shell where that applies (`-l`). It cannot be deleted, and it is the default until you pick another.
+
+## Making one
+
+*New profile* adds one. Each has:
+
+| Field | What it is |
+| --- | --- |
+| **Name** | Shown in menus. Unique: a repeated name gets a number. |
+| **Shell** | The program to run. Empty means `$SHELL`. |
+| **Arguments** | What to pass it. By default `-l` (a login shell); none on Windows, where `-l` means something else. |
+| **Starts in** | The directory. A leading `~` is your home. Empty means where the app was opened, or home. A directory that does not exist is ignored. |
+| **Environment variables** | Name and value pairs set in every shell this profile starts. |
+| **Icon** and **Color** | How it looks in menus. |
+
+*Duplicate* copies a profile; *Delete profile* removes a custom one.
+
+## Using them
+
+- **The default profile** opens with `⌘T` and the `+` button. *Set as default* on any profile makes it so.
+- **All the others** are in the chevron menu next to `+`: one new tab for each, and *Profile settings*.
+
+If a profile's program cannot start, the tab falls back to your shell instead of failing.
+
+## Icons and colors
+
+An icon is either a general glyph, or the logo of a shell, system, language or tool, in groups:
+
+- **General**
+- **Shells and systems:** bash, zsh, PowerShell, Linux, Ubuntu, Debian, Fedora, Arch, NixOS, macOS, Windows, Raspberry Pi…
+- **Languages:** Python, Rust, Go, Node.js, TypeScript, Java, Kotlin, Swift, Ruby, PHP, Lua, Elixir, Haskell…
+- **Tools and cloud:** Docker, Podman, Kubernetes, Git, GitHub, GitLab, AWS, Azure, Google Cloud, Cloudflare, Terraform, PostgreSQL, MongoDB, Redis, SQLite, Neovim, Vim, VS Code…
+
+Logos are from [Devicon](https://devicon.dev).
+
+The **color** is *Auto* (a logo takes the color of its brand, other icons the color of the text), *Text*, one of 18 swatches, or any hex value.
+
+## On Windows
+
+The first time, Silentium brings in the profiles of **Windows Terminal** it finds, with its default as the default. They are brought in once: ones you delete stay deleted.
+
+## In `settings.toml`
+
+```toml
+[profiles]
+default = "Default"
+
+[[profiles.list]]
+name = "Default"
+builtin = true
+args = ["-l"]
+
+[[profiles.list]]
+name = "fish"
+shell = "/opt/homebrew/bin/fish"
+args = ["-l"]
+dir = "~/Developer"
+icon = "terminal"
+color = "#e8674b"
+
+[[profiles.list.env]]
+name = "EDITOR"
+value = "nvim"
+```
+
+`default` is the **name** of the default profile. `color` is `#rrggbb`, `mono` for the color of the text, or empty for auto.
+
+## Not yet
+
+A profile cannot have its own theme yet.

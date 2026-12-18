@@ -5195,7 +5195,7 @@ dependencies = [
 
 [[package]]
 name = "silentium"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "cocoa 0.26.0",
  "gpui",
@@ -5217,7 +5217,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-assets"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "gpui",
  "lucide-static-svg",
@@ -5227,11 +5227,11 @@ dependencies = [
 
 [[package]]
 name = "silentium-i18n"
-version = "1.1.1"
+version = "1.1.2"
 
 [[package]]
 name = "silentium-notify"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "block2",
  "objc2",
@@ -5245,14 +5245,14 @@ dependencies = [
 
 [[package]]
 name = "silentium-popup"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "gpui",
 ]
 
 [[package]]
 name = "silentium-settings"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -5263,11 +5263,11 @@ dependencies = [
 
 [[package]]
 name = "silentium-storage"
-version = "1.1.1"
+version = "1.1.2"
 
 [[package]]
 name = "silentium-terminal"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "alacritty_terminal",
  "async-channel 2.5.0",
@@ -5278,7 +5278,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-theme"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "gpui",
  "serde",
@@ -5288,7 +5288,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-ui"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "gpui",
  "lucide-static-svg",
@@ -5302,7 +5302,7 @@ dependencies = [
 
 [[package]]
 name = "silentium-updater"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "ed25519-dalek",
  "serde",

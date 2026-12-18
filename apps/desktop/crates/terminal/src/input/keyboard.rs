@@ -20,12 +20,19 @@ impl TerminalView {
     pub(crate) fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
         let k = &ev.keystroke;
         // Normal mode takes every key, but the ones of the app (Cmd).
-        if self.normal.is_some() && !k.modifiers.platform {
+        // Copy and paste: Cmd+C and Cmd+V on macOS; Ctrl+Shift+C and Ctrl+Shift+V
+        // elsewhere, where Ctrl+C is the interrupt.
+        let accelerator = if cfg!(target_os = "macos") {
+            k.modifiers.platform
+        } else {
+            k.modifiers.control && k.modifiers.shift
+        };
+        if self.normal.is_some() && !accelerator && !k.modifiers.platform {
             self.normal_key(k, cx);
             cx.stop_propagation();
             return;
         }
-        if k.modifiers.platform {
+        if accelerator || k.modifiers.platform {
             match k.key.as_str() {
                 "c" => self.copy(cx),
                 "v" => self.paste(cx),

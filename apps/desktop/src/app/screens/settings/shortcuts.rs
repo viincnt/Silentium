@@ -160,7 +160,7 @@ impl Silentium {
         }
         let shortcut = ALL.iter().find(|s| s.id == id).expect("a known shortcut");
         // The default key is not a change.
-        let is_default = shortcut.defaults == [keys.as_str()];
+        let is_default = shortcut.defaults() == [keys.as_str()];
         self.shortcuts_ui.recording = None;
         window.focus(&self.screen_focus);
         self.change_shortcuts(cx, |changed| {
@@ -292,7 +292,7 @@ impl Silentium {
                 .map(|group| {
                     let rows = ALL
                         .iter()
-                        .filter(|s| s.group == group)
+                        .filter(|s| s.group == group && s.listed())
                         .map(|s| self.shortcut_row(s, cx))
                         .collect();
                     section(t(group.title()), rows)

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-18
+
+### Fixed
+
+- On Windows the shortcuts were written with `⌘` and waited for the Windows
+  key. They now start with keys Windows uses, shown as words: `Ctrl+Shift+T`
+  (new tab), `Ctrl+Shift+W` (close), `Ctrl+,` (settings), `Ctrl+Tab` and
+  `Ctrl+Shift+Tab` (switch), `Ctrl+Shift+Q` (quit). Copy and paste are
+  `Ctrl+Shift+C` and `Ctrl+Shift+V`, so `Ctrl+C` still interrupts, and a link
+  opens with `Ctrl+click`. The settings texts and the profile menu name the
+  keys of the system, and the Hide shortcuts are listed on macOS only.
+- Dropdowns stay inside the window: near its bottom edge a list now moves up
+  instead of running off the screen.
+
+### Added
+
+- Five more languages besides English: French, Portuguese, Portuguese
+  (Portugal), Spanish and Italian, in Settings → Appearance → Language. The
+  names of the normal-mode commands are still in English.
+- The docs are now complete: getting started, using the app, normal mode,
+  customizing, a reference and the project's own pages, each with an icon.
+
 ## [1.1.1] - 2026-12-17
 
 ### Added

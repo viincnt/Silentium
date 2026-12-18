@@ -1,0 +1,59 @@
+---
+title: "Status"
+description: "What Silentium does today, what it does not do yet, and where it has been run."
+icon: Activity
+---
+
+Silentium is a stable release: 1.0.0 was the first, and every version since has kept the shell, the tabs and the settings working. This page is the complete list. The landing page has the short version.
+
+## Where it runs
+
+| System | State |
+| --- | --- |
+| macOS (Apple silicon) | Used every day. The app is not notarized, so the first launch needs a right-click → Open. |
+| Windows (x86-64) | Runs, with the same features and its own default keys (`Ctrl+Shift+T` and so on, since the Windows key is not for shortcuts). It is newer than macOS and has had less use, so expect rough edges. |
+| Linux | No build. |
+
+## What works today
+
+### The terminal
+
+- Your default shell in a PTY, started where you launched the app.
+- `vim`, `less` and `fastfetch` draw correctly; true color and the 256-color palette.
+- Scrollback up to 100,000 lines, selection, clipboard and Cmd+click (Ctrl+click on Windows) on links.
+- A GPU grid for heavy output, and a cursor that blinks only when idle.
+- Dead keys, accents and IME; mouse reporting; Option as Meta.
+- [Normal mode](/docs/normal-mode): the keys of vi and Vimium to move, search, follow links and copy, with keys you can change, marks and a key help.
+
+### Tabs and profiles
+
+- Tabs you can reorder, named after what runs in them.
+- Profiles with their own program, arguments, directory, variables and logo.
+
+### Looks
+
+- Light, dark or system, with thirteen classic themes and every color editable.
+- Any installed font (OpenMono Nerd is bundled), size and line height.
+- A see-through window with blur, and padding around the terminal.
+
+### The app
+
+- The macOS menu bar, and shortcuts you can rebind in Settings → Shortcuts.
+- Updates from inside the app: a dialog with the release notes, and a download that is checked against a signature and a checksum before it replaces the app.
+- Settings kept in `~/.config/silentium/settings.toml`.
+- A frame counter (`Ctrl+Alt+F`) for finding out why something feels slow.
+
+## Not yet
+
+- New tabs do not start in the directory of the current one yet.
+- Option is always Meta; making it a setting is still to come.
+- Windows has had less use than macOS.
+- Linux has no build.
+- The macOS app is not notarized, so the first launch needs a right-click → Open.
+
+## Principles
+
+- **No telemetry.** No analytics and no tracking. The one request the app makes is the update check, and you can turn it off.
+- **Your config applies.** zsh, fish or bash start exactly as they do everywhere else.
+- **MIT or Apache-2.0.** Dual-licensed, at your option.
+- **Built in the open.** Every change lands in the repo and every release in the [changelog](/changelog).

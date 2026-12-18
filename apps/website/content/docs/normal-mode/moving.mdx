@@ -1,0 +1,40 @@
+---
+title: "Moving"
+description: "Motions, counts and scrolling in normal mode."
+icon: Move
+---
+
+## Counts
+
+A number before a command repeats it: `5j` is five lines down, `3w` three words on. Digits `1`–`9` start a count and `0` continues one (`10j`); a lone `0` goes to the start of the line. Counts go up to 9999. `Esc` drops one you started.
+
+## Motions
+
+| Keys | What it does |
+| --- | --- |
+| `h` `j` `k` `l`, or the arrows | Left, down, up, right |
+| `w` `b` `e` | Next word, previous word, end of the word |
+| `W` `B` `E` | The same, with words made of anything but spaces |
+| `0` `^` `$` | Start of the line, first character, end of the line |
+| `H` `M` `L` | Top, middle and bottom of the screen |
+| `{` `}` | Previous and next paragraph |
+| `%` | The bracket that matches |
+
+## Scrolling and jumping
+
+The view follows the cursor; scrolling keeps the cursor inside the screen.
+
+| Keys | What it does |
+| --- | --- |
+| `gg`, or `Home` | The top of the history |
+| `G`, or `End` | The bottom of the screen |
+| `d`, `u` or `Ctrl+D`, `Ctrl+U` | Half a screen down, up |
+| `Ctrl+F`, `Ctrl+B` (or `PageDown`, `PageUp`) | A whole screen down, up |
+
+Counts work here too: `3Ctrl+D` is three half-screens.
+
+## Two-key commands
+
+`gg` and `g?` are *sequences*: `g`, then another key. The corner label shows what you have typed so far; a key that cannot continue it drops the sequence.
+
+All of this can be changed: [Changing the keys](/docs/normal-mode/changing-the-keys).

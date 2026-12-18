@@ -1,0 +1,43 @@
+---
+title: "Keyboard"
+description: "How key presses reach your shell, Option as Meta, dead keys and the input method."
+icon: Keyboard
+---
+
+Silentium turns each key press into the bytes a terminal program expects, and sends them to the shell. Keys with `⌘` on macOS are for the app and never reach the shell (copy and paste are the two it handles itself). On Windows, copy and paste are `Ctrl+Shift+C` and `Ctrl+Shift+V`, so `Ctrl+C` still interrupts.
+
+## What is sent
+
+- `Ctrl` + a letter: the control character (`Ctrl+C`, `Ctrl+D`, `Ctrl+L`…).
+- The arrow keys, Home, End, Page Up, Page Down and Delete. The arrows follow *application cursor mode*, which programs such as `vim` and `less` switch on.
+- `Shift+Tab`: the back-tab sequence, as shells and editors expect.
+- Anything else you type goes through the system **input method**.
+
+## Option as Meta
+
+On macOS, `Option` acts as **Meta**: it sends an `Esc` prefix. That is what makes the shell's word movement work:
+
+| Keys | In most shells |
+| --- | --- |
+| `Option+←` and `Option+b` | Back one word |
+| `Option+→` and `Option+f` | Forward one word |
+| `Option+Backspace` | Delete the word before the cursor |
+| `Option+d` and `Option+Delete` | Delete the word after the cursor |
+
+The price is that `Option` no longer types characters like `å` or `∫`. This is fixed for now; making it a setting is planned. [Dead keys](#dead-keys-accents-and-ime) still compose.
+
+## Dead keys, accents and IME
+
+Text goes through the system input method, so dead keys (`´` then `a` gives `á`), accents and CJK composition work. The pending accent is drawn at the cursor while you compose.
+
+## The terminal asks about focus
+
+When the window is not focused, the cursor is drawn hollow. Programs that ask for focus events (mode 1004), such as `vim` and `tmux`, get them.
+
+## Keys for the app
+
+Shortcuts of the app need `⌘` (macOS), `Ctrl` or `Alt` with a key (or are an F-key). They are listed in the [shortcuts table](/docs/reference/shortcuts-table) and can be changed in [Settings → Shortcuts](/docs/customizing/shortcuts).
+
+## Normal mode
+
+[Normal mode](/docs/normal-mode) takes every key without `⌘`, so none reaches the shell while it is on.

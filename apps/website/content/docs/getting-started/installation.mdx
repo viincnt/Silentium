@@ -1,0 +1,70 @@
+---
+title: "Installation"
+description: "Install, update by hand and uninstall Silentium on macOS and Windows."
+icon: Download
+---
+
+## macOS (Apple silicon)
+
+Run this in a terminal:
+
+```bash
+curl -fsSL https://usesilentium.vercel.app/install.sh | sh
+```
+
+The script:
+
+1. finds the latest release on GitHub (or the one you ask for);
+2. downloads `Silentium-<version>-macos-<arch>.zip` and `SHA256SUMS.txt` into a temporary folder that is removed when it ends;
+3. checks the zip against its published SHA-256, and stops before installing anything if they differ;
+4. replaces `/Applications/Silentium.app`, or `~/Applications/Silentium.app` when `/Applications` is not writable.
+
+It refuses to run as root, talks only to `github.com`, and writes only to the applications folder and its temporary folder.
+
+Options go after `sh -s --`:
+
+```bash
+# a specific version
+curl -fsSL https://usesilentium.vercel.app/install.sh | sh -s -- --version 1.0.0
+# remove the app
+curl -fsSL https://usesilentium.vercel.app/install.sh | sh -s -- --uninstall
+```
+
+### The first launch
+
+The app is signed ad hoc, not notarized. The first time, **right-click it and choose Open**. After that it opens normally.
+
+## Windows (x86-64)
+
+Run this in PowerShell:
+
+```powershell
+irm https://usesilentium.vercel.app/install.ps1 | iex
+```
+
+It puts `silentium.exe` in `%LOCALAPPDATA%\Programs\Silentium` and adds a Start menu shortcut. To remove it:
+
+```powershell
+$env:SILENTIUM_UNINSTALL = '1'; irm https://usesilentium.vercel.app/install.ps1 | iex
+```
+
+## By hand
+
+Every [release on GitHub](https://github.com/viincnt/Silentium/releases) has:
+
+| File | What it is |
+| --- | --- |
+| `Silentium-<version>-macos-aarch64.zip` | The macOS app |
+| `Silentium-<version>-windows-x86_64.zip` | The Windows app |
+| `SHA256SUMS.txt` | The checksum of each zip |
+| `SHA256SUMS.txt.sig` | An Ed25519 signature of the checksums, in hex |
+
+Unzip the one for your system. On macOS, move `Silentium.app` to `/Applications`.
+
+## Updating
+
+Once installed, the app updates itself: see [Updates](/docs/project/updates). Running the install command again also works.
+
+## Uninstalling
+
+Remove the app (the commands above do it), and, if you want, its files: see [Files](/docs/reference/files).

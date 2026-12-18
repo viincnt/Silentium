@@ -1,0 +1,48 @@
+---
+title: "Building from source"
+description: "Compile and run Silentium yourself, and make an app bundle."
+icon: Hammer
+---
+
+## What you need
+
+- Rust (stable, edition 2024) and `cargo`.
+- Node.js and [pnpm](https://pnpm.io), for the workspace scripts.
+- On macOS: Xcode with the Metal toolchain, because GPUI compiles Metal shaders.
+
+## Set up and run
+
+```bash
+xcodebuild -downloadComponent MetalToolchain
+brew install pnpm
+git clone https://github.com/viincnt/Silentium.git
+cd Silentium && pnpm install
+pnpm dev:desktop      # cargo run
+```
+
+`pnpm build:desktop` runs `cargo build --release`.
+
+## An app you can keep in the Dock (macOS)
+
+```bash
+pnpm bundle:desktop   # apps/desktop/target/release/bundle/Silentium.app
+pnpm install:desktop  # the same, copied to /Applications
+```
+
+The bundle is signed ad hoc, so it runs on the machine that built it.
+
+## Checks
+
+From `apps/desktop`:
+
+```bash
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+Tests that open a real shell are marked `#[ignore]`; run them with `cargo test -- --ignored`.
+
+## The repository
+
+It is a pnpm workspace: `apps/desktop` (the terminal, a Cargo workspace), `apps/website` (this site) and `packages/brand` (the app icon, and the script that feeds the site the version and the changelog). How the crates fit is in [Architecture](/docs/project/architecture); how to send a change is in [Contributing](/docs/project/contributing).

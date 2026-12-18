@@ -1,0 +1,55 @@
+---
+title: "Architecture"
+description: "How the crates fit together, and how a key press becomes bytes on the screen."
+icon: Blocks
+---
+
+Silentium is a Rust workspace (`apps/desktop`) of one app and ten crates, each with one job. A crate depends only on the ones above it in this list; nothing depends on the app.
+
+## The crates
+
+| Crate | Job |
+| --- | --- |
+| `storage` | Where config files live, and atomic writes |
+| `i18n` | The names of every string the UI shows, and the English text |
+| `popup` | The motion of menus and lists |
+| `assets` | Serves Lucide SVGs, Devicon logos and the app icon to GPUI |
+| `theme` | Color schemes, the built-in and saved themes, and the look in use |
+| `settings` | What the user chose (`settings.toml`), keybindings and normal-mode keys included |
+| `terminal` | The PTY, the emulator, input (normal mode included) and the display of a terminal |
+| `ui` | Shared widgets, generic over their view |
+| `notify` | A notification of the system, with its sound, and the sound alone |
+| `updater` | Looks for a release, downloads it, checks it, replaces the app; no UI |
+
+The app itself (`silentium`) is the glue: window setup (`main.rs`), the root view with its tabs (`app.rs`), the macOS menu bar (`menubar.rs`), every shortcut (`shortcuts.rs`) and the title bar (`titlebar/`).
+
+## The terminal, inside
+
+```
+ key / mouse            alacritty_terminal            GPUI
+ ───────────►  input ───────────►  Term (grid)  ──────────►  display
+                 │                     ▲                       one element,
+                 ▼                     │                       every cell
+              PTY write ◄──────── shell output
+```
+
+- **`backend`** spawns the shell in a pseudo-terminal, keeps an `alacritty_terminal` `Term` (the grid, the history and the escape-sequence parser), and knows nothing about the UI. A background thread reads the shell's output into the grid.
+- **`input`** turns key presses and mouse events into the bytes a program expects (`keyboard`, `mouse`), and holds [normal mode](/docs/normal-mode) (`normal`), which drives the emulator's own vi mode instead.
+- **`display`** paints the grid with **one custom GPUI element**: one quad for each run of background and one shaped line for each run of text, with glyphs snapped to the cell grid. It also has the cursor blink, the scrollbar and the ANSI colors.
+- **`view`** is the GPUI view that composes them.
+
+## The look
+
+A theme (`Scheme`) is eleven choices; `theme::Look` derives the colors of everything else from it. The settings crate holds a scheme for each mode and the font and window metrics, and the app builds a `Look` and applies it when anything changes, so the window restyles live.
+
+## The settings
+
+`settings` knows nothing about the UI or the terminal; both read its types. The settings screen edits a copy and saves on each change. `terminal` has no dependency on `settings` or `i18n`: the app tells it the keymap, the scrollback and what to run.
+
+## Tests
+
+Tests live beside the code they cover, in a `tests.rs` inside a folder named after the file (`keys.rs` and `keys/tests.rs`), so they can reach private items. The normal-mode tests include ones that feed text to a real emulator.
+
+## Building blocks
+
+[GPUI](https://www.gpui.rs) (window, input and GPU drawing), [`alacritty_terminal`](https://crates.io/crates/alacritty_terminal) (the emulator), [Lucide](https://lucide.dev) and [Devicon](https://devicon.dev) (icons), and the OpenMono Nerd font.

@@ -1,0 +1,33 @@
+---
+title: "Language"
+description: "The language of the app's interface: English, French, Portuguese, Spanish and Italian."
+icon: Languages
+---
+
+Settings → Appearance → **Language** sets the language of the interface. It applies at once, menus included.
+
+| Language | Code |
+| --- | --- |
+| English | `en` |
+| Français | `fr` |
+| Português | `pt-BR` |
+| Português (Portugal) | `pt-PT` |
+| Español | `es` |
+| Italiano | `it` |
+
+```toml
+[appearance]
+language = "pt-BR"
+```
+
+An unknown code leaves English.
+
+## What is translated
+
+The app's own text: menus, Settings, the update dialog, shortcut names, notifications. It does not change your shell or its programs.
+
+Not translated yet: the names of the normal-mode commands (in Settings → Shortcuts → Normal mode, and in the `F1` list), and the Settings tab that was already open, which keeps its old name until you reopen it. These are in English in every language.
+
+## Adding another
+
+Every string in the app has a name, and each language is one file with the same names (`crates/i18n/src` in the repository), so a new language is a new file and a line in the list. See [Contributing](/docs/project/contributing).

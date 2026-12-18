@@ -1,0 +1,47 @@
+---
+title: "Updates"
+description: "How Silentium finds, downloads, verifies and installs a new release."
+icon: CircleArrowUp
+---
+
+## Finding one
+
+The app asks GitHub for the **latest release** of the project when it starts and **every six hours** after, unless you turn that off. Only its own version is sent. You can also check by hand: **Settings → About → Check for updates**, or the menu bar (Silentium → Check for updates…), or the menu at the right of the title bar.
+
+```toml
+[updates]
+check = true
+```
+
+## Telling you
+
+When there is a new release you have not dismissed:
+
+- A **dialog** shows what is new (the release notes), with *Download and install* and *Later*.
+- If the window is in front, a **system sound** plays. If it is behind other windows, a **notification of the system** appears, with its own sound.
+- The menu at the right of the title bar shows the new version with an arrow.
+
+*Later* (or `Esc`) is remembered: the dialog does not come back for that version, only for a newer one. `Enter` installs.
+
+## Installing
+
+*Download and install*, in the dialog or in Settings → About:
+
+1. Downloads the zip for your system.
+2. Checks that the release's `SHA256SUMS.txt` is **signed with the key built into the app** (Ed25519, `SHA256SUMS.txt.sig`). A release that is not signed with it is refused.
+3. Checks the zip against its **SHA-256** in that file.
+4. Replaces the app and **restarts it**. On macOS, the new app is started only after the old one has quit, so it takes the Dock icon instead of opening a second one.
+
+The progress shows in the dialog. If something fails, it says so, and the app you have is left as it was.
+
+## Versions before 1.0.2
+
+The signature check arrived in 1.0.2. Updating *from* an older version uses what that version knows; from 1.0.2 on, every update is verified. The Dock behavior above applies to updates *from* 1.1.0 on.
+
+## By hand
+
+Take the zip of any [release](https://github.com/viincnt/Silentium/releases) and check it yourself against `SHA256SUMS.txt`, or run the [install command](/docs/getting-started/installation) again.
+
+## Turning it off
+
+Settings → About → **Check automatically**. You can still check by hand.

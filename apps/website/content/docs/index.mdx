@@ -1,23 +1,36 @@
 ---
-title: Documentation
-description: Guides and references for Silentium, coming soon.
+title: "Documentation"
+description: "How to install, use and customize Silentium, a terminal emulator written in Rust."
+icon: BookOpen
 ---
 
-The docs are not written yet. Silentium is at 1.0, and the plan is to document it properly once the basics settle.
+Silentium is a terminal emulator for macOS and Windows. It does not bring a shell of its own: it opens the one you already use (`$SHELL`) in a pseudo-terminal and draws it on the GPU. These pages describe what the app does today.
 
-## Written so far
+## Start here
 
+- [Getting started](/docs/getting-started): what Silentium is, how to [install](/docs/getting-started/installation) it, what to do on the [first run](/docs/getting-started/first-steps), and how to [build it from source](/docs/getting-started/building).
+
+## Using Silentium
+
+- [Tabs](/docs/using/tabs): open, close, reorder and name them.
+- [Keyboard](/docs/using/keyboard): how keys reach your shell, Option as Meta, the input method.
+- [Mouse and selection](/docs/using/mouse-and-selection): selecting, copying, pasting and mouse reporting.
+- [Scrollback](/docs/using/scrollback): history, the scrollbar and full-screen programs.
+- [Links](/docs/using/links): opening addresses with `Cmd+click`.
+- [Clear and terminfo](/docs/using/clear-and-terminfo): why `clear` also wipes the history.
+- [The settings screen](/docs/using/settings-screen): where everything is changed.
 - [Normal mode](/docs/normal-mode): move around, search, follow links and copy text with the keys of vi and Vimium.
 
-## What will live here
+## Customizing
 
-- Getting started: building and running Silentium.
-- Configuration: `settings.toml`, themes, fonts, the window, profiles, the scrollback and updates.
-- Keyboard shortcuts (Settings → Shortcuts), the `[keybindings]` of `settings.toml` and input handling.
-- Architecture: how the PTY, `alacritty_terminal` and GPUI fit together.
+- [Appearance](/docs/customizing/appearance), [themes](/docs/customizing/themes), [font and window](/docs/customizing/font-and-window), [profiles](/docs/customizing/profiles), [shortcuts](/docs/customizing/shortcuts) and [language](/docs/customizing/language).
 
-## In the meantime
+## Reference
 
-- Read the [README](https://github.com/viincnt/Silentium#readme) for what works today.
-- Follow the [changelog](https://github.com/viincnt/Silentium/blob/main/CHANGELOG.md).
-- Open an [issue](https://github.com/viincnt/Silentium/issues) if something is missing.
+- [`settings.toml`](/docs/reference/settings-file), the [shortcuts table](/docs/reference/shortcuts-table), the [keys of normal mode](/docs/reference/normal-mode-keys), the [environment](/docs/reference/environment) and the [files](/docs/reference/files) the app uses.
+
+## The project
+
+- [Status](/docs/project/status), [updates](/docs/project/updates), [privacy](/docs/project/privacy), [troubleshooting](/docs/project/troubleshooting), [architecture](/docs/project/architecture), [contributing](/docs/project/contributing) and the [license](/docs/project/license).
+
+For what changed in each version, read the [changelog](/changelog). If something is missing here, open an [issue](https://github.com/viincnt/Silentium/issues).

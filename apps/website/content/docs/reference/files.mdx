@@ -1,0 +1,39 @@
+---
+title: "Files"
+description: "Every file and folder Silentium reads and writes, and where to find them."
+icon: Folder
+---
+
+## The config directory
+
+The first of these that is set:
+
+1. `$SILENTIUM_CONFIG_DIR`
+2. `$XDG_CONFIG_HOME/silentium`
+3. `~/.config/silentium` (on Windows, in your user folder)
+
+| Path | What it is |
+| --- | --- |
+| `settings.toml` | Everything in Settings. See [`settings.toml`](/docs/reference/settings-file). |
+| `settings.toml.broken` | A settings file that could not be read, kept aside. |
+| `themes/*.toml` | Themes you saved. One file each. See [Themes](/docs/customizing/themes#the-file). |
+
+Files are written atomically (to a temporary file, then renamed over), so a crash in the middle leaves the old file, not a half-written one.
+
+## Cache
+
+| Path | What it is |
+| --- | --- |
+| `~/Library/Caches/Silentium/terminfo` (macOS) | The [terminfo](/docs/using/clear-and-terminfo) entry. Safe to delete. |
+| `$XDG_CACHE_HOME/silentium/terminfo`, or `~/.cache/silentium/terminfo` | The same, elsewhere. |
+
+## The app
+
+| Path | What it is |
+| --- | --- |
+| `/Applications/Silentium.app`, or `~/Applications/Silentium.app` | macOS |
+| `%LOCALAPPDATA%\Programs\Silentium\silentium.exe` | Windows, with a Start menu shortcut |
+
+## Removing everything
+
+Uninstall the app ([Installation](/docs/getting-started/installation#uninstalling)), then delete the config directory and the terminfo cache. Silentium keeps nothing else on your machine.

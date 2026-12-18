@@ -13,30 +13,24 @@ export const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 export const changelog = "/changelog";
 /** What the release in the hero badge brought, in a few words. */
 export const releaseHeadline =
-  "Editable normal-mode keys, a frame counter and marks";
+  "Five more languages, the full docs and Windows shortcuts";
 
-export const works = [
-  "Your default shell in a PTY, started where you launched the app",
-  "vim, less and fastfetch draw correctly; true color and the 256-color palette",
-  "Tabs you can reorder, named after what runs in them",
-  "Scrollback up to 100,000 lines, selection, clipboard, Cmd+click on links",
-  "A GPU grid for heavy output, and a cursor that blinks only when idle",
-  "Dead keys, accents and IME; mouse reporting; Option as Meta",
-  "The macOS menu bar, and shortcuts you can rebind in Settings",
-  "Profiles with their own program, arguments, directory, variables and logo",
-  "Light, dark or system, with thirteen classic themes and every color editable",
-  "Any installed font (OpenMono Nerd is bundled), size and line height",
-  "A see-through window with blur, and padding around the terminal",
-  "Updates from inside the app, checked against a published checksum",
-  "Settings kept in ~/.config/silentium/settings.toml",
+/** The page with everything that works and what does not, in the docs. */
+export const statusPage = "/docs/project/status";
+
+/** The short version of the status, for the landing page. */
+export const worksSummary = [
+  "Your own shell in tabs and profiles, with vim, less and fastfetch drawing right",
+  "A GPU grid for heavy output, true color and any installed font",
+  "Normal mode: move, search, follow links and copy with the keys of vi and Vimium",
+  "Themes, shortcuts and a see-through window, all changed in Settings",
+  "Updates from inside the app, signed and checked before they replace it",
 ];
 
-export const notYet = [
-  "New tabs do not start in the directory of the current one yet",
-  "Option is always Meta; making it a setting is still to come",
-  "Windows has had one first test; expect rough edges there",
+export const notYetSummary = [
   "Linux has no build",
-  "The app is not notarized, so the first launch needs a right-click → Open",
+  "The macOS app is not notarized yet",
+  "Windows is newer than macOS, so expect rough edges there",
 ];
 
 export const principles = [
@@ -65,7 +59,7 @@ export const principles = [
 export const faqs: [question: string, answer: string][] = [
   [
     "Can I use it every day?",
-    `Version ${version} is the first stable release. It runs your shell, tabs, profiles, themes and shortcuts well on macOS, which is where it has been tested. "Not yet" above is what is missing.`,
+    `Version ${version} is a stable release (1.0.0 was the first). It runs your shell, tabs, profiles, themes and shortcuts on macOS, which is used every day, and on Windows, which is newer. The status page in the docs lists what works and what is still missing.`,
   ],
   [
     "What can I change?",
@@ -115,7 +109,7 @@ export const footerColumns = [
     tone: "var(--color-rust)",
     links: [
       ["Features", "/#features"],
-      ["Status", "/#status"],
+      ["Status", "/docs/project/status"],
       ["Download", "/download"],
     ],
   },

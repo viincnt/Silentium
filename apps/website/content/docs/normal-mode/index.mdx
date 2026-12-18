@@ -1,0 +1,36 @@
+---
+title: "Normal mode"
+description: "Move around, search, follow links and copy text with the keys of vi and Vimium, without the mouse."
+icon: SquareTerminal
+---
+
+Normal mode is for **reading what the terminal has shown**, without the mouse. It borrows its keys from vi (to move, select and copy) and from Vimium (to follow links).
+
+## Turning it on and off
+
+- **On:** `Ctrl+Shift+Space`, or Window → Normal mode in the menu bar. The shortcut can be changed in [Settings → Shortcuts](/docs/customizing/shortcuts) (App tab).
+- **Off:** `Esc` (when nothing else is going on), `i`, or the same shortcut again. Leaving takes you back to the bottom, where you type.
+
+While it is on, **no key reaches the shell** except the shortcuts of the app (the ones with `⌘` on macOS). A label in the corner of the terminal says `NORMAL` (or `VISUAL`, `VISUAL LINE`, `VISUAL BLOCK` while selecting) and shows what you have typed so far, like a count.
+
+## The cursor
+
+Normal mode has its own cursor, a steady block that moves over the screen **and its history**. It is the emulator's own vi mode, so movement follows what is on the grid, not what the shell thinks.
+
+## Where to go next
+
+| Page | Covers |
+| --- | --- |
+| [Moving](/docs/normal-mode/moving) | Motions, counts, scrolling |
+| [Searching](/docs/normal-mode/searching) | `/`, `?`, `n`, `N` and the highlighted matches |
+| [Selecting and copying](/docs/normal-mode/selecting) | `v`, `V`, `Ctrl+V`, `y`, `yy`, `p` |
+| [Links and marks](/docs/normal-mode/links-and-marks) | `f`, `F`, `m`, `'` |
+| [Changing the keys](/docs/normal-mode/changing-the-keys) | Rebinding every command |
+
+## Help inside the app
+
+`F1`, or `g?`, lists every key **in use**, with your changes applied. Any key closes the list. The same table is in the [reference](/docs/reference/normal-mode-keys).
+
+## `Esc`, in order
+
+`Esc` lets go of one thing at a time: a half-typed sequence or count; then a selection; then the highlighted search matches; and when none of those is there, it leaves normal mode.

@@ -1,0 +1,26 @@
+---
+title: "Shortcuts table"
+description: "Every shortcut of the app, its id in settings.toml and its default keys."
+icon: Table
+---
+
+Change any of them in [Settings → Shortcuts](/docs/customizing/shortcuts), or under `[keybindings]` in `settings.toml` with the **id** below. A key is its modifiers and key joined with `-` (`cmd-shift-]`). In that spelling `cmd` is the macOS Command key; on Windows it is the Windows key, which is why no default there uses it. Settings shows the keys with the symbols of your system: `⇧⌘T` on a Mac, `Ctrl+Shift+T` on Windows.
+
+| Group | Shortcut | Id | macOS | Windows |
+| --- | --- | --- | --- | --- |
+| Tabs | New tab | `new_tab` | `cmd-t` | `ctrl-shift-t` |
+| Tabs | Close tab | `close_tab` | `cmd-w` | `ctrl-shift-w` |
+| Tabs | Next tab | `next_tab` | `ctrl-tab`, `cmd-shift-]` | `ctrl-tab` |
+| Tabs | Previous tab | `prev_tab` | `ctrl-shift-tab`, `cmd-shift-[` | `ctrl-shift-tab` |
+| Terminal | Normal mode | `normal_mode` | `ctrl-shift-space` | `ctrl-shift-space` |
+| Terminal | Show the frame counter | `debug_hud` | `ctrl-alt-f` | `ctrl-alt-f` |
+| App | Open settings | `settings` | `cmd-,` | `ctrl-,` |
+| App | About Silentium | `about` | none | none |
+| App | Open the docs | `docs` | none | none |
+| System | Hide Silentium | `hide` | `cmd-h` | not on Windows |
+| System | Hide other apps | `hide_others` | `cmd-alt-h` | not on Windows |
+| System | Quit Silentium | `quit` | `cmd-q` | `ctrl-shift-q` |
+
+A shortcut with two defaults runs with either; choosing a key in Settings replaces both with the one you press.
+
+Fixed, not rebindable: copy and paste in the terminal (`⌘C` and `⌘V` on macOS, `Ctrl+Shift+C` and `Ctrl+Shift+V` on Windows), and opening a link with `⌘+click` (`Ctrl+click` on Windows).

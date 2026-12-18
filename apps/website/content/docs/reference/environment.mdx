@@ -1,0 +1,34 @@
+---
+title: "Environment"
+description: "Environment variables Silentium reads, and the ones it sets for your shell."
+icon: Variable
+---
+
+## Read by Silentium
+
+| Variable | Used for |
+| --- | --- |
+| `SHELL` | The program of the default profile (Unix). Zsh is used when it is not set. Windows uses PowerShell. |
+| `SILENTIUM_CONFIG_DIR` | Where the config directory is, over all else. |
+| `XDG_CONFIG_HOME` | The config directory is `$XDG_CONFIG_HOME/silentium` when `SILENTIUM_CONFIG_DIR` is not set. |
+| `XDG_CACHE_HOME` | Where the [terminfo](/docs/using/clear-and-terminfo) cache goes, on systems other than macOS. |
+| `HOME` | The default config location, and what `~` means in a profile's directory. |
+| `LOCALAPPDATA` | Windows: where the installer puts the app, and where Windows Terminal's settings are read from. |
+
+## Set for your shell
+
+| Variable | Value |
+| --- | --- |
+| `TERMINFO` | The directory of the cached [terminfo](/docs/using/clear-and-terminfo) entry, when it could be built (Unix). |
+| Each variable of the **profile** | As you set it in the profile. |
+
+Everything else is inherited from the environment the app was started in. An app opened from the Dock or Finder sees what the system gives it, not what your shell's startup files export; the shell Silentium starts is a login shell, so it reads them itself.
+
+## Used by the installers
+
+| Variable | Used for |
+| --- | --- |
+| `SILENTIUM_DIR` | Where the installer puts the app. |
+| `SILENTIUM_BASE` | A URL or `file://` folder holding the release files, for testing. |
+| `SILENTIUM_UNINSTALL` | Windows: set to `1` to remove the app. |
+| `NO_COLOR` | The macOS installer prints no colors. |

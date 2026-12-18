@@ -1,0 +1,43 @@
+---
+title: "First steps"
+description: "What you see when Silentium opens, and the handful of keys worth knowing."
+icon: Footprints
+---
+
+## What opens
+
+A window with one tab running your default shell. The shell starts in the directory the app was launched from: open Silentium from a terminal and it starts there; open it from the Dock, Spotlight or Finder and it starts in your home directory.
+
+At the top is the title bar: the tabs, a `+` for a new one, a chevron for the [profiles](/docs/customizing/profiles), and at the right a menu button with Settings, Docs and Update (it shows the version you have, or the new one when there is one).
+
+## Keys worth knowing
+
+These are the defaults. You can change the ones of the app: see [Shortcuts](/docs/customizing/shortcuts).
+
+| What it does | macOS | Windows |
+| --- | --- | --- |
+| New tab (with the default profile) | `⌘T` | `Ctrl+Shift+T` |
+| Close the tab; closing the last one quits | `⌘W` | `Ctrl+Shift+W` |
+| Next and previous tab | `Ctrl+Tab`, `Ctrl+Shift+Tab`, and `⌘⇧]`, `⌘⇧[` | `Ctrl+Tab`, `Ctrl+Shift+Tab` |
+| Copy the selection, paste | `⌘C`, `⌘V` | `Ctrl+Shift+C`, `Ctrl+Shift+V` |
+| Settings | `⌘,` | `Ctrl+,` |
+| [Normal mode](/docs/normal-mode) | `Ctrl+Shift+Space` | `Ctrl+Shift+Space` |
+| The frame counter | `Ctrl+Alt+F` | `Ctrl+Alt+F` |
+| Open a link | `⌘`+click | `Ctrl`+click |
+
+On Windows `Ctrl+C` is the interrupt, as in any terminal, so copying takes `Shift` too.
+
+## Make it yours
+
+Open Settings (`⌘,`):
+
+- **Appearance**: light, dark or system, a theme for each, every color, the font, the window.
+- **Profiles**: how a tab starts its shell, plus the scrollback.
+- **Shortcuts**: every key, for the app and for normal mode.
+- **About**: the version, updates, credits.
+
+Everything applies as you change it and is saved to `settings.toml`. See [the settings screen](/docs/using/settings-screen) and [`settings.toml`](/docs/reference/settings-file).
+
+## Try normal mode
+
+Press `Ctrl+Shift+Space`. A label in the corner says `NORMAL` and no key reaches the shell. Press `F1` to see every key, `/` to search what is on screen and above it, `f` to put a letter on each link. `Esc` leaves. The full guide is [Normal mode](/docs/normal-mode).

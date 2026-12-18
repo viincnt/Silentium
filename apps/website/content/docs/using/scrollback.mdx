@@ -1,0 +1,38 @@
+---
+title: "Scrollback"
+description: "How much history is kept, how to move through it, and what it costs."
+icon: ScrollText
+---
+
+Silentium keeps lines that scrolled off the top, so you can go back to them.
+
+## Moving through it
+
+- The mouse wheel or the trackpad.
+- The draggable **scrollbar**: a thumb shows where the view sits in the history. Click or drag it.
+- [Normal mode](/docs/normal-mode) goes much further: `gg` to the top, `Ctrl+D` and `Ctrl+U` by half a screen, `/` to search.
+
+Typing, or pasting, scrolls back to the bottom.
+
+## How much is kept
+
+5,000 lines by default. Change it in **Settings → Profiles → Terminal**, or in `settings.toml`:
+
+```toml
+[terminal]
+scrollback = 5000
+```
+
+The settings screen steps through **Off, 1,000, 2,000, 5,000, 10,000, 20,000, 50,000 and 100,000** lines. It applies to every tab, open or to come.
+
+## What it costs
+
+Each line costs memory for every column of the window, written to or not. So a long history in a wide window uses more memory than the same history in a narrow one, which is why the default stays modest. Lower the number if memory matters.
+
+## Clearing it
+
+`clear` and `Ctrl+L` wipe the history too. See [Clear and terminfo](/docs/using/clear-and-terminfo).
+
+## Full-screen programs
+
+Programs on the alternate screen (`vim`, `less`, `htop`) have no scrollback of their own in the terminal; the wheel sends them arrow keys instead.

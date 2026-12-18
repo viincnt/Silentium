@@ -1,0 +1,43 @@
+---
+title: "Tabs"
+description: "Opening, closing, reordering and naming tabs, and the profile menu."
+icon: PanelTop
+---
+
+Every tab is its own shell, in its own pseudo-terminal. Tabs live in the title bar.
+
+## Opening and closing
+
+- `⌘T` (`Ctrl+Shift+T` on Windows), or the `+` button, opens a tab with the **default profile**.
+- The chevron next to `+` opens a menu with a new tab for **each profile**, and *Profile settings*. See [Profiles](/docs/customizing/profiles).
+- `⌘W` (`Ctrl+Shift+W` on Windows), or the `×` on the tab, closes it. **Closing the last tab quits the app.**
+
+A new tab does not yet start in the directory of the current one; it starts where the profile says, or where the app was opened.
+
+## Switching
+
+`Ctrl+Tab` and `Ctrl+Shift+Tab` go to the next and previous tab, and on macOS so do `⌘⇧]` and `⌘⇧[`. Click a tab to go to it. All four can be rebound: [Shortcuts](/docs/customizing/shortcuts).
+
+## Reordering
+
+Drag a tab to move it. The tab you are on stays the same tab, wherever it ends up.
+
+## Many tabs
+
+Tabs shrink to a minimum width, and then the strip scrolls.
+
+## How a tab is named
+
+A tab shows, in this order:
+
+1. the **title a program set** (the escape sequences OSC 0 and OSC 2; many shells and editors do), until the program resets it;
+2. otherwise the **program in the foreground** of the shell (`vim`, `ssh`, `htop`…);
+3. otherwise the name of the shell.
+
+## The settings tab
+
+Settings opens as a tab of its own, named *Settings*, next to your shells. It is not a shell: closing it does not end anything. See [the settings screen](/docs/using/settings-screen).
+
+## A program that cannot start
+
+If a profile names a program that cannot start, the tab falls back to your shell instead of failing.

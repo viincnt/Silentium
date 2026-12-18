@@ -1,0 +1,38 @@
+---
+title: "Appearance"
+description: "Light, dark or system mode, and how the pieces of the look fit together."
+icon: Sun
+---
+
+Settings → **Appearance** controls the look of the whole window. It has these parts:
+
+| Part | Page |
+| --- | --- |
+| Mode, and a theme for each mode | below, and [Themes](/docs/customizing/themes) |
+| Colors of the theme in use | [Themes](/docs/customizing/themes) |
+| Font, size and line height | [Font and window](/docs/customizing/font-and-window) |
+| Opacity, blur and padding | [Font and window](/docs/customizing/font-and-window) |
+| Language | [Language](/docs/customizing/language) |
+
+## Mode
+
+Three choices:
+
+- **Light**
+- **Dark**
+- **System**: follows the system, and changes when it does.
+
+Each mode has **its own theme**: *Dark theme* is used when the window is dark, and *Light theme* when it is light. Switching mode switches the theme with it.
+
+```toml
+[appearance]
+mode = "system"   # "light", "dark" or "system"
+```
+
+## What a theme controls
+
+A theme is eleven choices: the background, the text, the cursor, the selection and the 16 colors of the terminal palette. Everything else the app draws (the title bar, menus, the settings screen) is **derived from those**, so one theme restyles the whole app, not only the terminal.
+
+## Restoring
+
+*Restore defaults* at the bottom of the page puts the theme, colors, font, window and language back as they came.

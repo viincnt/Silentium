@@ -12,8 +12,8 @@
 use std::ops::Range;
 
 use gpui::{
-    Context, Entity, FocusHandle, IntoElement, KeyDownEvent, MouseButton, ScrollHandle,
-    SharedString, Window, deferred, div, prelude::*, px, rgb,
+    Context, Corner, Entity, FocusHandle, IntoElement, KeyDownEvent, MouseButton, ScrollHandle,
+    SharedString, Window, anchored, deferred, div, point, prelude::*, px, rgb,
 };
 use lucide_static_svg::Icon;
 
@@ -289,8 +289,7 @@ pub fn dropdown<V: 'static>(
         let panel = div()
             .id(SharedString::from(format!("{id}-list")))
             .occlude()
-            .absolute()
-            .left_0()
+            .relative()
             .w(px(width))
             .flex()
             .flex_col()
@@ -353,7 +352,16 @@ pub fn dropdown<V: 'static>(
                     }),
             );
         let popup = if open { Popup::Open } else { Popup::Closing };
-        deferred(motion(panel, popup, id, LIST_TOP)).with_priority(1)
+        // Anchored under the button, and kept inside the window: near the
+        // bottom edge it moves up instead of running off the screen.
+        deferred(
+            anchored()
+                .anchor(Corner::TopLeft)
+                .offset(point(px(0.), px(LIST_TOP)))
+                .snap_to_window_with_margin(px(8.))
+                .child(motion(panel, popup, id, 0.)),
+        )
+        .with_priority(1)
     });
 
     div()

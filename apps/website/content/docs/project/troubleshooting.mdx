@@ -1,0 +1,58 @@
+---
+title: "Troubleshooting"
+description: "Fixes for the things that most often go wrong, and how to find out why something is slow."
+icon: LifeBuoy
+---
+
+## macOS says the app cannot be opened
+
+The app is not notarized. **Right-click it and choose Open**, once. After that it opens normally. The install command does the same check for you.
+
+## `Option` does not type `å`, `∫`…
+
+On macOS, `Option` is Meta, so shells can move by word. The cost is that it does not compose characters. Dead keys (`´` then `a`) still do. A setting for this is planned. See [Keyboard](/docs/using/keyboard#option-as-meta).
+
+## My `PATH` or variables are missing
+
+An app started from the Dock, Spotlight or Finder does not inherit your shell's environment. Silentium starts your shell as a login shell, so what your startup files export is there inside it. If you need a variable that is not, set it in the [profile](/docs/customizing/profiles).
+
+## A new tab opens in the wrong directory
+
+A new tab starts in the directory its profile names, or where the app was opened (your home directory when opened from the Dock). It does not yet follow the directory of the current tab.
+
+## `clear` leaves history
+
+The wiping `clear` needs `infocmp` and `tic`. If they are missing, the system entry is kept. See [Clear and terminfo](/docs/using/clear-and-terminfo).
+
+## A profile opens my shell instead
+
+A profile whose program cannot start falls back to your shell. Check the path in **Shell**, and that the file is executable.
+
+## My settings were reset
+
+If `settings.toml` could not be parsed, it was renamed to `settings.toml.broken` and the defaults came back. Open the `.broken` file, fix the line, and rename it back. See [`settings.toml`](/docs/reference/settings-file).
+
+## A second icon in the Dock after updating
+
+When updating from a version before 1.1.0, macOS may have shown a second icon. From 1.1.0 on, the new app starts after the old one quits and takes its place. Remove the old pinned icon once and pin the new one.
+
+## The app feels slow
+
+Press **`Ctrl+Alt+F`** (or Window → Show the frame counter). It shows, in the corner:
+
+| Line | What it is |
+| --- | --- |
+| **frames/s** | Frames drawn in the last second. The app draws only when something changes, so it reads near 0 when idle. That is normal. |
+| **views** | Time to build the window's views for the last frame, and the **worst** of the last second. |
+| **terminal grid** | Time to prepare the visible cells. |
+| **longest wait** | The longest gap between two frames in the last second. |
+
+To measure, run something noisy, like `yes`, and look. Under load, a healthy build draws dozens of frames a second, with views well under a millisecond and the grid a few milliseconds. A **debug build** (`cargo run`) is much slower than a release one: judge speed with `cargo run --release`.
+
+## Windows
+
+Windows is newer than macOS and has had less use. If something is off, [open an issue](https://github.com/viincnt/Silentium/issues) with what you did, your version (Settings → About) and your Windows version.
+
+## Reporting a bug
+
+Include: the version, your system (Settings → About → System Information), what you did, what you expected and what happened. Issues are welcome at [github.com/viincnt/Silentium/issues](https://github.com/viincnt/Silentium/issues).

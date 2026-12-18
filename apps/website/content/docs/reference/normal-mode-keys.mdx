@@ -1,0 +1,78 @@
+---
+title: "Keys of normal mode"
+description: "Every command of normal mode, its id in settings.toml and its default keys."
+icon: KeyRound
+---
+
+Every command, with the **id** to use under `[normal_keys]` in [`settings.toml`](/docs/reference/settings-file) and the keys it has at first. How to change them: [Changing the keys](/docs/normal-mode/changing-the-keys). Notation: `<c-d>` is `Ctrl+D`, `<esc>` is `Esc`.
+
+Counts (`1`–`9`, then digits) are fixed and cannot be rebound.
+
+## Moving the cursor
+
+| Command | Id | Default keys |
+| --- | --- | --- |
+| Left | `left` | `h` `<left>` |
+| Down | `down` | `j` `<down>` |
+| Up | `up` | `k` `<up>` |
+| Right | `right` | `l` `<right>` |
+| Next word | `word_next` | `w` |
+| Previous word | `word_prev` | `b` |
+| End of the word | `word_end` | `e` |
+| Next word, spaces only | `bigword_next` | `W` |
+| Previous word, spaces only | `bigword_prev` | `B` |
+| End of the word, spaces only | `bigword_end` | `E` |
+| Start of the line | `line_start` | `0` |
+| First character of the line | `line_first` | `^` |
+| End of the line | `line_end` | `$` |
+| Top of the screen | `screen_top` | `H` |
+| Middle of the screen | `screen_middle` | `M` |
+| Bottom of the screen | `screen_bottom` | `L` |
+| Previous paragraph | `paragraph_up` | `{` |
+| Next paragraph | `paragraph_down` | `}` |
+| Matching bracket | `bracket` | `%` |
+
+## Scrolling
+
+| Command | Id | Default keys |
+| --- | --- | --- |
+| Top of the history | `top` | `gg` `<home>` |
+| Bottom of the screen | `bottom` | `G` `<end>` |
+| Half a screen down | `half_down` | `d` `<c-d>` |
+| Half a screen up | `half_up` | `u` `<c-u>` |
+| A screen down | `page_down` | `<c-f>` `<pagedown>` |
+| A screen up | `page_up` | `<c-b>` `<pageup>` |
+
+## Searching
+
+| Command | Id | Default keys |
+| --- | --- | --- |
+| Search forward | `search_forward` | `/` |
+| Search backward | `search_backward` | `?` |
+| Next match | `next_match` | `n` |
+| Previous match | `prev_match` | `N` |
+
+## Selecting and copying
+
+| Command | Id | Default keys |
+| --- | --- | --- |
+| Select by character | `visual` | `v` |
+| Select by line | `visual_line` | `V` |
+| Select a block | `visual_block` | `<c-v>` |
+| Copy the selection | `yank` | `y` |
+| Copy the line | `yank_line` | `yy` |
+
+## Links, marks and the rest
+
+| Command | Id | Default keys |
+| --- | --- | --- |
+| Open a link | `hints` | `f` |
+| Copy a link | `hints_copy` | `F` `yf` |
+| Set a mark (then a letter) | `set_mark` | `m` |
+| Go to a mark (then a letter) | `jump_mark` | `'` |
+| Paste into the shell and leave | `paste` | `p` |
+| Show the keys | `help` | `<f1>` `g?` |
+| Let go, then leave | `cancel` | `<esc>` |
+| Leave at once | `leave` | `i` |
+
+`y` (*Copy the selection*) only counts while you are selecting; elsewhere it starts `yy` and `yf`.

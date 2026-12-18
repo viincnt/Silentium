@@ -43,30 +43,62 @@ pub struct Shortcut {
     pub id: &'static str,
     pub group: Group,
     pub label: Msg,
-    /// Keystrokes, in GPUI's spelling (`cmd-shift-]`).
-    pub defaults: &'static [&'static str],
+    /// Keystrokes on macOS, in GPUI's spelling (`cmd-shift-]`).
+    mac: &'static [&'static str],
+    /// Keystrokes elsewhere, where Cmd is the Windows key and no shortcut
+    /// should need it.
+    other: &'static [&'static str],
+    /// Whether it means anything outside macOS (there is no hiding an app).
+    pub everywhere: bool,
     bind: fn(&str) -> KeyBinding,
 }
 
 macro_rules! shortcut {
+    // The same keys everywhere.
     ($id:literal, $group:expr, $label:expr, [$($key:literal),*], $action:expr) => {
+        shortcut!($id, $group, $label, [$($key),*], [$($key),*], $action)
+    };
+    // Other keys outside macOS.
+    ($id:literal, $group:expr, $label:expr, [$($key:literal),*], [$($other:literal),*], $action:expr) => {
         Shortcut {
             id: $id,
             group: $group,
             label: $label,
-            defaults: &[$($key),*],
+            mac: &[$($key),*],
+            other: &[$($other),*],
+            everywhere: true,
+            bind: |keys| KeyBinding::new(keys, $action, None),
+        }
+    };
+    // macOS only.
+    ($id:literal, $group:expr, $label:expr, [$($key:literal),*], mac_only, $action:expr) => {
+        Shortcut {
+            id: $id,
+            group: $group,
+            label: $label,
+            mac: &[$($key),*],
+            other: &[],
+            everywhere: false,
             bind: |keys| KeyBinding::new(keys, $action, None),
         }
     };
 }
 
 pub static ALL: [Shortcut; 12] = [
-    shortcut!("new_tab", Group::Tabs, Msg::KeyNewTab, ["cmd-t"], NewTab),
+    shortcut!(
+        "new_tab",
+        Group::Tabs,
+        Msg::KeyNewTab,
+        ["cmd-t"],
+        ["ctrl-shift-t"],
+        NewTab
+    ),
     shortcut!(
         "close_tab",
         Group::Tabs,
         Msg::KeyCloseTab,
         ["cmd-w"],
+        ["ctrl-shift-w"],
         CloseTab
     ),
     shortcut!(
@@ -74,6 +106,7 @@ pub static ALL: [Shortcut; 12] = [
         Group::Tabs,
         Msg::KeyNextTab,
         ["ctrl-tab", "cmd-shift-]"],
+        ["ctrl-tab"],
         NextTab
     ),
     shortcut!(
@@ -81,6 +114,7 @@ pub static ALL: [Shortcut; 12] = [
         Group::Tabs,
         Msg::KeyPrevTab,
         ["ctrl-shift-tab", "cmd-shift-["],
+        ["ctrl-shift-tab"],
         PrevTab
     ),
     shortcut!(
@@ -102,19 +136,35 @@ pub static ALL: [Shortcut; 12] = [
         Group::App,
         Msg::KeyOpenSettings,
         ["cmd-,"],
+        ["ctrl-,"],
         OpenSettings
     ),
     shortcut!("about", Group::App, Msg::KeyOpenAbout, [], OpenAbout),
     shortcut!("docs", Group::App, Msg::KeyOpenDocs, [], OpenDocs),
-    shortcut!("hide", Group::System, Msg::KeyHide, ["cmd-h"], Hide),
+    shortcut!(
+        "hide",
+        Group::System,
+        Msg::KeyHide,
+        ["cmd-h"],
+        mac_only,
+        Hide
+    ),
     shortcut!(
         "hide_others",
         Group::System,
         Msg::KeyHideOthers,
         ["cmd-alt-h"],
+        mac_only,
         HideOthers
     ),
-    shortcut!("quit", Group::System, Msg::KeyQuit, ["cmd-q"], Quit),
+    shortcut!(
+        "quit",
+        Group::System,
+        Msg::KeyQuit,
+        ["cmd-q"],
+        ["ctrl-shift-q"],
+        Quit
+    ),
 ];
 
 impl Shortcut {
@@ -122,8 +172,22 @@ impl Shortcut {
     pub fn keys(&self, changed: &Keybindings) -> Vec<String> {
         match changed.get(self.id) {
             Some(key) => vec![key.to_owned()],
-            None => self.defaults.iter().map(|k| (*k).to_owned()).collect(),
+            None => self.defaults().iter().map(|k| (*k).to_owned()).collect(),
         }
+    }
+
+    /// The keystrokes it starts with on this system.
+    pub fn defaults(&self) -> &'static [&'static str] {
+        if cfg!(target_os = "macos") {
+            self.mac
+        } else {
+            self.other
+        }
+    }
+
+    /// Whether this system has it: the settings list only these.
+    pub fn listed(&self) -> bool {
+        self.everywhere || cfg!(target_os = "macos")
     }
 
     pub fn is_changed(&self, changed: &Keybindings) -> bool {
@@ -184,6 +248,9 @@ pub fn caps(keystroke: &str) -> Vec<String> {
         return vec![keystroke.to_owned()];
     };
     let m = &k.modifiers;
+    if !cfg!(target_os = "macos") {
+        return words(&k);
+    }
     let mut out: Vec<String> = [
         (m.control, "⌃"),
         (m.alt, "⌥"),
@@ -208,6 +275,54 @@ pub fn caps(keystroke: &str) -> Vec<String> {
         key => key.to_uppercase(),
     });
     out
+}
+
+/// The caps of a keystroke written in words, as Windows names its keys:
+/// `["Ctrl", "Shift", "T"]`. The Windows key is `Win`.
+fn words(k: &Keystroke) -> Vec<String> {
+    let m = &k.modifiers;
+    let mut out: Vec<String> = [
+        (m.control, "Ctrl"),
+        (m.alt, "Alt"),
+        (m.shift, "Shift"),
+        (m.platform, "Win"),
+    ]
+    .into_iter()
+    .filter(|(on, _)| *on)
+    .map(|(_, name)| name.to_owned())
+    .collect();
+    out.push(match k.key.as_str() {
+        "tab" => "Tab".into(),
+        "enter" => "Enter".into(),
+        "escape" => "Esc".into(),
+        "backspace" => "Backspace".into(),
+        "delete" => "Delete".into(),
+        "space" => "Space".into(),
+        "left" => "\u{2190}".into(),
+        "right" => "\u{2192}".into(),
+        "up" => "\u{2191}".into(),
+        "down" => "\u{2193}".into(),
+        key => key.to_uppercase(),
+    });
+    out
+}
+
+/// The keystroke the way text writes it: `⇧⌘T` on a Mac, `Ctrl+Shift+T` elsewhere.
+pub fn text_of(keystroke: &str) -> String {
+    let caps = caps(keystroke);
+    if cfg!(target_os = "macos") {
+        caps.concat()
+    } else {
+        caps.join("+")
+    }
+}
+
+/// The first keystroke the shortcut `id` starts with on this system.
+pub fn first_key(id: &str) -> &'static str {
+    ALL.iter()
+        .find(|s| s.id == id)
+        .and_then(|s| s.defaults().first().copied())
+        .unwrap_or("")
 }
 
 /// A keystroke the way a Mac writes it: `⇧⌘T`.
@@ -272,6 +387,23 @@ mod tests {
         );
         assert!(taken_by("cmd-j", "next_tab", &changed).is_none());
         assert_eq!(taken_by("cmd-t", "quit", &changed).unwrap().id, "new_tab");
+    }
+
+    #[test]
+    fn outside_macos_keys_are_written_in_words_and_never_need_the_windows_key() {
+        let words = |k: &str| super::words(&Keystroke::parse(k).unwrap());
+        assert_eq!(words("ctrl-shift-t"), ["Ctrl", "Shift", "T"]);
+        assert_eq!(words("ctrl-tab"), ["Ctrl", "Tab"]);
+        assert_eq!(words("cmd-t"), ["Win", "T"]);
+        for shortcut in ALL.iter().filter(|s| s.everywhere) {
+            for key in shortcut.other {
+                assert!(
+                    !Keystroke::parse(key).unwrap().modifiers.platform,
+                    "{} uses the Windows key",
+                    shortcut.id
+                );
+            }
+        }
     }
 
     #[test]

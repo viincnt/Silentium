@@ -1,0 +1,24 @@
+---
+title: "Clear and terminfo"
+description: "Why clear and Ctrl+L also wipe the scrollback, and the terminfo entry behind it."
+icon: Eraser
+---
+
+In most terminals, `clear` leaves the old output in the history above the screen. In Silentium, `clear` and `Ctrl+L` **wipe the scrollback too**.
+
+## How
+
+The stock `xterm-256color` entry clears with `ESC[H ESC[2J`, and `clear` adds `ESC[3J` (erase history) *before* that. The emulator scrolls the screen into the history on `ESC[2J`, so the old output ends up above instead of gone. Silentium builds a terminfo entry from the system's own, with `clear` ending in `ESC[3J`, so the history is wiped after that scroll.
+
+The entry is built on first use with `infocmp` and `tic`, and cached:
+
+- macOS: `~/Library/Caches/Silentium/terminfo`
+- elsewhere: `$XDG_CACHE_HOME/silentium/terminfo`, or `~/.cache/silentium/terminfo`
+
+Each shell Silentium starts gets `TERMINFO` pointing to it (Unix only).
+
+## If it does not work
+
+If `infocmp` or `tic` is missing, nothing is built and the shell keeps the system's entry: `clear` then behaves as in other terminals. Nothing else changes.
+
+The entry cache is safe to delete; it is rebuilt.

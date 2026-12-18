@@ -1,0 +1,13 @@
+{
+  "title": "Project",
+  "pages": [
+    "status",
+    "updates",
+    "privacy",
+    "troubleshooting",
+    "architecture",
+    "contributing",
+    "license"
+  ],
+  "icon": "Info"
+}

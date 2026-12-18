@@ -1,0 +1,50 @@
+---
+title: "Shortcuts"
+description: "Rebind the keys of the app, one click at a time."
+icon: Command
+---
+
+**Settings → Shortcuts** lists every key that drives the app. It has two tabs: **App**, here, and [**Normal mode**](/docs/normal-mode/changing-the-keys).
+
+## Changing one
+
+1. Click the shortcut.
+2. Press the new keys. `Esc` cancels.
+3. It is saved and applied at once.
+
+The row's reset button brings back its default; *Reset all* does it for the whole tab.
+
+## The rules
+
+- A shortcut needs **`⌘`, `Ctrl` or `Option`** (`Ctrl` or `Alt` on Windows) with a key, or is an F-key. A bare letter would stop you typing it.
+- **One key cannot serve two shortcuts.** The app tells you which is taken.
+- A shortcut can have no key at all (*None*): that is how *About* and *Open the docs* start.
+
+While Settings waits for a key, the app's shortcuts are suspended, so the press reaches the page instead of running its action.
+
+## The groups
+
+| Group | Shortcuts |
+| --- | --- |
+| **Tabs** | New tab, Close tab, Next tab, Previous tab |
+| **Terminal** | Normal mode, Show the frame counter |
+| **App** | Open settings, About Silentium, Open the docs |
+| **System** | Hide, Hide other apps, Quit |
+
+Defaults are in the [shortcuts table](/docs/reference/shortcuts-table). Keys are shown as your system writes them: `⌘T` on a Mac, `Ctrl+Shift+T` on Windows, which also has no Hide shortcuts.
+
+## In `settings.toml`
+
+Only what you changed is saved:
+
+```toml
+[keybindings]
+quit = "cmd-shift-q"
+new_tab = "cmd-n"
+```
+
+A key is its modifiers and key joined with `-`: `cmd-t`, `ctrl-shift-tab`, `cmd-alt-h`. The ids are in the table.
+
+## The menu bar
+
+The macOS menu bar shows your keys: Silentium (About, Check for updates, Settings…, Services, Hide, Quit), File (New tab, Close tab), Window (Next tab, Previous tab, Normal mode, Show the frame counter) and Help (Docs).

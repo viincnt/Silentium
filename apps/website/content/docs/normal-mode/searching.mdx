@@ -1,0 +1,32 @@
+---
+title: "Searching"
+description: "Search the screen and its history from the keyboard, with every match marked."
+icon: Search
+---
+
+## Starting a search
+
+`/` searches **forward** (toward the bottom) and `?` **backward** (toward the top). A prompt opens in the corner: type, then press `Enter`. `Esc` cancels the prompt.
+
+## How it matches
+
+- **Smart case:** the search ignores case until you type a capital letter.
+- **Literal text:** what you type is text, not a pattern. `a.b` finds `a.b`, not `axb`.
+- It searches the **whole history**, not only the screen.
+
+## Going through the matches
+
+| Keys | What it does |
+| --- | --- |
+| `n` | The next match, in the direction you searched |
+| `N` | The previous one, the other way |
+
+The current match is selected and the view scrolls to it. If you are already selecting text (`v`), the selection grows to the match instead.
+
+## Matches on screen
+
+After a search, **every match on screen is marked** (not only the current one), until `Esc`. The marks follow the view as you scroll.
+
+## Rebinding
+
+The keys are commands called *Search forward*, *Search backward*, *Next match* and *Previous match*: see [Changing the keys](/docs/normal-mode/changing-the-keys).

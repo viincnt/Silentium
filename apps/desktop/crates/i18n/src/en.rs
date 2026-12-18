@@ -108,7 +108,11 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::StartsIn => "Starts in",
         Msg::StartsInHint => "Where the app was opened",
         Msg::ProfilesNote => {
-            "The default profile opens with Cmd+T; the others are in the chevron menu next to +."
+            if cfg!(target_os = "macos") {
+                "The default profile opens with Cmd+T; the others are in the chevron menu next to +."
+            } else {
+                "The default profile opens with Ctrl+Shift+T; the others are in the chevron menu next to +."
+            }
         }
         Msg::Terminal => "Terminal",
         Msg::Scrollback => "Scrollback",
@@ -122,12 +126,22 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::Shortcuts => "Shortcuts",
         Msg::ShortcutsBlurb => "The keys that drive the app. Click one to change it.",
         Msg::ShortcutsNote => {
-            "Press the new keys, or Esc to cancel. A shortcut needs \u{2318}, \u{2303} or \u{2325}."
+            if cfg!(target_os = "macos") {
+                "Press the new keys, or Esc to cancel. A shortcut needs \u{2318}, \u{2303} or \u{2325}."
+            } else {
+                "Press the new keys, or Esc to cancel. A shortcut needs Ctrl or Alt."
+            }
         }
         Msg::PressKeys => "Press the keys\u{2026}",
         Msg::NoShortcut => "None",
         Msg::ShortcutTaken => "Another shortcut already uses those keys.",
-        Msg::ShortcutNeedsModifier => "Use \u{2318}, \u{2303} or \u{2325} with the key.",
+        Msg::ShortcutNeedsModifier => {
+            if cfg!(target_os = "macos") {
+                "Use \u{2318}, \u{2303} or \u{2325} with the key."
+            } else {
+                "Use Ctrl or Alt with the key."
+            }
+        }
         Msg::ResetShortcut => "Reset",
         Msg::GroupTabs => "Tabs",
         Msg::GroupTerminal => "Terminal",

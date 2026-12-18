@@ -1,0 +1,46 @@
+---
+title: "Contributing"
+description: "How to run, check and send a change to Silentium."
+icon: GitPullRequest
+---
+
+## Before you start
+
+Open an [issue](https://github.com/viincnt/Silentium/issues) for anything bigger than a fix, so the direction is agreed first. Small fixes can go straight to a pull request.
+
+## Set up
+
+See [Building from source](/docs/getting-started/building).
+
+## What a change needs
+
+From `apps/desktop`, all of these pass before a change is ready:
+
+```bash
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+For the website, from the repository root:
+
+```bash
+pnpm --filter website lint
+pnpm --filter website types:check
+pnpm --filter website build
+```
+
+## Style
+
+- **One job per crate**, and dependencies only point down the list in [Architecture](/docs/project/architecture).
+- Tests beside the code, in `tests.rs` under a folder named after the file.
+- Strings the user sees go through `i18n`, not into the code.
+- Say what changed in `CHANGELOG.md`, under `[Unreleased]`, in the Keep a Changelog format.
+
+## Versioning and releases
+
+Silentium follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version lives in `apps/desktop/Cargo.toml` and its crates, the three `package.json` files and the README; `pnpm check:versions` fails when they disagree. A release is made by pushing a tag like `v1.1.1`: the workflow checks the tag against those files, builds the Apple silicon and Windows zips, signs the checksums, and publishes.
+
+## License
+
+By contributing, you agree that your work is under the project's license: see [License](/docs/project/license).

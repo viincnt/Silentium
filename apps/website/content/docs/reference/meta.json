@@ -1,0 +1,11 @@
+{
+  "title": "Reference",
+  "pages": [
+    "settings-file",
+    "shortcuts-table",
+    "normal-mode-keys",
+    "environment",
+    "files"
+  ],
+  "icon": "BookText"
+}

@@ -1,0 +1,60 @@
+---
+title: "Themes"
+description: "The themes that come with Silentium, editing colors, and saving your own."
+icon: Palette
+---
+
+## The ones that come with it
+
+Two of its own, and thirteen classics:
+
+| Family | Themes |
+| --- | --- |
+| Silentium | Silentium Dark, Silentium Light |
+| Dracula | Dracula |
+| One | One Dark, One Light |
+| Catppuccin | Mocha, Macchiato, Frappé, Latte |
+| Nord | Nord |
+| Solarized | Solarized Dark, Solarized Light |
+| Gruvbox | Gruvbox Dark, Gruvbox Light |
+| Tokyo Night | Tokyo Night |
+
+They use the colors their authors published, all under the MIT license; the credits are in Settings → About and in `THIRD_PARTY.md` in the repository. The theme lists group the flavors of a family together.
+
+## Choosing
+
+Pick a **Dark theme** and a **Light theme**. The one in use depends on the [mode](/docs/customizing/appearance#mode).
+
+## Editing colors
+
+*Customize colors* opens the colors of the theme in use. Click one and type a hex value, like `#1e2024`. The ones you can edit:
+
+- **Background**, **Text**, **Cursor**, **Selection**
+- The **terminal palette**: the 16 ANSI colors (black, red, green, yellow, blue, magenta, cyan, white, and their bright versions)
+
+Edits apply at once, and the theme is marked *modified*. The edited colors are kept in your settings as a copy, so the original theme is never changed. *Discard changes* goes back to it.
+
+## Saving your own theme
+
+Type a name (*My theme*) and choose *Save as theme*. It appears in the theme lists from then on. You cannot reuse the name of a theme that comes with the app. *Delete theme* removes one of yours; the built-in ones cannot be deleted.
+
+### The file
+
+Each saved theme is one `.toml` file in the `themes` folder of the [config directory](/docs/reference/files). The name is made safe for a file (`My Theme!` becomes `my-theme.toml`).
+
+```toml
+name = "My theme"
+kind = "dark"            # "dark" or "light": which mode's list it is in
+background = "#1e2024"
+foreground = "#d7dae0"
+cursor = "#e8674b"
+selection = "#3a3f4b"
+ansi = [
+  "#1e2024", "#e06c75", "#98c379", "#e5c07b",
+  "#61afef", "#c678dd", "#56b6c2", "#abb2bf",
+  "#5c6370", "#e06c75", "#98c379", "#e5c07b",
+  "#61afef", "#c678dd", "#56b6c2", "#ffffff",
+]
+```
+
+Colors are `#rrggbb`; `#rgb` and a missing `#` are accepted when reading. The 16 `ansi` entries are, in order, black, red, green, yellow, blue, magenta, cyan and white, then the same eight bright.

@@ -1,0 +1,49 @@
+---
+title: "Changing the keys"
+description: "See and rebind every key of normal mode, in Settings or in settings.toml."
+icon: Command
+---
+
+## In Settings
+
+Settings → Shortcuts → **Normal mode** lists every command, in groups:
+
+- Moving the cursor
+- Scrolling
+- Searching
+- Selecting and copying
+- Links, marks and the rest
+
+Click a command, **type its new keys, and wait a moment**. The keys are taken when you stop typing. `Esc` cancels. The reset button on a row brings back its defaults; *Reset all* does it for the whole tab.
+
+## The rules
+
+- A key is **one to three presses**: `x`, `gg`, `Ctrl+D`, `yf`.
+- Keys another command uses, **or starts with**, are refused. If `g` ran something, `gg` could never be typed.
+- The exception is `y` while selecting, which is only *copy* then, so `yy` and `yf` can coexist with it.
+- A key cannot **start** with `1`–`9`: those are for counts.
+- Keys with `⌘` (macOS) are not available: they belong to the app.
+
+## In `settings.toml`
+
+Only what you changed is saved, under `[normal_keys]`: a command's id and a list of key sequences, any of which runs it.
+
+```toml
+[normal_keys]
+top = ["gg", "<home>"]
+down = ["j", "<down>"]
+half_down = ["<c-d>"]
+```
+
+A sequence is its keys one after another. Letters and symbols are written as themselves; the rest are named between angle brackets:
+
+| Written | Key |
+| --- | --- |
+| `<c-d>` | `Ctrl+D` |
+| `<esc>` | `Esc` |
+| `<enter>`, `<tab>`, `<space>`, `<backspace>`, `<delete>` | the key of that name |
+| `<left>`, `<right>`, `<up>`, `<down>` | the arrows |
+| `<home>`, `<end>`, `<pageup>`, `<pagedown>` | the navigation keys |
+| `<f1>` … `<f12>` | function keys |
+
+The ids of every command are in the [reference](/docs/reference/normal-mode-keys). A command that is not in the file has its default keys.

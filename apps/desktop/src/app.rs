@@ -460,6 +460,7 @@ impl Render for Silentium {
             // terminal can take them. Shortcuts of the app (Cmd) still work.
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 if !ev.keystroke.modifiers.platform
+                    && !ev.keystroke.modifiers.control
                     && this.update_modal_key(ev.keystroke.key.as_str(), cx)
                 {
                     cx.stop_propagation();

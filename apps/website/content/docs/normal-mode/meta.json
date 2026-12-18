@@ -1,0 +1,12 @@
+{
+  "title": "Normal mode",
+  "pages": [
+    "index",
+    "moving",
+    "searching",
+    "selecting",
+    "links-and-marks",
+    "changing-the-keys"
+  ],
+  "icon": "Keyboard"
+}

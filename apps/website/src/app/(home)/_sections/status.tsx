@@ -2,7 +2,12 @@ import type { Icon } from "@phosphor-icons/react";
 import { CheckIcon, CircleDashedIcon } from "@phosphor-icons/react/ssr";
 import { version } from "@/generated/brand";
 import { Container, h2 } from "../_components/ui";
-import { notYet, principles, works } from "../_lib/content";
+import {
+  notYetSummary,
+  principles,
+  statusPage,
+  worksSummary,
+} from "../_lib/content";
 
 function StatusList({
   title,
@@ -60,19 +65,26 @@ export function Status() {
             <h2 className={`${h2} text-white`}>Honest about where it is.</h2>
             <p className="mt-5 max-w-xl leading-7 text-white/60">
               Version {version} is a stable release, run on macOS and on
-              Windows. Here is exactly what works and what does not.
+              Windows. The short version is below; every detail is on the{" "}
+              <a
+                href={statusPage}
+                className="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+              >
+                status page
+              </a>
+              .
             </p>
 
             <div className="mt-10 grid gap-10 md:grid-cols-[1.5fr_1fr]">
               <StatusList
                 title="Works today"
-                items={works}
+                items={worksSummary}
                 icon={CheckIcon}
                 tone="#8fb573"
               />
               <StatusList
                 title="Not yet"
-                items={notYet}
+                items={notYetSummary}
                 icon={CircleDashedIcon}
                 tone="#e8674b"
               />
