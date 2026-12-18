@@ -1,0 +1,43 @@
+---
+title: Normal mode
+description: Move around, search, follow links and copy text with the keys of vi and Vimium.
+---
+
+Normal mode is for reading what the terminal has shown, without the mouse. Press `Ctrl+Shift+Space` (or choose Window → Normal mode) to turn it on. From then on no key reaches the shell; a label in the corner of the terminal says `NORMAL`. The key can be changed in Settings → Shortcuts, under Terminal.
+
+`Esc` lets go of whatever is going on (a half-typed command, a selection) and, when nothing is, leaves normal mode. `i` leaves at once, and so does the shortcut again. Leaving takes you back to where the typing is.
+
+## Moving
+
+A number before a motion repeats it: `5j` is five lines down.
+
+| Keys | What it does |
+| --- | --- |
+| `h` `j` `k` `l`, or the arrows | Left, down, up, right |
+| `w` `b` `e` | Next word, previous word, end of the word |
+| `W` `B` `E` | The same, with words made of anything but spaces |
+| `0` `^` `$` | Start of the line, first character, end |
+| `H` `M` `L` | Top, middle and bottom of the screen |
+| `{` `}` | Previous and next paragraph |
+| `%` | The bracket that matches |
+| `gg` `G` | Top of the history, bottom of the screen |
+| `d` `u` or `Ctrl+D` `Ctrl+U` | Half a screen down, up |
+| `Ctrl+F` `Ctrl+B` | A whole screen down, up |
+
+## Searching
+
+`/` searches forward and `?` backward: type, then press `Enter`. The search ignores case until you type a capital letter, and it reads what you type as text, not as a pattern. `n` goes to the next match, `N` to the one before. The match is selected, and the screen scrolls to it.
+
+## Selecting and copying
+
+| Keys | What it does |
+| --- | --- |
+| `v` | Select by character; move to grow the selection |
+| `V` | Select by line |
+| `Ctrl+V` | Select a block |
+| `y` | Copy the selection |
+| `yy` | Copy the line the cursor is on |
+
+## Links
+
+`f` puts a short name of letters on every `http` and `https` address on screen. Type the name and the link opens in your browser. `F`, or `yf`, copies the address instead. `Esc` cancels.

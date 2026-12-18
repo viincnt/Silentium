@@ -49,3 +49,14 @@ fn profiles_survive_a_round_trip_and_a_broken_list_is_mended_on_load() {
     assert_eq!(Settings::load_from(&path).profiles, Profiles::default());
     let _ = fs::remove_dir_all(path.parent().unwrap());
 }
+
+#[test]
+fn the_dismissed_update_is_kept_and_starts_empty() {
+    let path = temp("dismissed").join("settings.toml");
+    assert_eq!(Settings::load_from(&path).updates.dismissed, "");
+    let mut settings = Settings::default();
+    settings.updates.dismissed = "1.1.0".into();
+    settings.save_to(&path);
+    assert_eq!(Settings::load_from(&path).updates.dismissed, "1.1.0");
+    let _ = fs::remove_dir_all(path.parent().unwrap());
+}

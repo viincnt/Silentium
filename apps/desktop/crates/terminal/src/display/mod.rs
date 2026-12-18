@@ -9,3 +9,5 @@ mod colors;
 mod cursor;
 mod grid;
 mod scrollbar;
+
+pub(crate) use grid::Badge;

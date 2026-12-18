@@ -12,9 +12,10 @@ mod profiles;
 mod shortcuts;
 mod updates;
 
+pub(crate) use notes::notes_view;
 pub(crate) use profiles::ProfilesUi;
 pub(crate) use shortcuts::ShortcutsUi;
-pub(crate) use updates::UpdateUi;
+pub(crate) use updates::{UpdateState, UpdateUi};
 
 use gpui::{
     Context, FontWeight, IntoElement, MouseButton, MouseMoveEvent, MouseUpEvent, SharedString,

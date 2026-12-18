@@ -168,3 +168,30 @@ fn macos_replaces_the_bundle_and_keeps_the_old_one_when_it_cannot() {
     ));
     let _ = fs::remove_dir_all(&root);
 }
+
+/// The new app opens after the old one is gone, not while it still runs.
+#[cfg(unix)]
+#[test]
+fn the_new_app_starts_only_after_the_old_one_has_exited() {
+    use std::{fs, process::Command, thread, time::Duration};
+    let root = std::env::temp_dir().join(format!("silentium-relaunch-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).unwrap();
+    let marker = root.join("started");
+
+    // Stands for the running app.
+    let mut old = Command::new("sleep").arg("1").spawn().unwrap();
+    crate::install::relaunch_after_exit("/usr/bin/touch", old.id(), &marker).unwrap();
+
+    thread::sleep(Duration::from_millis(400));
+    assert!(!marker.exists(), "started while the old app still ran");
+    old.wait().unwrap();
+    for _ in 0..50 {
+        if marker.exists() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    assert!(marker.exists(), "never started after the old app exited");
+    let _ = fs::remove_dir_all(&root);
+}

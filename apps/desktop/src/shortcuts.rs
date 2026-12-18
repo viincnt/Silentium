@@ -12,7 +12,7 @@ use settings::Keybindings;
 use crate::{
     app::{
         CloseTab, Hide, HideOthers, NewTab, NextTab, OpenAbout, OpenDocs, OpenSettings, PrevTab,
-        Quit,
+        Quit, ToggleNormalMode,
     },
     menubar,
 };
@@ -21,16 +21,18 @@ use crate::{
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Group {
     Tabs,
+    Terminal,
     App,
     System,
 }
 
 impl Group {
-    pub const ALL: [Self; 3] = [Self::Tabs, Self::App, Self::System];
+    pub const ALL: [Self; 4] = [Self::Tabs, Self::Terminal, Self::App, Self::System];
 
     pub fn title(self) -> Msg {
         match self {
             Self::Tabs => Msg::GroupTabs,
+            Self::Terminal => Msg::GroupTerminal,
             Self::App => Msg::GroupApp,
             Self::System => Msg::GroupSystem,
         }
@@ -58,7 +60,7 @@ macro_rules! shortcut {
     };
 }
 
-pub static ALL: [Shortcut; 10] = [
+pub static ALL: [Shortcut; 11] = [
     shortcut!("new_tab", Group::Tabs, Msg::KeyNewTab, ["cmd-t"], NewTab),
     shortcut!(
         "close_tab",
@@ -80,6 +82,13 @@ pub static ALL: [Shortcut; 10] = [
         Msg::KeyPrevTab,
         ["ctrl-shift-tab", "cmd-shift-["],
         PrevTab
+    ),
+    shortcut!(
+        "normal_mode",
+        Group::Terminal,
+        Msg::KeyNormalMode,
+        ["ctrl-shift-space"],
+        ToggleNormalMode
     ),
     shortcut!(
         "settings",

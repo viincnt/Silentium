@@ -4,4 +4,6 @@
 
 mod settings;
 
-pub(crate) use settings::{ProfilesUi, SettingsPage, ShortcutsUi, UpdateUi};
+pub(crate) use settings::{
+    ProfilesUi, SettingsPage, ShortcutsUi, UpdateState, UpdateUi, notes_view,
+};

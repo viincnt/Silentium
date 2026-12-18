@@ -9,12 +9,13 @@
 //! `silentium.exe.old` and the new one takes its name; the next start removes
 //! the old one ([`cleanup`]).
 //!
-//! Both then start the new app. The caller quits the old one.
+//! Both then start the new app. The caller quits the old one; on macOS the
+//! new app is started only after that, so it takes the old one's Dock icon.
 
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
 };
 
 use crate::Error;
@@ -77,8 +78,37 @@ pub fn install(archive: &Path) -> Result<(), Error> {
 
 fn install_macos(archive: &Path, exe: &Path) -> Result<(), Error> {
     let target = replace_bundle(archive, exe)?;
-    // A new instance, since this one is still running until the caller quits.
-    run(Command::new("open").arg("-n").arg(&target))
+    relaunch_after_exit(OPEN, std::process::id(), &target)
+}
+
+/// The system's way of starting an app.
+const OPEN: &str = "/usr/bin/open";
+
+/// Waits for `pid` to be gone, for at most half a minute, then runs
+/// `opener target`.
+const RELAUNCH: &str = r#"i=0
+while kill -0 "$1" 2>/dev/null && [ "$i" -lt 150 ]; do sleep 0.2; i=$((i + 1)); done
+exec "$3" "$2""#;
+
+/// Starts the app at `target` once the process `pid` (this one) has quit,
+/// with `opener`. Not before: while the old copy runs, the system treats a
+/// second launch as another app and gives it a Dock icon of its own, and the
+/// one the user pinned stays behind. Started after the old copy is gone, the
+/// new one takes that icon.
+pub(crate) fn relaunch_after_exit(opener: &str, pid: u32, target: &Path) -> Result<(), Error> {
+    Command::new("/bin/sh")
+        .arg("-c")
+        .arg(RELAUNCH)
+        .arg("silentium-relaunch")
+        .arg(pid.to_string())
+        .arg(target)
+        .arg(opener)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(drop)
+        .map_err(fail)
 }
 
 /// Puts the app in `archive` where the bundle `exe` runs from is, and returns

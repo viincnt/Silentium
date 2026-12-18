@@ -5,8 +5,8 @@
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationElement, AnimationExt, Div, SharedString, Stateful, Styled, ease_out_quint,
-    px,
+    Animation, AnimationElement, AnimationExt, Div, IntoElement, SharedString, Stateful, Styled,
+    ease_out_quint, px,
 };
 
 /// How long a menu takes to appear, and to leave.
@@ -34,6 +34,26 @@ impl Popup {
     pub fn is_open(self) -> bool {
         self == Self::Open
     }
+}
+
+/// Fades `element` in or out, for what has no place of its own to slide from
+/// (a dialog over the window).
+pub fn fade<E: Styled + IntoElement + 'static>(
+    element: E,
+    popup: Popup,
+    id: &'static str,
+) -> AnimationElement<E> {
+    let leaving = popup == Popup::Closing;
+    let (name, duration) = if leaving {
+        ("out", EXIT)
+    } else {
+        ("in", ENTER)
+    };
+    element.with_animation(
+        SharedString::from(format!("{id}-{name}")),
+        Animation::new(duration).with_easing(ease_out_quint()),
+        move |element, t| element.opacity(if leaving { 1. - t } else { t }),
+    )
 }
 
 /// Gives `menu` its entrance or exit. `top` is where it sits when it rests

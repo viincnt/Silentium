@@ -7,7 +7,7 @@
 <img alt="language" src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1b26" />
 <img alt="ui" src="https://img.shields.io/badge/UI-GPUI-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <img alt="platform" src="https://img.shields.io/badge/tested%20on-macOS-CE422B?style=for-the-badge&labelColor=1a1b26" />
-<img alt="status" src="https://img.shields.io/badge/status-1.0.3%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
+<img alt="status" src="https://img.shields.io/badge/status-1.1.0%20stable-CE422B?style=for-the-badge&labelColor=1a1b26" />
 <a href="#-license">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-CE422B?style=for-the-badge&labelColor=1a1b26" />
 </a>
@@ -20,7 +20,7 @@
 
 **Silentium** is a cross-platform desktop terminal emulator. It does not ship its own shell: it opens the one already on your machine (`$SHELL`) inside a pseudo-terminal, feeds the output to [`alacritty_terminal`](https://docs.rs/alacritty_terminal) for escape-sequence parsing and grid state, and renders the result with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed.
 
-This is **1.0.3 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
+This is **1.1.0 and a stable release**. It runs your shell, tabs, profiles, themes and shortcuts, and `vim`, `tmux` and `fastfetch` draw correctly. It has been run on macOS and on Windows; there is no Linux build.
 
 The repository is a pnpm workspace with two apps and one shared package:
 
@@ -42,6 +42,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - Window focus: a hollow cursor when the terminal is not focused, and focus events (mode 1004) for programs that ask for them.
 - Scrollback with the mouse wheel or trackpad, plus a draggable scrollbar. In full-screen programs (`vim`, `less`) the wheel sends arrow keys. It keeps 5,000 lines by default; set it from off to 100,000 in Settings → Profiles → Terminal (fewer lines use less memory).
 - `Cmd`+click on a link opens it in the browser.
+- Normal mode, with the keys of vi and Vimium: `Ctrl+Shift+Space` (or Window → Normal mode) turns it on, and then no key reaches the shell. `h` `j` `k` `l`, `w` `b` `e`, `0` `^` `$`, `H` `M` `L`, `{` `}` and `%` move a cursor, with a count (`5j`); `gg` and `G` go to the top of the history and the bottom; `d` and `u` (or `Ctrl+D` and `Ctrl+U`) move half a screen, `Ctrl+F` and `Ctrl+B` a whole one; `/` and `?` search the history, `n` and `N` go to the next and the previous match; `v`, `V` and `Ctrl+V` select by character, line and block, and `y` copies; `yy` copies the line; `f` names every link on screen with letters, and typing them opens the link, while `F` and `yf` copy it instead. `Esc` lets go of what is going on, and then leaves; `i` leaves at once. The key can be changed in Settings → Shortcuts.
 - Mouse selection (drag, double-click for a word, triple-click for a line), `Cmd+C` to copy and `Cmd+V` to paste, with bracketed paste support.
 - Tabs: open with `+` or `Cmd+T`, close with `×` or `Cmd+W`, switch with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Cmd+Shift+]` / `Cmd+Shift+[`. With many tabs they shrink to a minimum width and the strip scrolls; the chevron opens a menu with a new tab for each profile and the profile settings. Drag a tab to reorder it. A tab is named after the program running in it (or the title it sets). Closing the last tab quits.
 - `clear` (and `Ctrl+L`) really clears: the scrollback is wiped too, through a terminfo entry the app builds and caches.
@@ -51,7 +52,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - The macOS menu bar: Silentium (About, Settings…, Services, Hide, Quit), File (new and close tab), Window (next and previous tab) and Help (docs).
 - Keyboard shortcuts you can change: Settings → Shortcuts lists them all (new, close and switch tabs, settings, about, docs, hide, quit). Click one, press the new keys and it is saved, in `[keybindings]` of `settings.toml`; a shortcut needs `Cmd`, `Ctrl` or `Option`, and one key cannot serve two shortcuts.
 - Thirteen classic themes besides the two of its own: Dracula, One Dark and One Light, Catppuccin (Mocha, Macchiato, Frappé, Latte), Nord, Solarized (Dark, Light), Gruvbox (Dark, Light) and Tokyo Night, with their authors credited in Settings → About and in [`THIRD_PARTY.md`](apps/desktop/crates/theme/THIRD_PARTY.md).
-- Updates from inside the app: Settings → About looks for a newer release (when the app starts, unless you turn that off, or when you press the button), and *Download and install* fetches the zip of your system, checks that the release's `SHA256SUMS.txt` is signed with the key built into the app, checks the download against it, replaces the app and restarts it. The one request the app makes is that check, to GitHub, and it sends only the version.
+- Updates from inside the app: the app looks for a newer release when it starts and every six hours after (unless you turn that off, in Settings → About) or when you press the button. A new one is announced with a dialog, a system sound, and a notification of the system when the window is behind others; *Later* keeps that version quiet until the next one. *Download and install* fetches the zip of your system, checks that the release's `SHA256SUMS.txt` is signed with the key built into the app, checks the download against it, replaces the app and restarts it. The one request the app makes is that check, to GitHub, and it sends only the version.
 - Settings that follow the window: the sidebar always runs the full height, the page is centered, and in a narrow window the sidebar shrinks to icons.
 - Bundled [OpenMono Nerd](https://github.com/anomalyco/openmono) font, so nothing needs to be installed.
 
@@ -78,6 +79,7 @@ The repository is a pnpm workspace with two apps and one shared package:
 - [x] Profiles: program, arguments, directory, environment variables, icon and color
 - [x] The macOS menu bar, and shortcuts you can rebind
 - [x] The app split into crates (storage, i18n, popup, assets, theme, settings, terminal, ui), so nothing depends on what sits above it
+- [x] Normal mode with vi and Vimium keys
 - [ ] A theme per profile
 - [x] Classic themes that come with the app
 - [x] CI, releases for macOS and Windows, and updates from inside the app
@@ -164,8 +166,9 @@ apps/desktop/
     ├── assets/          serves Lucide SVGs, Devicon logos and the icon to GPUI
     ├── theme/           schemes, built-in and saved themes, the look in use  (storage)
     ├── settings/        what the user chose (`settings.toml`), keybindings included  (theme, storage)
-    ├── terminal/        PTY, emulator, input and display of a terminal  (theme)
+    ├── terminal/        PTY, emulator, input (normal mode included) and display of a terminal  (theme)
     ├── ui/              shared widgets, generic over their view  (assets, theme, popup, i18n)
+    ├── notify/          a notification of the system, with its sound, and the sound alone
     └── updater/         looks for a release, downloads it, checks it, replaces the app; no UI
 ```
 
@@ -175,7 +178,7 @@ apps/desktop/
 
 - **macOS**: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test --workspace`, and building the app bundle.
 - **Windows**: `cargo check --workspace --all-targets` must pass; the tests run too, but do not block yet.
-- **Website**: versions in sync, Biome, types and the build.
+- **Website**: versions in sync, ESLint, types and the build.
 
 `.github/workflows/release.yml` runs when a tag like `v1.0.0` is pushed (or by hand, which builds everything and publishes nothing). It first checks that the tag, `Cargo.toml`, the package files and `CHANGELOG.md` name the same version, then builds the Apple silicon and Windows zips, writes `SHA256SUMS.txt` and creates the GitHub release with the changelog section as its notes. The Apple silicon build is required; the Windows build may fail without stopping the release. The updater looks for exactly those file names, so renaming them breaks updates.
 

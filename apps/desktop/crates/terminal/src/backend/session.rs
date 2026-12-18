@@ -139,6 +139,11 @@ fn config(scrollback: usize) -> Config {
             shape: CursorShape::Block,
             blinking: true,
         },
+        // The cursor of normal mode stays where it is put, and does not blink.
+        vi_mode_cursor_style: Some(CursorStyle {
+            shape: CursorShape::Block,
+            blinking: false,
+        }),
         ..Config::default()
     }
 }

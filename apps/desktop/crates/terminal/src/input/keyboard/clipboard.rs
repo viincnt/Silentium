@@ -6,7 +6,7 @@ use gpui::{ClipboardItem, Context};
 use crate::view::TerminalView;
 
 impl TerminalView {
-    pub(super) fn copy(&self, cx: &mut Context<Self>) {
+    pub(in crate::input) fn copy(&self, cx: &mut Context<Self>) {
         if let Some(text) = self.session.term.lock().selection_to_string() {
             cx.write_to_clipboard(ClipboardItem::new_string(text));
         }

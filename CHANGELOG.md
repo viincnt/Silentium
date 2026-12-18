@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+### Added
+
+- Normal mode, with the keys of vi and Vimium. `Ctrl+Shift+Space` (also in the
+  Window menu, and rebindable in Settings → Shortcuts → Terminal) turns it on:
+  no key reaches the shell, and a label in the corner says so. Motions move a
+  cursor over the screen and its history, with a count (`5j`): `h` `j` `k` `l`,
+  `w` `b` `e`, `W` `B` `E`, `0` `^` `$`, `H` `M` `L`, `{` `}`, `%`; `gg` and `G`
+  go to the top and the bottom; `d` and `u`, or `Ctrl+D` and `Ctrl+U`, move half
+  a screen, `Ctrl+F` and `Ctrl+B` a whole one. `/` and `?` search (the case
+  does not matter until you type a capital), `n` and `N` go to the next and
+  the previous match. `v`, `V` and `Ctrl+V` select by character, line and
+  block, `y` copies, `yy` copies the line. `f` puts a letter on every link on
+  screen and opens the one you type; `F` and `yf` copy it. `Esc` lets go of
+  what is going on and, when nothing is, leaves; `i` leaves at once.
+- A dialog for a new release, with its notes, *Download and install* and
+  *Later*. It shows once for each version: *Later* is remembered in
+  `settings.toml` (`[updates] dismissed`) until a newer release comes out. The
+  download and the install go on in the dialog.
+- A sound, and when the window is behind others a notification of the system
+  (the notification center on macOS, a toast on Windows), when a check finds
+  an update.
+- The app looks again every six hours while it runs, not only when it starts.
+
+### Changed
+
+- *Check on start* in Settings → About is now *Check automatically*, since it
+  covers those later checks as well.
+- A check that was not asked for and fails, or finds nothing, no longer
+  clears an update that an earlier one found.
+
+### Fixed
+
+- On macOS, after an update the new app took a Dock icon of its own and the
+  one you had pinned stayed behind. The new app now opens once the old one has
+  quit, so it takes the pinned icon.
+
 ## [1.0.3] - 2026-12-17
 
 ### Fixed
@@ -422,7 +460,8 @@ published too, but have not been run by a person yet.
 - pnpm workspace with `apps/desktop` and `apps/website`.
 - Dual license, MIT OR Apache-2.0.
 
-[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/viincnt/Silentium/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/viincnt/Silentium/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/viincnt/Silentium/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/viincnt/Silentium/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/viincnt/Silentium/compare/v1.0.0...v1.0.1

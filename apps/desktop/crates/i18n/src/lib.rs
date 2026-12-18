@@ -124,6 +124,7 @@ pub enum Msg {
     ShortcutNeedsModifier,
     ResetShortcut,
     GroupTabs,
+    GroupTerminal,
     GroupApp,
     GroupSystem,
     Or,
@@ -135,6 +136,7 @@ pub enum Msg {
     KeyOpenSettings,
     KeyOpenAbout,
     KeyOpenDocs,
+    KeyNormalMode,
     KeyQuit,
     KeyHide,
     KeyHideOthers,
@@ -152,6 +154,8 @@ pub enum Msg {
     UpdateInstalling,
     UpdateFailed,
     UpdateNotes,
+    UpdateLater,
+    UpdateNotifyTitle,
 
     // Settings: about.
     Tagline,

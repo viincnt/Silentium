@@ -130,6 +130,7 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::ShortcutNeedsModifier => "Use \u{2318}, \u{2303} or \u{2325} with the key.",
         Msg::ResetShortcut => "Reset",
         Msg::GroupTabs => "Tabs",
+        Msg::GroupTerminal => "Terminal",
         Msg::GroupApp => "App",
         Msg::GroupSystem => "System",
         Msg::Or => "or",
@@ -141,6 +142,7 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::KeyOpenSettings => "Open settings",
         Msg::KeyOpenAbout => "About Silentium",
         Msg::KeyOpenDocs => "Open the docs",
+        Msg::KeyNormalMode => "Normal mode (vi and Vimium keys)",
         Msg::KeyQuit => "Quit Silentium",
         Msg::KeyHide => "Hide Silentium",
         Msg::KeyHideOthers => "Hide other apps",
@@ -148,9 +150,9 @@ pub fn text(msg: Msg) -> &'static str {
         // Settings: updates.
         Msg::Updates => "Updates",
         Msg::CheckForUpdates => "Check for updates",
-        Msg::CheckAutomatically => "Check on start",
+        Msg::CheckAutomatically => "Check automatically",
         Msg::CheckAutomaticallyBlurb => {
-            "Asks GitHub for the latest release when the app opens. Only the version is sent."
+            "Asks GitHub for the latest release when the app opens, and every few hours after. Only the version is sent."
         }
         Msg::UpdateChecking => "Looking for updates\u{2026}",
         Msg::UpdateUpToDate => "You have the latest version.",
@@ -160,6 +162,8 @@ pub fn text(msg: Msg) -> &'static str {
         Msg::UpdateInstalling => "Installing, the app restarts when it is done\u{2026}",
         Msg::UpdateFailed => "The update did not work",
         Msg::UpdateNotes => "What is new",
+        Msg::UpdateLater => "Later",
+        Msg::UpdateNotifyTitle => "Update available",
 
         // Settings: about.
         Msg::Tagline => "A terminal emulator written in Rust",

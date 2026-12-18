@@ -91,7 +91,7 @@ pub(super) fn plain(line: &str) -> String {
 }
 
 /// The notes as elements.
-pub(super) fn notes_view(markdown: &str) -> Div {
+pub(crate) fn notes_view(markdown: &str) -> Div {
     let colors = ui();
     let all = blocks(markdown);
     let more = all.len() > MAX_BLOCKS;

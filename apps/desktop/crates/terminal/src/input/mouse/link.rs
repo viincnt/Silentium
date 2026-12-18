@@ -26,6 +26,38 @@ impl TerminalView {
     /// The link under a window position, if there is one.
     pub(crate) fn link_at(&self, pos: gpui::Point<Pixels>) -> Option<Link> {
         let (col, row) = self.viewport_cell(pos);
+        self.link_in_cell(col, row)
+    }
+
+    /// Every link on screen, as (address, row, column) of where it starts.
+    pub(crate) fn visible_links(&self) -> Vec<(String, usize, usize)> {
+        let (cols, rows) = {
+            let term = self.session.term.lock();
+            (term.columns(), term.screen_lines())
+        };
+        let mut links = Vec::new();
+        for row in 0..rows {
+            let mut col = 0;
+            while col < cols {
+                match self.link_in_cell(col, row) {
+                    Some(link) => {
+                        let span = link.spans.iter().find(|s| s.0 == row).copied();
+                        let (start, end) = span.map_or((col, col + 1), |s| (s.1, s.2));
+                        // A link that wraps is on two rows: it is listed where it starts.
+                        if link.spans.first().is_some_and(|s| s.0 == row || row == 0) {
+                            links.push((link.url, row, start));
+                        }
+                        col = end.max(col + 1);
+                    }
+                    None => col += 1,
+                }
+            }
+        }
+        links
+    }
+
+    /// The link on the cell at (`col`, `row`) of the screen, if there is one.
+    fn link_in_cell(&self, col: usize, row: usize) -> Option<Link> {
         let term = self.session.term.lock();
         let grid = term.grid();
         let offset = grid.display_offset() as i32;

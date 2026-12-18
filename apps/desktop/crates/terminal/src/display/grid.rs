@@ -30,8 +30,18 @@ impl TerminalView {
                 .map(|link| link.spans.clone())
                 .unwrap_or_default(),
             cell_w: self.cell_w,
+            badges: self.hint_badges(),
         }
     }
+}
+
+/// A short name drawn over a cell: what a link is called by keyboard.
+pub(crate) struct Badge {
+    pub row: usize,
+    pub col: usize,
+    pub text: String,
+    /// How many of its letters are typed already.
+    pub typed: usize,
 }
 
 /// Paints the visible cells directly: one quad per background run and one
@@ -45,6 +55,7 @@ pub(crate) struct GridElement {
     link_spans: Vec<(usize, usize, usize)>,
     cell_w: Pixels,
     look: std::sync::Arc<theme::Look>,
+    badges: Vec<Badge>,
 }
 
 impl IntoElement for GridElement {
@@ -168,6 +179,46 @@ impl Element for GridElement {
                 Bounds::new(origin, underline),
                 rgb(self.look.foreground),
             ));
+        }
+
+        for badge in &self.badges {
+            let width = self.cell_w * badge.text.chars().count() as f32 + px(6.);
+            let origin = point(
+                bounds.origin.x + self.cell_w * badge.col as f32 - px(1.),
+                bounds.origin.y + line_h * badge.row as f32,
+            );
+            window.paint_quad(fill(
+                Bounds::new(origin, size(width, line_h)),
+                rgb(self.look.cursor),
+            ));
+            // What is typed is dimmed: it only says where the name goes on.
+            for (i, c) in badge.text.chars().enumerate() {
+                let color = rgb(self.look.background);
+                let text_run = TextRun {
+                    len: c.len_utf8(),
+                    font: {
+                        let mut f = font(self.look.font_family.clone());
+                        f.weight = FontWeight::BOLD;
+                        f
+                    },
+                    color: if i < badge.typed {
+                        gpui::Hsla::from(color).opacity(0.4)
+                    } else {
+                        color.into()
+                    },
+                    background_color: None,
+                    underline: None,
+                    strikethrough: None,
+                };
+                let line = window.text_system().shape_line(
+                    SharedString::from(c.to_string()),
+                    font_size,
+                    &[text_run],
+                    Some(self.cell_w),
+                );
+                let at = point(origin.x + px(3.) + self.cell_w * i as f32, origin.y);
+                let _ = line.paint(at, line_h, window, cx);
+            }
         }
 
         if let Some((row, col)) = self.hollow_cursor {

@@ -11,7 +11,7 @@ use settings::Keybindings;
 use crate::{
     app::{
         CheckUpdates, CloseTab, Hide, HideOthers, NewTab, NextTab, OpenAbout, OpenDocs,
-        OpenSettings, PrevTab, Quit, SITE_URL,
+        OpenSettings, PrevTab, Quit, SITE_URL, ToggleNormalMode,
     },
     shortcuts,
 };
@@ -57,6 +57,8 @@ pub fn set_menus(cx: &mut App) {
             items: vec![
                 MenuItem::action(t(Msg::KeyNextTab), NextTab),
                 MenuItem::action(t(Msg::KeyPrevTab), PrevTab),
+                MenuItem::separator(),
+                MenuItem::action(t(Msg::KeyNormalMode), ToggleNormalMode),
             ],
         },
         Menu {

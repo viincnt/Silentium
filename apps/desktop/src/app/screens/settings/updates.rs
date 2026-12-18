@@ -37,7 +37,13 @@ pub(crate) struct UpdateUi {
     pub(crate) state: UpdateState,
     /// Bytes of the download received so far.
     received: Arc<AtomicU64>,
+    /// The version the user was last told about, so a check that finds it
+    /// again says nothing.
+    notified: Option<String>,
 }
+
+/// How long the app waits between two looks for a newer release.
+const RECHECK: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// How much of `total` is `received`, as a whole percent.
 fn percent(received: u64, total: u64) -> u64 {
@@ -50,6 +56,64 @@ impl Silentium {
         match &self.update.state {
             UpdateState::Available(release) => Some(release.version.to_string()),
             _ => None,
+        }
+    }
+
+    /// Looks for a newer release now, and again every few hours for as long as
+    /// the app runs, as long as the user wants it to.
+    pub(crate) fn watch_for_updates(&mut self, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            loop {
+                let alive = this.update(cx, |this, cx| {
+                    if this.settings.updates.check {
+                        this.check_for_updates(false, cx);
+                    }
+                });
+                if alive.is_err() {
+                    break;
+                }
+                cx.background_executor().timer(RECHECK).await;
+            }
+        })
+        .detach();
+    }
+
+    /// A check found `release`. One the user did not ask for tells them, once:
+    /// with a notification when they are in another window, with a sound when
+    /// they are here, and with the dialog in both cases.
+    fn found_update(&mut self, release: Release, manual: bool, cx: &mut Context<Self>) {
+        let version = release.version.to_string();
+        self.update.state = UpdateState::Available(release);
+        cx.notify();
+        let seen = self.update.notified.as_deref() == Some(version.as_str());
+        if manual || seen || self.settings.updates.dismissed == version {
+            return;
+        }
+        self.update.notified = Some(version.clone());
+        self.open_update_modal(cx);
+        if self.window_active {
+            notify::chime();
+        } else {
+            notify::post(
+                "update",
+                t(Msg::UpdateNotifyTitle),
+                &format!("Silentium {version} {}", t(Msg::UpdateAvailable)),
+            );
+        }
+    }
+
+    /// What is going on while an update downloads and installs.
+    pub(crate) fn installing_text(&self, release: &Release) -> String {
+        let got = self.update.received.load(Ordering::Relaxed);
+        if got >= release.asset.size && release.asset.size > 0 {
+            t(Msg::UpdateInstalling).to_owned()
+        } else {
+            format!(
+                "{} {} \u{2026} {}%",
+                t(Msg::UpdateDownloading),
+                release.version,
+                percent(got, release.asset.size)
+            )
         }
     }
 
@@ -72,12 +136,13 @@ impl Silentium {
                 .spawn(async { updater::check(VERSION) })
                 .await;
             let _ = this.update(cx, |this, cx| {
-                this.update.state = match found {
-                    Ok(Some(release)) => UpdateState::Available(release),
-                    Ok(None) if manual => UpdateState::UpToDate,
-                    Err(e) if manual => UpdateState::Failed(e.to_string()),
-                    _ => UpdateState::Idle,
-                };
+                match found {
+                    Ok(Some(release)) => return this.found_update(release, manual, cx),
+                    Ok(None) if manual => this.update.state = UpdateState::UpToDate,
+                    Err(e) if manual => this.update.state = UpdateState::Failed(e.to_string()),
+                    // Not asked for, and nothing to say: what is shown stays.
+                    _ => return,
+                }
                 cx.notify();
             });
         })
@@ -86,7 +151,7 @@ impl Silentium {
 
     /// Downloads the release on offer, replaces the app with it and quits;
     /// the new one is already starting.
-    fn install_update(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn install_update(&mut self, cx: &mut Context<Self>) {
         let UpdateState::Available(release) = self.update.state.clone() else {
             return;
         };
@@ -176,17 +241,7 @@ impl Silentium {
                 )),
             ),
             UpdateState::Installing(release) => {
-                let got = self.update.received.load(Ordering::Relaxed);
-                let text = if got >= release.asset.size && release.asset.size > 0 {
-                    t(Msg::UpdateInstalling).to_owned()
-                } else {
-                    format!(
-                        "{} {} \u{2026} {}%",
-                        t(Msg::UpdateDownloading),
-                        release.version,
-                        percent(got, release.asset.size)
-                    )
-                };
+                let text = self.installing_text(release);
                 (status(text).into_any_element(), None)
             }
             UpdateState::Failed(why) => (

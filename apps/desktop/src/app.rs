@@ -4,13 +4,16 @@ mod appearance;
 mod launch;
 mod material;
 mod screens;
+mod update_modal;
 
 pub(crate) use appearance::{AppearanceUi, FontList, Notice, is_dark_appearance};
-pub(crate) use screens::{ProfilesUi, SettingsPage, ShortcutsUi, UpdateUi};
+pub(crate) use screens::{
+    ProfilesUi, SettingsPage, ShortcutsUi, UpdateState, UpdateUi, notes_view,
+};
 
 use gpui::{
-    Context, Entity, FocusHandle, MouseButton, MouseUpEvent, ScrollHandle, SharedString,
-    Subscription, Window, actions, div, prelude::*, rgb,
+    Context, Entity, FocusHandle, KeyDownEvent, MouseButton, MouseUpEvent, ScrollHandle,
+    SharedString, Subscription, Window, actions, div, prelude::*, rgb,
 };
 
 use i18n::{Msg, t};
@@ -34,6 +37,7 @@ actions!(
         OpenAbout,
         OpenDocs,
         CheckUpdates,
+        ToggleNormalMode,
         Quit,
         Hide,
         HideOthers
@@ -104,6 +108,10 @@ pub struct Silentium {
     pub(crate) profiles_ui: ProfilesUi,
     pub(crate) shortcuts_ui: ShortcutsUi,
     pub(crate) update: UpdateUi,
+    /// The dialog that tells a new release is out.
+    pub(crate) update_modal: Popup,
+    /// Whether this window is the one the user is in, for how to tell them.
+    pub(crate) window_active: bool,
     /// The page of the settings screen that is showing.
     pub(crate) settings_page: SettingsPage,
     /// The tab being dragged to a new place, by id.
@@ -149,6 +157,8 @@ impl Silentium {
             profiles_ui: ProfilesUi::new(window, cx),
             shortcuts_ui: ShortcutsUi::new(window, cx),
             update: UpdateUi::default(),
+            update_modal: Popup::Closed,
+            window_active: window.is_window_active(),
             tabs: Vec::new(),
             active: 0,
             menu: Popup::Closed,
@@ -163,9 +173,11 @@ impl Silentium {
         this.add_tab(cx);
         // The window's material, as the settings have it.
         this.refresh_look(window, cx);
-        if this.settings.updates.check {
-            this.check_for_updates(false, cx);
-        }
+        cx.observe_window_activation(window, |this, window, _| {
+            this.window_active = window.is_window_active();
+        })
+        .detach();
+        this.watch_for_updates(cx);
         this
     }
 
@@ -383,6 +395,7 @@ impl Render for Silentium {
             .is_shown()
             .then(|| self.app_menu(cx).into_any_element());
 
+        let update_modal = self.update_modal_view(cx);
         let content = match &self.tabs[self.active].content {
             Content::Terminal(terminal) => terminal.clone().into_any_element(),
             Content::Settings => self.settings_screen(window, cx).into_any_element(),
@@ -414,10 +427,24 @@ impl Render for Silentium {
                     }
                 }),
             )
+            // While the update dialog is open the keys are its own, before the
+            // terminal can take them. Shortcuts of the app (Cmd) still work.
+            .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+                if !ev.keystroke.modifiers.platform
+                    && this.update_modal_key(ev.keystroke.key.as_str(), cx)
+                {
+                    cx.stop_propagation();
+                }
+            }))
             .on_action(cx.listener(|this, _: &NewTab, _, cx| this.add_tab(cx)))
             .on_action(cx.listener(|this, _: &CloseTab, _, cx| this.close_tab(this.active, cx)))
             .on_action(cx.listener(|this, _: &NextTab, _, cx| this.cycle(1, cx)))
             .on_action(cx.listener(|this, _: &PrevTab, _, cx| this.cycle(-1, cx)))
+            .on_action(cx.listener(|this, _: &ToggleNormalMode, _, cx| {
+                if let Some(terminal) = this.tabs[this.active].terminal() {
+                    terminal.update(cx, |terminal, cx| terminal.toggle_normal_mode(cx));
+                }
+            }))
             .on_action(cx.listener(|this, _: &OpenSettings, _, cx| this.open_settings(cx)))
             .on_action(cx.listener(|this, _: &CheckUpdates, _, cx| {
                 this.open_settings_page(SettingsPage::About, cx);
@@ -434,11 +461,13 @@ impl Render for Silentium {
                     // for itself, and Windows then never sees the press on
                     // its buttons or its drag area.
                     .track_focus(&self.screen_focus)
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .flex()
                     .overflow_hidden()
-                    .child(content),
+                    .child(content)
+                    .children(update_modal),
             )
             .children(menu)
             .children(app_menu)

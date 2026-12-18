@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use super::{
     backend::{Launch, Session},
-    input::Link,
+    input::{Link, Normal},
 };
 use theme::look;
 
@@ -59,6 +59,8 @@ pub struct TerminalView {
     /// The name of the program that started: the one asked for, or the
     /// user's shell when that one could not start.
     program_name: String,
+    /// What normal mode keeps, when it is on.
+    pub(super) normal: Option<Normal>,
 }
 
 impl TerminalView {
@@ -114,6 +116,7 @@ impl TerminalView {
             mouse_pos: None,
             link_hover: None,
             program_name: launch.program_name(),
+            normal: None,
         }
     }
 
@@ -171,5 +174,6 @@ impl Render for TerminalView {
             .child(self.grid())
             .child(self.input_method(cx))
             .child(self.scrollbar(cx))
+            .children(self.normal_bar())
     }
 }

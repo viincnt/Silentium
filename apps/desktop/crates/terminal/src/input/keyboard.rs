@@ -19,6 +19,12 @@ use keys::key_bytes;
 impl TerminalView {
     pub(crate) fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
         let k = &ev.keystroke;
+        // Normal mode takes every key, but the ones of the app (Cmd).
+        if self.normal.is_some() && !k.modifiers.platform {
+            self.normal_key(k, cx);
+            cx.stop_propagation();
+            return;
+        }
         if k.modifiers.platform {
             match k.key.as_str() {
                 "c" => self.copy(cx),
